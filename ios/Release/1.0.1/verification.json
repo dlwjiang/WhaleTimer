@@ -1,0 +1,44 @@
+{
+  "version": "1.0.1",
+  "build": "2",
+  "bundleIdentifier": "app.banke.timer",
+  "scheme": "Banke",
+  "configuration": "Release",
+  "archive": "ios/ReleaseArtifacts/TickKin-1.0.1-2.xcarchive",
+  "appStoreIPA": "ios/ReleaseArtifacts/TickKin-1.0.1-2-AppStore/Banke.ipa",
+  "ipaSHA256": "2cd30b7f8287fa3302851b901c31b927b8206bb2dc9e3aca55e17c9116181929",
+  "checks": {
+    "signedArchive": "passed",
+    "codeSignatureVerification": "passed",
+    "appStoreExport": "passed",
+    "localStoreKitTests": {
+      "passed": 7,
+      "failed": 0
+    },
+    "coreTests": {
+      "passed": 42,
+      "failed": 0
+    },
+    "bundledVoices": 1248,
+    "bundledTestConfigurations": 0
+  },
+  "appStoreConnect": {
+    "appID": "6833866597",
+    "versionDraftCreated": true,
+    "localizedWhatsNewSaved": 9,
+    "reviewNotesSaved": true,
+    "manualRelease": true,
+    "uploadStatus": "processed",
+    "submittedForReview": false,
+    "uploadedVersion": "1.0.1",
+    "uploadedBuild": "2",
+    "testFlightStatus": "Ready to Submit",
+    "buildID": "41a794c1-2899-4723-97cb-ebaf6ea950fa",
+    "buildAttachedToVersion": true
+  },
+  "pending": [
+    "Apple identity and bank verification",
+    "Physical-device TestFlight purchase and restore check",
+    "Submit version and four first non-consumables together"
+  ]
+}

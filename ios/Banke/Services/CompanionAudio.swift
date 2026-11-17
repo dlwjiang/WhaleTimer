@@ -14,7 +14,7 @@ final class CompanionAudio: NSObject, ObservableObject, AVAudioPlayerDelegate, A
     var onInterruption: (() -> Void)?
     private var voicePlayer: AVAudioPlayer?
     private var effects: [AVAudioPlayer] = []
-    private let synthesizer = AVSpeechSynthesizer()
+    private var synthesizer = AVSpeechSynthesizer()
     private var activeUtterance: AVSpeechUtterance?
     private var completion: CheckedContinuation<Bool, Never>?
     private var cueTask: Task<Void, Never>?
@@ -30,10 +30,12 @@ final class CompanionAudio: NSObject, ObservableObject, AVAudioPlayerDelegate, A
         synthesizer.delegate = self
         interruptionObserver = NotificationCenter.default.addObserver(forName: AVAudioSession.interruptionNotification,
             object: nil, queue: .main) { [weak self] notification in
-                guard let type = notification.userInfo?[AVAudioSessionInterruptionTypeKey] as? UInt,
-                      type == AVAudioSession.InterruptionType.began.rawValue else { return }
+                guard let rawType = notification.userInfo?[AVAudioSessionInterruptionTypeKey] as? UInt,
+                      let type = AVAudioSession.InterruptionType(rawValue: rawType) else { return }
                 Task { @MainActor [weak self] in
-                    self?.stop(); self?.onInterruption?()
+                    if type == .began { self?.stop(); self?.onInterruption?() }
+                    // Do not replay interrupted cues. The next user action or
+                    // timer cue activates a fresh session after the interruption.
                     await CompanionAudioSession.shared.invalidate()
                 }
             }
@@ -41,6 +43,9 @@ final class CompanionAudio: NSObject, ObservableObject, AVAudioPlayerDelegate, A
             object: nil, queue: .main) { [weak self] _ in
                 Task { @MainActor [weak self] in
                     self?.stop(); self?.onInterruption?()
+                    self?.synthesizer.delegate = nil
+                    self?.synthesizer = AVSpeechSynthesizer()
+                    self?.synthesizer.delegate = self
                     await CompanionAudioSession.shared.invalidate()
                 }
             }
@@ -187,23 +192,27 @@ final class CompanionAudio: NSObject, ObservableObject, AVAudioPlayerDelegate, A
 }
 
 /// One serialized, non-UI executor owns the shared audio-session configuration.
-/// Ambient playback respects the silent switch and mixes with the user's other audio.
+/// The app's one sound switch controls playback, including in silent mode.
+/// Mixing preserves music or podcasts already playing on the device.
 private actor CompanionAudioSession {
     static let shared = CompanionAudioSession()
-    private var ready = false
+    private var configured = false
 
     func activate() -> Bool {
-        if ready { return true }
         do {
             let session = AVAudioSession.sharedInstance()
-            try session.setCategory(.ambient, mode: .default)
+            if !configured {
+                try session.setCategory(.playback, mode: .default, options: [.mixWithOthers])
+                configured = true
+            }
+            // iOS can deactivate a session while the app is suspended. A cached
+            // configuration must not be mistaken for an active session.
             try session.setActive(true)
-            ready = true
             return true
         } catch { return false }
     }
 
-    func invalidate() { ready = false }
+    func invalidate() { configured = false }
 
     func preparePlayer(at url: URL) -> PreparedCompanionPlayer? {
         guard activate(), let player = try? AVAudioPlayer(contentsOf: url), player.prepareToPlay() else { return nil }

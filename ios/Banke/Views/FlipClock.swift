@@ -2,9 +2,10 @@ import SwiftUI
 
 /// The web timer's split-flap face, including the center seam and metal pivots.
 struct FlipClock: View {
-    let value: String
+    let seconds: Int
     let theme: CompanionTheme
     var maximumHeight: CGFloat = 96
+    private var value: String { String(format: "%02d:%02d", seconds / 60, seconds % 60) }
     var body: some View {
         GeometryReader { proxy in
             let count = value.filter { $0 != ":" }.count
@@ -36,7 +37,7 @@ struct FlipClock: View {
                             }
                         }.frame(width: 12, height: height)
                     } else {
-                        FlipDigit(value: String(character), theme: theme)
+                        FlipDigit(value: String(character), seconds: seconds, theme: theme)
                             .frame(width: width, height: height)
                     }
                 }
@@ -49,13 +50,17 @@ struct FlipClock: View {
 
 private struct FlipDigit: View {
     let value: String
+    let seconds: Int
     let theme: CompanionTheme
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.scenePhase) private var scenePhase
     @State private var previous = ""
+    @State private var previousSeconds: Int?
+    @State private var lastUpdate: Date?
     @State private var outgoing = ""
     @State private var flipping = false
     @State private var flipProgress = 0.0
-    private let flipDuration = 0.9
+    private let flipDuration = 0.45
 
     var body: some View {
         GeometryReader { proxy in
@@ -67,35 +72,46 @@ private struct FlipDigit: View {
                     .shadow(color: theme.edge, radius: 0, y: 3)
                     .shadow(color: theme.clock.shadow, radius: 4.5, y: 5)
                 VStack(spacing: 0) {
-                    // Restore the printed seam only once the card has landed.
-                    half(value, top: true, size: size, moving: flipping)
-                    half(flipping ? outgoing : value, top: false, size: size, moving: flipping)
+                    half(value, top: true, size: size)
+                    half(flipping ? outgoing : value, top: false, size: size)
                 }
                 if flipping {
                     VStack(spacing: 0) {
-                        half(outgoing, top: true, size: size, moving: true)
+                        half(outgoing, top: true, size: size)
                             .modifier(FlapRotation(progress: flipProgress, top: true))
                         Color.clear.frame(height: size.height / 2)
                     }.drawingGroup().zIndex(1)
                     VStack(spacing: 0) {
                         Color.clear.frame(height: size.height / 2)
-                        half(value, top: false, size: size, moving: true)
+                        half(value, top: false, size: size)
                             .modifier(FlapRotation(progress: flipProgress, top: false))
                     }.drawingGroup().zIndex(2)
                 }
+                // The hinge belongs to the fixed housing, above both moving
+                // flaps, so it stays visible throughout the rotation.
+                Rectangle().fill(theme.clock.seam).frame(height: 1)
+                    .offset(y: -0.5).zIndex(3)
                 HStack {
                     pivot
                     Spacer()
                     pivot
-                }.padding(.horizontal, -1).zIndex(3)
+                }.padding(.horizontal, -1).zIndex(4)
             }
         }
-        .task(id: value) {
+        .task(id: seconds) {
             let old = previous
+            let now = Date()
+            let shouldAnimate = CountdownTransition.shouldAnimate(from: previousSeconds, to: seconds,
+                elapsed: lastUpdate.map { now.timeIntervalSince($0) } ?? .infinity)
             previous = value
-            guard !old.isEmpty, old != value, !reduceMotion else { flipping = false; return }
-            outgoing = old
+            previousSeconds = seconds
+            lastUpdate = now
             var reset = Transaction(); reset.disablesAnimations = true
+            let wasFlipping = flipping
+            withTransaction(reset) { flipping = false; flipProgress = 0 }
+            guard shouldAnimate, !wasFlipping, !old.isEmpty, old != value,
+                  !reduceMotion, scenePhase == .active else { return }
+            outgoing = old
             withTransaction(reset) {
                 flipProgress = 0; flipping = true
             }
@@ -104,6 +120,13 @@ private struct FlipDigit: View {
             withAnimation(.linear(duration: flipDuration)) { flipProgress = 1 }
             do { try await Task.sleep(for: .seconds(flipDuration)) } catch { return }
             withTransaction(reset) { flipping = false }
+        }
+        .onChange(of: scenePhase) { _, phase in
+            if phase != .active {
+                var reset = Transaction(); reset.disablesAnimations = true
+                withTransaction(reset) { flipping = false; flipProgress = 0 }
+                previousSeconds = nil; lastUpdate = nil
+            }
         }
     }
 
@@ -121,7 +144,7 @@ private struct FlipDigit: View {
             .frame(width: 3, height: 7).shadow(color: .black.opacity(0.25), radius: 0.5, y: 1)
     }
 
-    private func half(_ text: String, top: Bool, size: CGSize, moving: Bool = false) -> some View {
+    private func half(_ text: String, top: Bool, size: CGSize) -> some View {
         LinearGradient(colors: top ? [theme.clock.topStart, theme.top] : [theme.clock.bottomStart, theme.bottom], startPoint: .top, endPoint: .bottom)
         .frame(width: size.width, height: size.height / 2)
         .overlay(alignment: top ? .top : .bottom) {
@@ -135,12 +158,6 @@ private struct FlipDigit: View {
         }
         .clipped()
         .compositingGroup()
-        .overlay(alignment: .top) {
-            if !moving { Rectangle().fill(.white.opacity(top ? 0.141 : 0.071)).frame(height: 1) }
-        }
-        .overlay(alignment: .bottom) {
-            if top && !moving { Rectangle().fill(theme.clock.seam).frame(height: 1) }
-        }
         .overlay(alignment: top ? .top : .bottom) {
             // Both flaps crop the same centered, full-height digit.
             Text(text)

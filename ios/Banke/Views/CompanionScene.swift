@@ -117,6 +117,7 @@ struct CompanionScene: View {
                 }
             }.frame(height: 24).accessibilityHidden(true)
         }
+        .animation(CompanionTheme.transitionAnimation(reduceMotion: reduceMotion), value: anchor)
     }
 
     private func sceneGesture(width: CGFloat) -> some Gesture {
@@ -147,6 +148,7 @@ struct CompanionScene: View {
                 .font(.system(size: 14, weight: .semibold)).foregroundStyle(theme.accent)
                 .frame(width: 44, height: 44)
                 .modifier(GlassSurface(tint: theme.soft, radius: 22))
+                .animation(CompanionTheme.transitionAnimation(reduceMotion: reduceMotion), value: anchor)
         }.buttonStyle(.plain)
             .accessibilityLabel(L10n.text(previous ? "Previous companion" : "Next companion"))
             .accessibilityValue(anchor.name)
@@ -165,8 +167,10 @@ struct CompanionScene: View {
         withAnimation(.easeOut(duration: 0.28)) { position = Double(direction) }
         settleTask = Task { @MainActor in
             do { try await Task.sleep(for: .milliseconds(280)) } catch { return }
-            var transaction = Transaction(); transaction.disablesAnimations = true
-            withTransaction(transaction) {
+            // Rebase the carousel without motion, but allow the room and
+            // palette's scoped animations to respond to the new selection.
+            // disablesAnimations here would suppress those transitions too.
+            withTransaction(Transaction(animation: nil)) {
                 if direction != 0 {
                     selection = target
                     if target.isAvailable(in: purchases.ownedProductIDs) { store.select(target) }

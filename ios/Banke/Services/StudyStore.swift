@@ -36,14 +36,20 @@ final class StudyStore: ObservableObject {
         } else { objectWillChange.send() }
     }
 
-    private var audibleVoice: Bool { state.settings.soundEnabled && state.settings.voicesEnabled }
-    private var audibleEffects: Bool { state.settings.soundEnabled && state.settings.effectsEnabled }
+    private var audibleVoice: Bool { state.settings.soundEnabled }
+    private var audibleEffects: Bool { state.settings.soundEnabled }
 
     func tick(now: Date = Date(), audible: Bool = true) {
         // Calling a mutating method on @Published state publishes even when it
         // returns without changing anything. Idle polling must stay read-only.
         guard session.status == .running else { return }
-        if state.reconcile(at: now) {
+        var updated = state
+        let completed = updated.reconcile(at: now)
+        // Poll frequently for accurate boundaries, but redraw the scene only
+        // when a displayed second changes. Never publish a queue of old ticks.
+        guard completed || Int(ceil(updated.session.remaining)) != Int(ceil(session.remaining)) else { return }
+        state = updated
+        if completed {
             save(); scheduleNotification()
             if audible {
                 audio.effect("bell", enabled: audibleEffects)
@@ -158,10 +164,9 @@ final class StudyStore: ObservableObject {
     }
 
     func updateSettings(_ settings: TimerSettings) {
-        if state.settings.soundEnabled != settings.soundEnabled || state.settings.voicesEnabled != settings.voicesEnabled {
+        if state.settings.soundEnabled != settings.soundEnabled {
             audio.stop()
         }
-        if !settings.effectsEnabled { audio.stopEffects() }
         state.updateSettings(settings)
         didChange()
     }
@@ -181,6 +186,7 @@ final class StudyStore: ObservableObject {
 
     func foreground() {
         tick(audible: false)
+        updateIdleTimer()
         scheduleNotification()
         UNUserNotificationCenter.current().removeAllDeliveredNotifications()
     }

@@ -4,6 +4,58 @@ import Testing
 
 private let start = Date(timeIntervalSince1970: 1_800_000_000)
 
+@Test(arguments: 0..<8)
+func legacyAudioStatesCollapseToMasterSwitch(bits: Int) throws {
+    let master = bits & 1 != 0, effects = bits & 2 != 0, voices = bits & 4 != 0
+    let data = try JSONSerialization.data(withJSONObject: [
+        "soundEnabled": master, "effectsEnabled": effects, "voicesEnabled": voices
+    ])
+    let settings = try JSONDecoder().decode(TimerSettings.self, from: data)
+    #expect(settings.soundEnabled == master)
+    let saved = try #require(JSONSerialization.jsonObject(with: JSONEncoder().encode(settings)) as? [String: Any])
+    #expect(saved["effectsEnabled"] == nil)
+    #expect(saved["voicesEnabled"] == nil)
+}
+
+@Test func keepAwakeDefaultsOnAndPreservesAnExplicitOptOut() throws {
+    #expect(TimerSettings().keepAwake)
+    #expect(try JSONDecoder().decode(TimerSettings.self, from: Data("{}".utf8)).keepAwake)
+    let settings = try JSONDecoder().decode(TimerSettings.self, from: Data(#"{"keepAwake":false}"#.utf8))
+    #expect(!settings.keepAwake)
+}
+
+@Test func durationEntryAcceptsLocalizedDigitsAndBoundsPastedValues() {
+    #expect(TimerDurationInput.minutes(" 25 ", in: 1...180) == 25)
+    #expect(TimerDurationInput.minutes("٢٥", in: 1...180) == 25)
+    #expect(TimerDurationInput.minutes("５０", in: 1...180) == 50)
+    #expect(TimerDurationInput.minutes("0", in: 1...180) == 1)
+    for limit in [60, 90, 180] {
+        #expect(TimerDurationInput.minutes("999999999999999999999999999", in: 1...limit) == limit)
+    }
+    for invalid in ["", " ", "-1", "1.5", "hello", "25 minutes"] {
+        #expect(TimerDurationInput.minutes(invalid, in: 1...180) == nil)
+    }
+}
+
+@Test func durationDraftsAllowClearingButRejectLettersAndAmbiguousNumbers() {
+    for accepted in ["", "0", "25", "180", "٢٥", "５０", "999999999999999999999"] {
+        #expect(TimerDurationInput.acceptsDraft(accepted))
+    }
+    for rejected in ["a", "25a", "25 min", "1.5", "1,5", "-5", "+5", "1e2", "²", "½", "\n"] {
+        #expect(!TimerDurationInput.acceptsDraft(rejected))
+    }
+}
+
+@Test func countdownAnimatesOnlyOneTimelySecondIncludingMinuteRollover() {
+    #expect(CountdownTransition.shouldAnimate(from: 60, to: 59, elapsed: 1))
+    #expect(CountdownTransition.shouldAnimate(from: 1, to: 0, elapsed: 1))
+    #expect(!CountdownTransition.shouldAnimate(from: nil, to: 1500, elapsed: 1))
+    #expect(!CountdownTransition.shouldAnimate(from: 60, to: 55, elapsed: 5))
+    #expect(!CountdownTransition.shouldAnimate(from: 60, to: 59, elapsed: 5))
+    #expect(!CountdownTransition.shouldAnimate(from: 60, to: 59, elapsed: 0.1))
+    #expect(!CountdownTransition.shouldAnimate(from: 60, to: 1500, elapsed: 1))
+}
+
 @Test func lateWakeCompletesOnlyOneFocusAndRestoresExactlyOnce() throws {
     var state = StudyState()
     state.session.start(at: start)

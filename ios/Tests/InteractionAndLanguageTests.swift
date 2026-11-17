@@ -101,11 +101,10 @@ import Testing
     #expect(state.session.deadline == now.addingTimeInterval(1500))
 }
 
-@Test func oldSettingsPreserveMuteAndGainSeparateAudioControls() throws {
+@Test func oldSettingsPreserveMasterMute() throws {
     let data = Data(#"{"focusMinutes":50,"shortBreakMinutes":10,"longBreakMinutes":20,"soundEnabled":false,"notificationsEnabled":true,"keepAwake":true}"#.utf8)
     let settings = try JSONDecoder().decode(TimerSettings.self, from: data)
     #expect(!settings.soundEnabled)
-    #expect(settings.effectsEnabled && settings.voicesEnabled)
     #expect(settings.shortBreaksEnabled && settings.longBreaksEnabled)
     #expect(settings.focusMinutes == 50)
     #expect(settings.notificationsEnabled && settings.keepAwake)

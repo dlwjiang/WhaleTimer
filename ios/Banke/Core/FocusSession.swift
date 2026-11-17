@@ -20,14 +20,12 @@ struct TimerSettings: Codable, Equatable, Sendable {
     var shortBreaksEnabled = true
     var longBreaksEnabled = true
     var soundEnabled = true
-    var effectsEnabled = true
-    var voicesEnabled = true
     var notificationsEnabled = false
-    var keepAwake = false
+    var keepAwake = true
 
     init() {}
     private enum CodingKeys: String, CodingKey {
-        case focusMinutes, shortBreakMinutes, longBreakMinutes, soundEnabled, effectsEnabled, voicesEnabled, notificationsEnabled, keepAwake
+        case focusMinutes, shortBreakMinutes, longBreakMinutes, soundEnabled, notificationsEnabled, keepAwake
         case shortBreaksEnabled, longBreaksEnabled
     }
     init(from decoder: Decoder) throws {
@@ -38,10 +36,10 @@ struct TimerSettings: Codable, Equatable, Sendable {
         shortBreaksEnabled = try values.decodeIfPresent(Bool.self, forKey: .shortBreaksEnabled) ?? true
         longBreaksEnabled = try values.decodeIfPresent(Bool.self, forKey: .longBreaksEnabled) ?? true
         soundEnabled = try values.decodeIfPresent(Bool.self, forKey: .soundEnabled) ?? true
-        effectsEnabled = try values.decodeIfPresent(Bool.self, forKey: .effectsEnabled) ?? true
-        voicesEnabled = try values.decodeIfPresent(Bool.self, forKey: .voicesEnabled) ?? true
+        // The existing master switch is authoritative. Legacy voice/effect
+        // switches are intentionally ignored and disappear on the next save.
         notificationsEnabled = try values.decodeIfPresent(Bool.self, forKey: .notificationsEnabled) ?? false
-        keepAwake = try values.decodeIfPresent(Bool.self, forKey: .keepAwake) ?? false
+        keepAwake = try values.decodeIfPresent(Bool.self, forKey: .keepAwake) ?? true
     }
 
     func seconds(for phase: SessionPhase) -> TimeInterval {
@@ -55,6 +53,30 @@ struct TimerSettings: Codable, Equatable, Sendable {
     func phaseAfterFocus(completedInCycle: Int) -> SessionPhase {
         if completedInCycle >= 4 && longBreaksEnabled { return .longBreak }
         return shortBreaksEnabled ? .shortBreak : .focus
+    }
+}
+
+enum CountdownTransition {
+    static func shouldAnimate(from previous: Int?, to current: Int, elapsed: TimeInterval) -> Bool {
+        guard let previous else { return false }
+        // A delayed frame, resume or duration edit must settle immediately.
+        return previous - current == 1 && elapsed >= 0.45 && elapsed < 1.5
+    }
+}
+
+enum TimerDurationInput {
+    static func acceptsDraft(_ text: String) -> Bool {
+        // Empty is a valid intermediate edit. Decimal digits include localized
+        // keyboards, but exclude signs, fractions and numeric symbols like ².
+        text.unicodeScalars.allSatisfy { CharacterSet.decimalDigits.contains($0) }
+    }
+
+    static func minutes(_ text: String, in range: ClosedRange<Int>) -> Int? {
+        let digits = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !digits.isEmpty, acceptsDraft(digits) else { return nil }
+        // Accept localized decimal digits and clamp even very large pasted values.
+        let number = digits.reduce(0) { min(range.upperBound, $0 * 10 + ($1.wholeNumberValue ?? 0)) }
+        return min(range.upperBound, max(range.lowerBound, number))
     }
 }
 

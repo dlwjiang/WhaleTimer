@@ -17,7 +17,7 @@ struct StudyView: View {
     @State private var tabletopHeaderHeight: CGFloat = 56
     @State private var deviceHeaderHeight: CGFloat = 72
     @ScaledMetric(relativeTo: .subheadline) private var deviceNameHeight: CGFloat = 44
-    private let ticker = Timer.publish(every: 0.5, on: .main, in: .common).autoconnect()
+    private let ticker = Timer.publish(every: 0.1, on: .main, in: .common).autoconnect()
 
     private var theme: CompanionTheme { CompanionTheme(store.companion) }
 
@@ -34,6 +34,7 @@ struct StudyView: View {
                 .background {
                     Image("paper-texture").resizable().scaledToFill()
                         .overlay(theme.soft.opacity(0.25))
+                        .animation(CompanionTheme.transitionAnimation(reduceMotion: reduceMotion), value: store.companion)
                         .accessibilityHidden(true)
                         .ignoresSafeArea()
                 }
@@ -44,8 +45,10 @@ struct StudyView: View {
             .background(Palette.paper.ignoresSafeArea())
         }
         .preferredColorScheme(.light)
-        .onReceive(ticker) { now in
-            if scenePhase == .active { store.tick(now: now) }
+        .environment(\.openTimerSettings, { settingsPresented = true })
+        .onReceive(ticker) { _ in
+            // Sample at delivery time; a delayed publisher timestamp is stale.
+            if scenePhase == .active { store.tick() }
         }
         .onChange(of: scenePhase) { _, phase in
             if phase == .active { store.foreground(); Task { await purchases.refreshEntitlements() } }
@@ -73,10 +76,15 @@ struct StudyView: View {
             ZStack {
                 DeviceRoomBackdrop(room: store.companion.duoRoom, format: format, size: size, ledgeY: ledgeY,
                     characterX: landscape ? safe.leading + (size.width - safe.leading - safe.trailing) * 0.23 : size.width / 2)
+                    .compositingGroup()
                     .id("\(format.rawValue)-\(store.companion.duoRoom.rawValue)")
                     .transition(.opacity)
+                    .blendMode(.plusLighter)
             }
-            .animation(reduceMotion ? nil : .easeInOut(duration: 0.28), value: store.companion.duoRoom)
+            // Add the fading layers inside an isolated group so the paper
+            // underneath cannot flash through halfway between two rooms.
+            .compositingGroup()
+            .animation(CompanionTheme.transitionAnimation(reduceMotion: reduceMotion), value: store.companion.duoRoom)
             .allowsHitTesting(false).accessibilityHidden(true)
             if landscape {
                 let contentWidth = max(0, size.width - safe.leading - safe.trailing)
@@ -282,9 +290,12 @@ struct StudyView: View {
             DeviceRoomBackdrop(room: store.companion.duoRoom,
                 format: DeviceRoomFormat.resolve(size: size, isPad: false),
                 size: size, ledgeY: ledgeY, characterX: characterX)
+                .compositingGroup()
                 .id(store.companion.duoRoom).transition(.opacity)
+                .blendMode(.plusLighter)
         }
-        .animation(reduceMotion ? nil : .easeInOut(duration: 0.28), value: store.companion.duoRoom)
+        .compositingGroup()
+        .animation(CompanionTheme.transitionAnimation(reduceMotion: reduceMotion), value: store.companion.duoRoom)
         .allowsHitTesting(false).accessibilityHidden(true)
     }
 
@@ -313,6 +324,7 @@ struct StudyView: View {
         .padding(.leading, 12).padding(.trailing, 6).padding(.vertical, compactHeight == nil ? 6 : 0)
         .frame(height: compactHeight)
         .modifier(GlassSurface(tint: theme.soft, radius: 22, native: true))
+        .animation(CompanionTheme.transitionAnimation(reduceMotion: reduceMotion), value: store.companion)
     }
 
     private func headerButton(_ symbol: String, label: String, action: @escaping () -> Void) -> some View {
@@ -352,15 +364,12 @@ struct TimerPanel: View {
     @EnvironmentObject private var store: StudyStore
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @Environment(\.openTimerSettings) private var openTimerSettings
     private var theme: CompanionTheme { CompanionTheme(store.companion) }
     var compact = false
     var clockHeight: CGFloat = 96
     var dense = false
 
-    private var clock: String {
-        let seconds = Int(ceil(store.session.remaining))
-        return String(format: "%02d:%02d", seconds / 60, seconds % 60)
-    }
     private var buttonTitle: String {
         switch store.session.status {
         case .ready: L10n.text(store.session.phase == .focus ? "Start focusing" : "Start break")
@@ -386,10 +395,14 @@ struct TimerPanel: View {
                     .accessibilityLabel(L10n.text("%lld of 4 focus sessions complete", store.state.completedInCycle))
             }.foregroundStyle(theme.accent)
 
-            FlipClock(value: clock, theme: theme, maximumHeight: clockHeight)
-                .accessibilityElement(children: .ignore)
-                .accessibilityLabel(remainingDescription)
-                .accessibilityHidden(false)
+            Button(action: openTimerSettings) {
+                FlipClock(seconds: Int(ceil(store.session.remaining)), theme: theme, maximumHeight: clockHeight)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel(remainingDescription)
+            .accessibilityHint("Timer settings")
+            .accessibilityIdentifier("timer-settings-board")
             ProgressView(value: store.session.progress).tint(theme.accent)
                 .accessibilityLabel("Session progress")
 
@@ -426,12 +439,24 @@ struct TimerPanel: View {
         .padding(.horizontal, dense ? 16 : compact ? 20 : 28).padding(.top, dense ? 14 : 24).padding(.bottom, 8)
         .foregroundStyle(Palette.ink)
         .modifier(GlassSurface(tint: theme.soft, radius: 28, native: true))
+        .animation(CompanionTheme.transitionAnimation(reduceMotion: reduceMotion), value: store.companion)
 
     }
 
     private var remainingDescription: String {
         let value = Int(ceil(store.session.remaining))
         return L10n.text("Remaining: %lld:%02lld", value / 60, value % 60)
+    }
+}
+
+private struct OpenTimerSettingsKey: EnvironmentKey {
+    static let defaultValue: () -> Void = {}
+}
+
+extension EnvironmentValues {
+    var openTimerSettings: () -> Void {
+        get { self[OpenTimerSettingsKey.self] }
+        set { self[OpenTimerSettingsKey.self] = newValue }
     }
 }
 

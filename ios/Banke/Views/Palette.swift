@@ -18,6 +18,10 @@ extension Color {
 }
 
 struct CompanionTheme {
+    static func transitionAnimation(reduceMotion: Bool) -> Animation? {
+        reduceMotion ? nil : .easeInOut(duration: 0.45)
+    }
+
     let accent: Color
     let soft: Color
     let top: Color

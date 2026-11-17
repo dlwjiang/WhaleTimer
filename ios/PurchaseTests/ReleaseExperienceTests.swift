@@ -51,6 +51,107 @@ final class ReleaseExperienceTests: XCTestCase {
         XCTAssertEqual(publications, 0, "Paused timer should not invalidate the entire scene")
     }
 
+    func testDurationFieldValidatesTypingPasteAndKeyboardCommit() async throws {
+        let scene = try XCTUnwrap(UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first)
+        let previousWindow = scene.windows.first { $0.isKeyWindow }
+        let window = UIWindow(windowScene: scene)
+        let host = UIHostingController(rootView: SettingsView()
+            .environmentObject(study).environmentObject(study.audio).environmentObject(PurchaseStore())
+            .frame(width: 320))
+        window.rootViewController = host
+        window.makeKeyAndVisible()
+        defer { window.isHidden = true; previousWindow?.makeKey() }
+        func findField(_ view: UIView) -> UITextField? {
+            if let field = view as? UITextField, field.accessibilityIdentifier == "duration-focus" { return field }
+            return view.subviews.lazy.compactMap { findField($0) }.first
+        }
+        for _ in 0..<20 {
+            window.layoutIfNeeded()
+            if findField(host.view) != nil { break }
+            try await Task.sleep(for: .milliseconds(50))
+        }
+        let field = try XCTUnwrap(findField(host.view))
+        let delegate = try XCTUnwrap(field.delegate)
+        XCTAssertEqual(field.keyboardType, .numberPad)
+        XCTAssertNotNil(field.inputAccessoryView)
+        XCTAssertNotNil(field.accessibilityLabel)
+        XCTAssertTrue(field.becomeFirstResponder())
+        try await Task.sleep(for: .milliseconds(150))
+        XCTAssertEqual(field.selectedTextRange.map { field.offset(from: $0.start, to: $0.end) }, 2)
+        for invalid in ["a", "25 minutes", "1.5", "-5", "1e2", "²", "😀"] {
+            XCTAssertEqual(delegate.textField?(field, shouldChangeCharactersIn: NSRange(location: 0, length: 2),
+                                               replacementString: invalid), false)
+            XCTAssertEqual(field.text, "25")
+            XCTAssertEqual(study.state.settings.focusMinutes, 25)
+        }
+        XCTAssertEqual(delegate.textField?(field, shouldChangeCharactersIn: NSRange(location: 2, length: 0),
+                                           replacementString: "x"), false)
+        for valid in ["", "50", "٢٥", "５０"] {
+            let range = NSRange(location: 0, length: (field.text! as NSString).length)
+            XCTAssertEqual(delegate.textField?(field, shouldChangeCharactersIn: range, replacementString: valid), true)
+            field.text = valid
+            field.sendActions(for: .editingChanged)
+        }
+        let toolbar = try XCTUnwrap(field.inputAccessoryView as? UIToolbar)
+        let done = try XCTUnwrap(toolbar.items?.last)
+        let action = try XCTUnwrap(done.action)
+        UIApplication.shared.sendAction(action, to: done.target, from: done, for: nil)
+        try await Task.sleep(for: .milliseconds(150))
+        XCTAssertEqual(study.state.settings.focusMinutes, 50)
+        XCTAssertEqual(field.text, "50")
+        XCTAssertFalse(field.isFirstResponder)
+        // Out-of-range values settle at the visible limit; clearing and leaving
+        // the field restores the saved value instead of inventing a zero timer.
+        for (draft, expected) in [("999", 180), ("", 180)] {
+            XCTAssertTrue(field.becomeFirstResponder())
+            try await Task.sleep(for: .milliseconds(100))
+            field.text = draft
+            field.sendActions(for: .editingChanged)
+            UIApplication.shared.sendAction(action, to: done.target, from: done, for: nil)
+            try await Task.sleep(for: .milliseconds(150))
+            XCTAssertEqual(study.state.settings.focusMinutes, expected)
+            XCTAssertEqual(field.text, String(expected))
+            XCTAssertFalse(field.isFirstResponder)
+        }
+    }
+
+    func testRunningPollingPublishesOnlyNewSecondsAndSkipsDelayedTicks() throws {
+        var state = StudyState()
+        state.settings.soundEnabled = false
+        state.session.start(at: Date())
+        defaults.set(try JSONEncoder().encode(state), forKey: "banke.native.study.v1")
+        study = StudyStore(purchases: PurchaseStore(), defaults: defaults)
+        let start = try XCTUnwrap(study.session.deadline).addingTimeInterval(-1500)
+        var publications = 0
+        let subscription = study.objectWillChange.sink { publications += 1 }
+        defer { subscription.cancel() }
+        for index in 1...9 { study.tick(now: start.addingTimeInterval(Double(index) / 10), audible: false) }
+        XCTAssertEqual(publications, 0)
+        study.tick(now: start.addingTimeInterval(1.1), audible: false)
+        XCTAssertEqual(publications, 1)
+        study.tick(now: start.addingTimeInterval(73.25), audible: false)
+        XCTAssertEqual(Int(ceil(study.session.remaining)), 1427)
+        XCTAssertEqual(publications, 2)
+        study.tick(now: start.addingTimeInterval(2), audible: false)
+        XCTAssertEqual(Int(ceil(study.session.remaining)), 1427)
+        XCTAssertEqual(publications, 2)
+    }
+
+    func testDefaultKeepAwakeReturnsAfterForegroundEvenWithinSameSecond() throws {
+        var state = StudyState()
+        state.session.start(at: Date())
+        defaults.set(try JSONEncoder().encode(state), forKey: "banke.native.study.v1")
+        study = StudyStore(purchases: PurchaseStore(), defaults: defaults)
+        study.foreground()
+        XCTAssertTrue(UIApplication.shared.isIdleTimerDisabled)
+        study.background()
+        XCTAssertFalse(UIApplication.shared.isIdleTimerDisabled)
+        study.foreground()
+        XCTAssertTrue(UIApplication.shared.isIdleTimerDisabled)
+        study.primaryAction()
+        XCTAssertFalse(UIApplication.shared.isIdleTimerDisabled)
+    }
+
     func testClosingPreviewBeforePlaybackTaskStartsCancelsIt() async throws {
         study.previewVoice(.pip)
         study.stopVoicePreview()
@@ -177,6 +278,8 @@ final class ReleaseExperienceTests: XCTestCase {
             try await Task.sleep(for: .milliseconds(100))
         }
         XCTAssertTrue(audio.speaking)
+        XCTAssertEqual(AVAudioSession.sharedInstance().category, .playback)
+        XCTAssertTrue(AVAudioSession.sharedInstance().categoryOptions.contains(.mixWithOthers))
         audio.effect("play", enabled: true)
         try await Task.sleep(for: .milliseconds(50))
         audio.stopEffects()

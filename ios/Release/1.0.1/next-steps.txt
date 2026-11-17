@@ -1,0 +1,25 @@
+Tick & Kin 1.0.1 (build 2) — release preparation
+
+App Store Connect draft:
+https://appstoreconnect.apple.com/apps/6833866597/distribution/ios/version/inflight
+
+Prepared November 17, 2026:
+- Normal Banke scheme, Release configuration, version 1.0.1 / build 2.
+- Signed archive and App Store distribution IPA in ios/ReleaseArtifacts/.
+- Nine localized What's New entries and updated App Review notes saved to the draft.
+- Manual release selected. Nothing submitted for review or released.
+- All seven local StoreKit tests passed. All 1,248 voices are bundled.
+- Upload and Apple processing completed. Build 2 is attached to the 1.0.1 version draft. TestFlight shows Ready to Submit. See verification.json for the recorded status.
+
+After Apple finishes identity and banking verification:
+1. Confirm the Paid Apps Agreement is Active and any tax/account requirements are complete.
+2. Install version 1.0.1 (2) through TestFlight on a real iPhone. Check a pack purchase, cancellation, restore, and collection visibility. TestFlight purchases use the sandbox.
+3. Run Quick try: type durations, try header mute, test audio in silent mode at audible media volume, switch companions while timing, and background/resume.
+4. In the 1.0.1 version draft, confirm build 2 is selected. Add the app version and all four non-consumable purchases to the same draft review submission, then submit together when ready.
+5. After approval, manually release the update.
+
+IAPs to include:
+app.banke.companions.midnightCafe.v1
+app.banke.companions.moonlightAcademy.v1
+app.banke.companions.orbitalNightShift.v1
+app.banke.companions.collection.v1

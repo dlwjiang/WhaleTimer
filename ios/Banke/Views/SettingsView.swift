@@ -7,17 +7,19 @@ struct SettingsView: View {
     @EnvironmentObject private var audio: CompanionAudio
     @Environment(\.dismiss) private var dismiss
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @State private var durationField: SessionPhase?
+    @State private var durationDrafts: [SessionPhase: String] = [:]
 
     var body: some View {
         NavigationStack {
             Form {
                 Section {
-                    Stepper(L10n.text("Focus: %lld min", store.state.settings.focusMinutes), value: setting(\.focusMinutes), in: 1...180)
+                    durationRow(.focus)
                     Toggle("Short breaks", isOn: setting(\.shortBreaksEnabled))
-                    Stepper(L10n.text("Short break: %lld min", store.state.settings.shortBreakMinutes), value: setting(\.shortBreakMinutes), in: 1...60)
+                    durationRow(.shortBreak)
                         .disabled(!store.state.settings.shortBreaksEnabled)
                     Toggle("Long breaks", isOn: setting(\.longBreaksEnabled))
-                    Stepper(L10n.text("Long break: %lld min", store.state.settings.longBreakMinutes), value: setting(\.longBreakMinutes), in: 1...90)
+                    durationRow(.longBreak)
                         .disabled(!store.state.settings.longBreaksEnabled)
                     let presets = dynamicTypeSize.isAccessibilitySize
                         ? AnyLayout(VStackLayout(alignment: .leading)) : AnyLayout(HStackLayout())
@@ -32,14 +34,14 @@ struct SettingsView: View {
                 }
                 Section("Sounds and voices") {
                     Toggle("Sound enabled", isOn: setting(\.soundEnabled))
-                    Toggle("Button sounds and completion bell", isOn: setting(\.effectsEnabled))
-                    Toggle("Companion voices", isOn: setting(\.voicesEnabled))
                     Button("Preview voice") { store.previewVoice(store.companion) }
                     Button("Stop preview") { store.stopVoicePreview() }
                     if let caption = audio.caption, audio.captionCompanion == store.companion {
                         Text(caption).font(.callout).foregroundStyle(.secondary)
                     }
                     Text("Captions remain visible when muted. Voices follow your selected language.")
+                        .font(.footnote).foregroundStyle(.secondary)
+                    Text("Sound enabled includes button sounds, the completion bell, and companion voices, even in silent mode. Adjust volume with your iPhone’s media volume controls.")
                         .font(.footnote).foregroundStyle(.secondary)
                     Toggle("Keep screen awake while timing", isOn: setting(\.keepAwake))
                     if store.state.settings.notificationsEnabled {
@@ -87,9 +89,77 @@ struct SettingsView: View {
                 }
             }
             .navigationTitle(L10n.text("Your rhythm"))
-            .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } } }
+            .toolbar {
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Done") { finishDurationEntry(); dismiss() }
+                }
+            }
         }
-        .onDisappear { store.stopVoicePreview() }
+        .onChange(of: durationField) { old, _ in commitDuration(old) }
+        .onDisappear { finishDurationEntry(); store.stopVoicePreview() }
+    }
+
+    private func durationKey(_ phase: SessionPhase) -> WritableKeyPath<TimerSettings, Int> {
+        switch phase {
+        case .focus: \.focusMinutes
+        case .shortBreak: \.shortBreakMinutes
+        case .longBreak: \.longBreakMinutes
+        }
+    }
+
+    private func durationRange(_ phase: SessionPhase) -> ClosedRange<Int> {
+        1...(phase == .focus ? 180 : phase == .shortBreak ? 60 : 90)
+    }
+
+    private func durationRow(_ phase: SessionPhase) -> some View {
+        let range = durationRange(phase)
+        let value = store.state.settings[keyPath: durationKey(phase)]
+        let layout = dynamicTypeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: 8)) : AnyLayout(HStackLayout())
+        return layout {
+            VStack(alignment: .leading, spacing: 3) {
+                Text(phase.title)
+                Text(L10n.text("%lld–%lld min", range.lowerBound, range.upperBound))
+                    .font(.caption).foregroundStyle(.secondary)
+            }
+            HStack {
+                Spacer(minLength: 0)
+                DurationTextField(text: Binding(
+                    get: { durationDrafts[phase] ?? String(value) },
+                    set: { durationDrafts[phase] = $0 }),
+                    isFocused: Binding(get: { durationField == phase }, set: { focused in
+                        if focused { durationField = phase }
+                        else if durationField == phase { commitDuration(phase); durationField = nil }
+                    }),
+                    label: L10n.text("%@ duration in minutes", phase.title),
+                    hint: L10n.text("%lld–%lld min", range.lowerBound, range.upperBound),
+                    identifier: "duration-\(phase.rawValue)")
+                    .frame(minWidth: 52, maxWidth: 76)
+                Text("min").foregroundStyle(.secondary)
+                Stepper(phase.title, onIncrement: { stepDuration(phase, by: 1) },
+                        onDecrement: { stepDuration(phase, by: -1) })
+                    .labelsHidden().fixedSize()
+                    .accessibilityValue(L10n.text("%lld min", value))
+            }
+        }
+    }
+
+    private func commitDuration(_ phase: SessionPhase?) {
+        guard let phase, let draft = durationDrafts.removeValue(forKey: phase),
+              let minutes = TimerDurationInput.minutes(draft, in: durationRange(phase)) else { return }
+        setting(durationKey(phase)).wrappedValue = minutes
+    }
+
+    private func finishDurationEntry() {
+        commitDuration(durationField)
+        durationField = nil
+    }
+
+    private func stepDuration(_ phase: SessionPhase, by amount: Int) {
+        finishDurationEntry()
+        let binding = setting(durationKey(phase))
+        let range = durationRange(phase)
+        binding.wrappedValue = min(range.upperBound, max(range.lowerBound, binding.wrappedValue + amount))
     }
 
     private func companionRow(_ companion: Companion, locked: Bool) -> some View {
@@ -123,11 +193,85 @@ struct SettingsView: View {
 
     private func preset(_ title: String, focus: Int, rest: Int) -> some View {
         Button(L10n.text(title)) {
+            finishDurationEntry()
             var settings = store.state.settings
             settings.focusMinutes = focus
             settings.shortBreakMinutes = rest
             store.updateSettings(settings)
         }
+    }
+}
+
+/// Validate before UIKit inserts text, including paste and hardware-keyboard
+/// input. A number-pad hint alone doesn't constrain a SwiftUI String binding.
+struct DurationTextField: UIViewRepresentable {
+    @Binding var text: String
+    @Binding var isFocused: Bool
+    let label: String
+    let hint: String
+    let identifier: String
+
+    func makeCoordinator() -> Coordinator { Coordinator(self) }
+
+    func makeUIView(context: Context) -> UITextField {
+        let field = UITextField()
+        field.delegate = context.coordinator
+        field.keyboardType = .numberPad
+        field.returnKeyType = .done
+        field.borderStyle = .roundedRect
+        field.textAlignment = .right
+        field.autocorrectionType = .no
+        field.spellCheckingType = .no
+        field.adjustsFontForContentSizeCategory = true
+        field.adjustsFontSizeToFitWidth = true
+        field.minimumFontSize = 17
+        field.addTarget(context.coordinator, action: #selector(Coordinator.edited(_:)), for: .editingChanged)
+        let toolbar = UIToolbar(frame: CGRect(x: 0, y: 0, width: 0, height: 44))
+        toolbar.items = [UIBarButtonItem(systemItem: .flexibleSpace),
+            UIBarButtonItem(title: L10n.text("Done"), style: .done,
+                            target: context.coordinator, action: #selector(Coordinator.done))]
+        field.inputAccessoryView = toolbar
+        return field
+    }
+
+    func updateUIView(_ field: UITextField, context: Context) {
+        context.coordinator.parent = self
+        if field.text != text { field.text = text }
+        field.font = .preferredFont(forTextStyle: .body)
+        field.isEnabled = context.environment.isEnabled
+        field.accessibilityLabel = label
+        field.accessibilityHint = hint
+        field.accessibilityIdentifier = identifier
+        if !isFocused, field.isFirstResponder { field.resignFirstResponder() }
+    }
+
+    func sizeThatFits(_ proposal: ProposedViewSize, uiView: UITextField, context: Context) -> CGSize? {
+        CGSize(width: proposal.width ?? 76, height: max(44, uiView.intrinsicContentSize.height))
+    }
+
+    final class Coordinator: NSObject, UITextFieldDelegate {
+        var parent: DurationTextField
+        init(_ parent: DurationTextField) { self.parent = parent }
+
+        func textField(_ field: UITextField, shouldChangeCharactersIn range: NSRange, replacementString string: String) -> Bool {
+            let current = field.text ?? ""
+            guard let range = Range(range, in: current) else { return false }
+            return TimerDurationInput.acceptsDraft(current.replacingCharacters(in: range, with: string))
+        }
+
+        @objc func edited(_ field: UITextField) { parent.text = field.text ?? "" }
+        @objc func done() { parent.isFocused = false }
+
+        func textFieldDidBeginEditing(_ field: UITextField) {
+            parent.isFocused = true
+            DispatchQueue.main.async { [weak field] in
+                guard let field, field.isFirstResponder else { return }
+                field.selectAll(nil)
+            }
+        }
+
+        func textFieldDidEndEditing(_ field: UITextField) { parent.isFocused = false }
+        func textFieldShouldReturn(_ field: UITextField) -> Bool { field.resignFirstResponder(); return true }
     }
 }
 
