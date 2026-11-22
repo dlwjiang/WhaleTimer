@@ -64,6 +64,7 @@ References: [Vercel quickstart](https://vercel.com/docs/analytics/quickstart), [
 
 | App Store field/use | URL |
 | --- | --- |
+| App Store listing | `https://apps.apple.com/us/app/tick-kin/id6833866597` |
 | Marketing URL | `https://tick-and-kin.theory-a.com/` |
 | Privacy Policy URL | `https://tick-and-kin.theory-a.com/privacy/` |
 | Support URL | `https://tick-and-kin.theory-a.com/support/` |
@@ -72,7 +73,7 @@ References: [Vercel quickstart](https://vercel.com/docs/analytics/quickstart), [
 
 Publisher: **Wei Jiang**. Support: **support@theory-a.com**. These values were provided by the owner and are centralized in `site.config.mjs`.
 
-There is no App Store listing URL yet, so the site says “Coming soon” and does not invent a download link, App Store badge, reviews, or ratings. Set `appStoreUrl` to the real `https://apps.apple.com/...` URL and rebuild when the listing is live; the download links and structured data update together.
+`appStoreUrl` is set to the live App Store listing (`https://apps.apple.com/us/app/tick-kin/id6833866597`), which enables the header and hero download links, Safari Smart App Banner (`apple-itunes-app`), `SoftwareApplication.installUrl` structured data, and `llms.txt` listing reference without inventing reviews or ratings.
 
 The privacy content follows the current native implementation: local UserDefaults storage, no accounts or app analytics, optional local notifications, and StoreKit purchases. It separately explains web-timer local storage, Vercel Web Analytics, website delivery logs, and support email. Verify that it still matches the shipping app and the selected host/email practices when deploying. The terms link Apple’s Standard EULA rather than presenting this website page as a custom replacement license. Keep the app’s own privacy link and App Store Connect privacy answers consistent; this change only creates the website.
 

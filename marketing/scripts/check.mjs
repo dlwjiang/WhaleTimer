@@ -44,7 +44,21 @@ const home = htmlByPath.get('/');
 const faqSchema = JSON.parse(home.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1])['@graph'].find((n) => n['@type'] === 'FAQPage');
 assert.equal(faqSchema.mainEntity.length, faqs.length);
 assert(!home.includes('aggregateRating'), 'Do not invent ratings');
-if (!site.appStoreUrl) assert(!home.includes('Download on the App Store'), 'No download button without a real listing');
+if (!site.appStoreUrl) {
+  assert(!home.includes('Download on the App Store'), 'No download button without a real listing');
+} else {
+  assert(home.includes('Download on the App Store'), 'Homepage missing App Store CTA');
+  assert(home.includes(`href="${site.appStoreUrl}"`), 'Homepage missing App Store URL');
+  assert(!/coming soon/i.test(home), 'Homepage should not say Coming soon once live');
+  const appSchema = JSON.parse(home.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1])['@graph'].find((n) => n['@type'] === 'SoftwareApplication');
+  assert.equal(appSchema?.installUrl, site.appStoreUrl, 'SoftwareApplication installUrl mismatch');
+  const appStoreId = site.appStoreUrl.match(/\/id(\d+)(?:[/?#]|$)/)?.[1];
+  if (appStoreId) assert(home.includes(`name="apple-itunes-app" content="app-id=${appStoreId}"`), 'Missing Smart App Banner meta tag');
+  const termsHtml = htmlByPath.get('/terms/');
+  assert(!/when a listing is available/i.test(termsHtml), 'Terms still contain pre-release listing copy');
+  const llms = await readFile(resolve(root, 'llms.txt'), 'utf8');
+  assert(llms.includes(site.appStoreUrl) && !/coming soon/i.test(llms), 'llms.txt missing App Store URL');
+}
 const sitemap = await readFile(resolve(root, 'sitemap.xml'), 'utf8');
 for (const page of pages.filter((p) => !p.noindex)) assert(sitemap.includes(site.origin + page.path));
 assert(!sitemap.includes('404.html'));

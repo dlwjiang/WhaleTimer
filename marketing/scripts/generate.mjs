@@ -7,6 +7,8 @@ const base = resolve(import.meta.dirname, '..');
 const out = resolve(base, '.generated');
 if (!site.publisherConfirmed) console.warn('Confirm the legal publisher in site.config.mjs before publishing.');
 if (site.appStoreUrl && !/^https:\/\/apps\.apple\.com\//.test(site.appStoreUrl)) throw new Error('Use an official App Store listing URL.');
+const appStoreId = site.appStoreUrl.match(/\/id(\d+)(?:[/?#]|$)/)?.[1] || '';
+const smartBannerMeta = appStoreId ? `\n<meta name="apple-itunes-app" content="app-id=${appStoreId}">` : '';
 const origin = new URL(site.origin).origin;
 if (origin !== site.origin || !origin.startsWith('https://')) throw new Error('The canonical origin must be HTTPS, with no path or trailing slash.');
 await rm(out, { recursive: true, force: true });
@@ -51,7 +53,7 @@ for (const page of pages) {
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${escape(page.title)}</title><meta name="description" content="${escape(page.description)}">
 <meta name="robots" content="${page.noindex ? 'noindex, follow' : 'index, follow, max-image-preview:large'}">
-<link rel="canonical" href="${url}"><meta name="theme-color" content="#f7f5ef"><meta name="color-scheme" content="light">
+<link rel="canonical" href="${url}"><meta name="theme-color" content="#f7f5ef"><meta name="color-scheme" content="light">${smartBannerMeta}
 <link rel="icon" type="image/png" href="/icon.png"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="preload" href="/fonts/Manrope-Bold.ttf" as="font" type="font/ttf" crossorigin>
 <meta property="og:type" content="website"><meta property="og:site_name" content="Tick &amp; Kin"><meta property="og:locale" content="en_US">

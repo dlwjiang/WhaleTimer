@@ -1,5 +1,7 @@
 # Tick & Kin for iPhone, iPad, and iPhone Duo
 
+Released on the [App Store](https://apps.apple.com/us/app/tick-kin/id6833866597).
+
 **v1.0.1 (build 2):** [release preparation and remaining steps](Release/1.0.1/next-steps.txt), [build verification](Release/1.0.1/verification.json), and [release notes](Release/1.0.1/whats-new.json). This update includes the timer, audio, input and appearance fixes; Apple verification and the TestFlight purchase check remain release gates.
 
 **v1.0 release handoff:** [asset gallery](Release/1.0/index.html), [submission checklist](Release/1.0/SUBMISSION.md), and [current audit](Release/1.0/AUDIT.md). Local release checks are complete; Apple account/product setup, signing and the owner’s TestFlight/hardware checks remain. Older verification notes describe earlier builds.
