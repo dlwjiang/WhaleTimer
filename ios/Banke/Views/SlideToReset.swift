@@ -1,6 +1,7 @@
 import SwiftUI
 
-/// Drag from the handle; releasing before 88% springs back without changing the timer.
+/// Drag anywhere across the pill (or tap to confirm); releasing before 88%
+/// springs back without changing the timer.
 struct SlideToReset: View {
     let theme: CompanionTheme
     var compact = false
@@ -11,40 +12,65 @@ struct SlideToReset: View {
     @ScaledMetric(relativeTo: .caption) private var controlHeight: CGFloat = 60
     @GestureState private var translation: CGFloat = 0
     @State private var confirmAccessibleReset = false
+    @State private var lastHapticStep = 0
 
     var body: some View {
         GeometryReader { proxy in
-            let travel = max(0, proxy.size.width - 60)
+            let knobSize = max(44, controlHeight - 12)
+            let travel = max(0, proxy.size.width - knobSize - 12)
             let fraction = InteractionGeometry.resetFraction(translation: translation, travel: travel)
             ZStack(alignment: .leading) {
                 Text(compact ? LocalizedStringKey("Start over") : LocalizedStringKey("Slide to start over"))
                     .font(.system(.caption, weight: .semibold))
                     .lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : compact ? 1 : 2)
                     .minimumScaleFactor(dynamicTypeSize.isAccessibilitySize ? 1 : 0.8)
-                    .multilineTextAlignment(.center).padding(.leading, 56).padding(.trailing, 10)
+                    .multilineTextAlignment(.center).padding(.leading, knobSize + 8).padding(.trailing, 10)
                     .frame(maxWidth: .infinity)
                     .foregroundStyle(theme.accent.opacity(1 - fraction))
                 RoundedRectangle(cornerRadius: 15)
-                    .fill(theme.accent.opacity(0.12)).frame(width: 48 + travel * fraction)
+                    .fill(theme.accent.opacity(0.12 + fraction * 0.12))
+                    .frame(width: knobSize + travel * fraction)
                     .padding(6)
-                Image(systemName: "arrow.right")
+                Image(systemName: InteractionGeometry.shouldReset(fraction: fraction) ? "checkmark" : "arrow.right")
                     .font(.system(size: 17, weight: .semibold)).foregroundStyle(theme.accent)
-                    .frame(width: 48, height: 48)
+                    .frame(width: knobSize, height: knobSize)
                     .modifier(GlassSurface(tint: theme.soft, radius: 15))
-                    .contentShape(RoundedRectangle(cornerRadius: 15))
                     .offset(x: 6 + travel * fraction)
-                    .gesture(DragGesture(minimumDistance: 3)
-                        .updating($translation) { value, state, _ in
-                            guard scenePhase == .active, abs(value.translation.width) > abs(value.translation.height) else { return }
-                            state = value.translation.width
-                        }
-                        .onEnded { value in
-                            guard scenePhase == .active, abs(value.translation.width) > abs(value.translation.height) else { return }
-                            let progress = InteractionGeometry.resetFraction(translation: value.translation.width, travel: travel)
-                            if InteractionGeometry.shouldReset(fraction: progress) { action() }
-                        })
             }
+            .contentShape(RoundedRectangle(cornerRadius: 18))
             .modifier(GlassSurface(tint: theme.soft, radius: 18))
+            .gesture(
+                DragGesture(minimumDistance: 3)
+                    .updating($translation) { value, state, _ in
+                        guard scenePhase == .active, abs(value.translation.width) > abs(value.translation.height) else { return }
+                        state = value.translation.width
+                    }
+                    .onChanged { value in
+                        guard scenePhase == .active, abs(value.translation.width) > abs(value.translation.height) else { return }
+                        let progress = InteractionGeometry.resetFraction(translation: value.translation.width, travel: travel)
+                        let step = InteractionGeometry.shouldReset(fraction: progress) ? 4 : Int(progress * 4)
+                        if step > lastHapticStep {
+                            lastHapticStep = step
+                            if step >= 4 { Haptics.resetThreshold() }
+                            else { Haptics.resetTick(progress: progress) }
+                        } else if step < lastHapticStep {
+                            lastHapticStep = step
+                        }
+                    }
+                    .onEnded { value in
+                        lastHapticStep = 0
+                        guard scenePhase == .active, abs(value.translation.width) > abs(value.translation.height) else { return }
+                        let progress = InteractionGeometry.resetFraction(translation: value.translation.width, travel: travel)
+                        if InteractionGeometry.shouldReset(fraction: progress) {
+                            action()
+                        }
+                    }
+            )
+            .onTapGesture {
+                guard scenePhase == .active else { return }
+                Haptics.keyTap()
+                confirmAccessibleReset = true
+            }
             .animation(reduceMotion ? nil : .easeOut(duration: 0.18), value: translation == 0)
         }
         .frame(minWidth: 130, minHeight: controlHeight, maxHeight: controlHeight)

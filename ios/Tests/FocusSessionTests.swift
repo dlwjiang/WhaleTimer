@@ -272,3 +272,130 @@ func breakTogglesControlTwoCompleteCycles(short: Bool, long: Bool) throws {
     #expect(state.session.status == .ready)
     #expect(state.completedInCycle == 0)
 }
+
+@Test func settingsUpdateAppliesDuringPreparationPaused() {
+    var state = StudyState()
+    state.session.beginPreparation()
+    state.session.pause(at: start)
+    #expect(state.session.status == .preparationPaused)
+    var settings = state.settings
+    settings.focusMinutes = 40
+    state.updateSettings(settings)
+    #expect(state.session.duration == 40 * 60)
+    #expect(state.session.remaining == 40 * 60)
+}
+
+@Test func appearanceModeRoundTripsAndDefaultsForLegacyPayloads() throws {
+    let legacy = try JSONDecoder().decode(TimerSettings.self, from: Data(#"{"focusMinutes":25}"#.utf8))
+    #expect(legacy.appearanceMode == .system)
+    var dark = TimerSettings()
+    dark.appearanceMode = .dark
+    let decoded = try JSONDecoder().decode(TimerSettings.self, from: try JSONEncoder().encode(dark))
+    #expect(decoded.appearanceMode == .dark)
+}
+
+@Test func restoreSanitizesOutOfRangeSettingsWithoutWipingCompanion() throws {
+    var state = StudyState()
+    state.companion = .atlas
+    state.completedInCycle = 3
+    state.settings.focusMinutes = 999
+    let restored = StudyState.restore(try JSONEncoder().encode(state))
+    #expect(restored.settings.focusMinutes == 25)
+    #expect(restored.companion == .atlas)
+    #expect(restored.completedInCycle == 3)
+}
+
+@Test func widgetSnapshotTracksEffectiveRemainingAndProgress() {
+    let deadline = start.addingTimeInterval(1500)
+    let snapshot = TimerWidgetSnapshot(
+        phase: .focus,
+        status: .running,
+        companion: .mochi,
+        duration: 1500,
+        remaining: 1500,
+        deadline: deadline,
+        completedInCycle: 1,
+        updatedAt: start
+    )
+    #expect(snapshot.effectiveRemaining(at: start.addingTimeInterval(300)) == 1200)
+    #expect(abs(snapshot.effectiveProgress(at: start.addingTimeInterval(750)) - 0.5) < 0.0001)
+    #expect(snapshot.effectiveRemaining(at: start.addingTimeInterval(2000)) == 0)
+    #expect(snapshot.effectiveProgress(at: start.addingTimeInterval(2000)) == 1)
+
+    let normalized = snapshot.normalized(at: start.addingTimeInterval(2000))
+    #expect(normalized.status == .complete)
+    #expect(normalized.remaining == 0)
+    #expect(normalized.deadline == nil)
+    #expect(normalized.completedInCycle == 2)
+}
+
+@Test func startImmediatelyStartsInterruptedPreparation() {
+    var session = FocusSession()
+    session.beginPreparation()
+    session.pause(at: start)
+    #expect(session.status == .preparationPaused)
+    session.startImmediately(at: start.addingTimeInterval(5))
+    #expect(session.status == .running)
+    #expect(session.deadline == start.addingTimeInterval(1505))
+}
+
+@Test func legacyMigrationPreservesPriorStateEvenIfExtensionWroteFirst() throws {
+    let legacySuite = "BankeCoreTests.legacy.\(UUID().uuidString)"
+    let groupSuite = "BankeCoreTests.group.\(UUID().uuidString)"
+    let legacy = try #require(UserDefaults(suiteName: legacySuite))
+    let group = try #require(UserDefaults(suiteName: groupSuite))
+    defer {
+        legacy.removePersistentDomain(forName: legacySuite)
+        group.removePersistentDomain(forName: groupSuite)
+    }
+
+    var preUpgrade = StudyState()
+    preUpgrade.companion = .atlas
+    preUpgrade.completedInCycle = 3
+    preUpgrade.settings.focusMinutes = 50
+    preUpgrade.session.prepare(.focus, seconds: 50 * 60)
+    legacy.set(try JSONEncoder().encode(preUpgrade), forKey: SharedStorage.studyStateKey)
+    legacy.set("ja", forKey: L10n.preferenceKey)
+
+    // Simulate an extension running first after upgrade and writing a default ready state.
+    let freshFromExtension = StudyState()
+    _ = try SharedStorage.commitState(freshFromExtension, effectiveCompanion: .mochi, to: group, postNotification: false)
+
+    // Host app launches for the first time after upgrade.
+    SharedStorage.migrateLegacyDataIfNeeded(from: legacy, into: group)
+    let migrated = StudyState.restore(group.data(forKey: SharedStorage.studyStateKey))
+    #expect(migrated.companion == .atlas)
+    #expect(migrated.completedInCycle == 3)
+    #expect(migrated.settings.focusMinutes == 50)
+    #expect(group.string(forKey: L10n.preferenceKey) == "ja")
+    #expect(group.bool(forKey: SharedStorage.legacyMigrationCompletedKey))
+}
+
+@Test func restoreWithRepairFlagDistinguishesCleanPayloadsFromRepairs() throws {
+    let missing = StudyState.restoreWithRepairFlag(nil)
+    #expect(missing.repaired)
+
+    let corrupt = StudyState.restoreWithRepairFlag(Data("not json".utf8))
+    #expect(corrupt.repaired)
+
+    var clean = StudyState()
+    clean.companion = .jun
+    clean.settings.focusMinutes = 30
+    clean.session.prepare(.focus, seconds: 30 * 60)
+    let cleanData = try JSONEncoder().encode(clean)
+    let restoredClean = StudyState.restoreWithRepairFlag(cleanData)
+    #expect(!restoredClean.repaired)
+    #expect(restoredClean.state == clean)
+
+    var outOfRange = clean
+    outOfRange.settings.focusMinutes = 999
+    let repairedRange = StudyState.restoreWithRepairFlag(try JSONEncoder().encode(outOfRange))
+    #expect(repairedRange.repaired)
+    #expect(repairedRange.state.settings.focusMinutes == 25)
+
+    var preparing = clean
+    preparing.session.beginPreparation()
+    let recoveredPrep = StudyState.restoreWithRepairFlag(try JSONEncoder().encode(preparing), recoverPreparing: true)
+    #expect(recoveredPrep.repaired)
+    #expect(recoveredPrep.state.session.status == .preparationPaused)
+}

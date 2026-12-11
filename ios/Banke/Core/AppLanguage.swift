@@ -39,23 +39,108 @@ enum AppLanguage: String, CaseIterable, Identifiable, Sendable {
     }
 }
 
+private final class LocalizedBundleCache: @unchecked Sendable {
+    private let lock = NSLock()
+    private var storage: [String: Bundle] = [:]
+
+    func bundle(for language: AppLanguage, in bundle: Bundle) -> Bundle {
+        let key = "\(bundle.bundlePath)|\(language.rawValue)"
+        lock.lock()
+        if let cached = storage[key] {
+            lock.unlock()
+            return cached
+        }
+        lock.unlock()
+        let resolved = bundle.path(forResource: language.rawValue, ofType: "lproj").flatMap(Bundle.init(path:)) ?? bundle
+        lock.lock()
+        storage[key] = resolved
+        lock.unlock()
+        return resolved
+    }
+}
+
+private final class AppLanguageCache: @unchecked Sendable {
+    private let lock = NSLock()
+    private var cached: AppLanguage?
+    private var observersRegistered = false
+
+    func resolve(using loader: () -> AppLanguage) -> AppLanguage {
+        lock.lock()
+        if !observersRegistered {
+            observersRegistered = true
+            NotificationCenter.default.addObserver(forName: UserDefaults.didChangeNotification, object: nil, queue: nil) { [weak self] _ in
+                self?.invalidate()
+            }
+            NotificationCenter.default.addObserver(forName: NSLocale.currentLocaleDidChangeNotification, object: nil, queue: nil) { [weak self] _ in
+                self?.invalidate()
+            }
+        }
+        if let cached {
+            lock.unlock()
+            return cached
+        }
+        lock.unlock()
+
+        let resolved = loader()
+        lock.lock()
+        cached = resolved
+        lock.unlock()
+        return resolved
+    }
+
+    func invalidate() {
+        lock.lock()
+        cached = nil
+        lock.unlock()
+    }
+}
+
 /// Dynamic strings and notifications use the same selected locale as SwiftUI.
 /// App Store prices remain in the Apple Account's storefront currency.
 enum L10n {
     static let preferenceKey = "banke.language"
+    private static let bundleCache = LocalizedBundleCache()
+    private static let languageCache = AppLanguageCache()
+
     static var language: AppLanguage {
-        AppLanguage.resolve(preference: UserDefaults.standard.string(forKey: preferenceKey) ?? "system")
+        if SharedStorage.isExtensionProcess {
+            let preference = SharedStorage.defaults.string(forKey: preferenceKey) ?? "system"
+            return AppLanguage.resolve(preference: preference)
+        }
+        return languageCache.resolve {
+            let preference = UserDefaults.standard.string(forKey: preferenceKey)
+                ?? SharedStorage.defaults.string(forKey: preferenceKey)
+                ?? "system"
+            return AppLanguage.resolve(preference: preference)
+        }
+    }
+
+    static func invalidateLanguageCache() {
+        languageCache.invalidate()
+    }
+
+    static func syncPreferenceToSharedGroup(_ preference: String) {
+        if SharedStorage.defaults.string(forKey: preferenceKey) != preference {
+            SharedStorage.defaults.set(preference, forKey: preferenceKey)
+        }
+        languageCache.invalidate()
     }
     static var locale: Locale { Locale(identifier: language.rawValue) }
     static func text(_ key: String, _ args: CVarArg...) -> String {
         translate(key, language: language, args: args)
     }
+    static func translate(_ key: String, language: AppLanguage, _ firstArg: CVarArg, _ rest: CVarArg...) -> String {
+        translate(key, language: language, bundle: .main, args: [firstArg] + rest)
+    }
     static func translate(_ key: String, language: AppLanguage, bundle: Bundle = .main, args: [CVarArg] = []) -> String {
-        let localized = bundle.path(forResource: language.rawValue, ofType: "lproj").flatMap(Bundle.init(path:)) ?? bundle
+        let localized = bundleCache.bundle(for: language, in: bundle)
         let format = localized.localizedString(forKey: key, value: key, table: "Localizable")
         return args.isEmpty ? format : String(format: format, locale: Locale(identifier: language.rawValue), arguments: args)
     }
     static func voice(_ cue: String, companion: Companion) -> String {
-        text(cue == "greeting" ? "voice.greeting.\(companion.rawValue)" : "voice.\(cue)")
+        voice(cue, companion: companion, language: language)
+    }
+    static func voice(_ cue: String, companion: Companion, language: AppLanguage) -> String {
+        translate(cue == "greeting" ? "voice.greeting.\(companion.rawValue)" : "voice.\(cue)", language: language)
     }
 }

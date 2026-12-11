@@ -349,3 +349,51 @@ struct ShelfReferenceFile: Decodable {
         #expect(abs(mochi.minY + mochi.height * ShelfCharacterMetrics(.mochi).seatY - 300) < 0.001)
     }
 }
+
+@Test func duoHeaderVerticalFoldFallbackStaysInsideWidestPane() {
+    let fold = CGRect(x: 455.5, y: 0, width: 40, height: 669)
+    let accessible = TabletopHeaderLayout(width: 951, topInset: 20, headerHeight: 110,
+                                          occlusions: [], division: fold, allowsInline: false)
+    #expect(!accessible.frame.intersects(fold))
+    #expect(accessible.frame.maxX <= fold.minX || accessible.frame.minX >= fold.maxX)
+
+    let rightFold = CGRect(x: 200, y: 0, width: 32, height: 600)
+    let asymmetric = TabletopHeaderLayout(width: 720, topInset: 24, headerHeight: 90,
+                                          occlusions: [], division: rightFold, allowsInline: false)
+    #expect(!asymmetric.frame.intersects(rightFold))
+    #expect(asymmetric.frame.minX >= rightFold.maxX)
+}
+
+@Test func tabletopCompanionClearsHeaderBottomForTallestCompanions() {
+    let size = CGSize(width: 669, height: 951)
+    let hingeY: CGFloat = 475
+    let headerBottom: CGFloat = 112
+    for companion in Companion.allCases {
+        let layout = CompanionArtworkLayout.seated(hingeY: hingeY)
+        let frame = layout.frame(companion: companion, width: size.width, height: hingeY + 200,
+                                 viewport: size, minimumY: headerBottom + 8)
+        let bounds = DeviceRoomSprite.bounds(companion: companion, poked: false)
+        let visualTop = frame.minY + bounds.minY * frame.height
+        #expect(visualTop >= headerBottom + 7.5)
+    }
+}
+
+@Test func languageCacheInvalidatesWhenPreferenceChanges() {
+    let previous = UserDefaults.standard.object(forKey: L10n.preferenceKey)
+    defer {
+        if let previous {
+            UserDefaults.standard.set(previous, forKey: L10n.preferenceKey)
+        } else {
+            UserDefaults.standard.removeObject(forKey: L10n.preferenceKey)
+        }
+        L10n.invalidateLanguageCache()
+    }
+
+    UserDefaults.standard.set("ja", forKey: L10n.preferenceKey)
+    L10n.invalidateLanguageCache()
+    #expect(L10n.language == .ja)
+
+    UserDefaults.standard.set("fr", forKey: L10n.preferenceKey)
+    L10n.invalidateLanguageCache()
+    #expect(L10n.language == .fr)
+}

@@ -15,12 +15,13 @@ struct CompanionShopView: View {
 struct CompanionShopContent: View {
     @EnvironmentObject private var store: StudyStore
     @EnvironmentObject private var purchases: PurchaseStore
+    @Environment(\.colorScheme) private var colorScheme
     var initialPack: CompanionPack? = nil
 
     var body: some View {
         ScrollViewReader { reader in
             ScrollView {
-                VStack(alignment: .leading, spacing: 22) {
+                LazyVStack(alignment: .leading, spacing: 22) {
                     VStack(alignment: .leading, spacing: 8) {
                         Text("Find your kind of company.").font(.title2.bold())
                         Text("Pick a world to focus in.")
@@ -55,8 +56,8 @@ struct CompanionShopContent: View {
                                     }
                                 }.padding(.horizontal, 16).padding(.bottom, 16)
                             }
-                            .background(.white.opacity(0.65), in: RoundedRectangle(cornerRadius: 24))
-                            .overlay(RoundedRectangle(cornerRadius: 24).strokeBorder(.white))
+                            .background(Palette.cardFill, in: RoundedRectangle(cornerRadius: 24))
+                            .overlay(RoundedRectangle(cornerRadius: 24).strokeBorder(Palette.cardStroke))
                             // Rendering clips do not bound hit testing. The room
                             // image must never make the preceding row open this pack.
                             .contentShape(RoundedRectangle(cornerRadius: 24))
@@ -68,7 +69,7 @@ struct CompanionShopContent: View {
                             Text("The three-pack collection").font(.title3.bold())
                             Text("All nine paid companions and their scenes. Future packs are not included.")
                                 .font(.subheadline).foregroundStyle(.secondary)
-                            PurchaseButton(productID: CompanionPack.collectionProductID, title: "Get all three packs", theme: CompanionTheme(.luna))
+                            PurchaseButton(productID: CompanionPack.collectionProductID, title: "Get all three packs", theme: CompanionTheme(.luna, colorScheme: colorScheme))
                             Text("One purchase. No subscription.").font(.caption).foregroundStyle(.secondary)
                         }.paperCard()
                     }
@@ -79,7 +80,7 @@ struct CompanionShopContent: View {
             .foregroundStyle(Palette.ink)
             .navigationTitle(L10n.text("Companions"))
             .navigationBarTitleDisplayMode(.inline)
-            .task { if purchases.products.isEmpty { await purchases.loadProducts() } }
+            .task { if purchases.products.count < CompanionPack.productIDs.count { await purchases.loadProducts() } }
             .onAppear {
                 if let initialPack { reader.scrollTo(initialPack.id, anchor: .top) }
             }
@@ -105,8 +106,11 @@ struct CompanionShopContent: View {
             HStack {
                 Button(L10n.text(purchases.isRestoring ? "Restoring…" : "Restore purchases")) { Task { await purchases.restore() } }
                     .disabled(purchases.isBusy)
-                Spacer()
-                Button("Reload prices") { Task { await purchases.loadProducts() } }.disabled(purchases.isLoadingProducts)
+                if purchases.products.count < CompanionPack.productIDs.count {
+                    Spacer()
+                    Button("Reload prices") { Task { await purchases.loadProducts() } }
+                        .disabled(purchases.isLoadingProducts)
+                }
             }.font(.subheadline).frame(minHeight: 44)
             Text("Purchases use your Apple Account. Owned companions work offline.")
                 .font(.footnote).foregroundStyle(.secondary).multilineTextAlignment(.center)
@@ -120,10 +124,10 @@ struct PackDetailView: View {
     let pack: CompanionPack
     @EnvironmentObject private var store: StudyStore
     @EnvironmentObject private var purchases: PurchaseStore
-    @EnvironmentObject private var audio: CompanionAudio
     @State private var pose = "idle"
     private let poses = ["idle", "happy"]
-    private var theme: CompanionTheme { CompanionTheme(pack.companions[0]) }
+    @Environment(\.colorScheme) private var colorScheme
+    private var theme: CompanionTheme { CompanionTheme(pack.companions[0], colorScheme: colorScheme) }
 
     var body: some View {
         ScrollView {
@@ -149,10 +153,8 @@ struct PackDetailView: View {
                     }
                     Button("Preview voice") { store.previewVoice(companion) }
                         .buttonStyle(.bordered)
-                    if audio.captionCompanion == companion, let caption = audio.caption {
-                        Text(caption).font(.callout).multilineTextAlignment(.center)
-                        Button("Stop preview") { store.stopVoicePreview() }
-                    }
+                        .accessibilityLabel(L10n.text("Preview voice for %@", companion.name))
+                    PackVoicePreviewCaption(companion: companion, speechState: store.audio.speechState) { store.stopVoicePreview() }
                     if pack.isOwned(in: purchases.ownedProductIDs) {
                         Button(L10n.text(store.companion == companion ? "Selected · %@" : "Use %@", companion.name)) { store.select(companion) }
                             .buttonStyle(GlassKey(theme: theme))
@@ -177,8 +179,8 @@ struct PackDetailView: View {
         ForEach(poses, id: \.self) { value in
             Button { pose = value } label: {
                 Text(L10n.text(value.capitalized)).font(.subheadline).padding(.horizontal, 12).frame(minHeight: 44)
-                    .background(pose == value ? theme.accent : .white.opacity(0.65), in: Capsule())
-                    .foregroundStyle(pose == value ? .white : theme.accent)
+                    .background(pose == value ? theme.accent : Palette.cardFill, in: Capsule())
+                    .foregroundStyle(pose == value ? (colorScheme == .dark ? Palette.paper : .white) : theme.accent)
             }.buttonStyle(.plain).accessibilityAddTraits(pose == value ? .isSelected : [])
         }
     }
@@ -193,15 +195,32 @@ private struct PurchaseButton: View {
         Button { Task { await purchases.purchase(productID) } } label: {
             VStack(spacing: 3) {
                 if purchases.purchasingID == productID { ProgressView().tint(theme.accent) }
-                else if purchases.pendingProductIDs.contains(productID) { Text("Awaiting approval") }
-                else if let product = purchases.products[productID] {
+                else if purchases.pendingProductIDs.contains(productID) {
+                    Text("Awaiting approval")
+                    if let product = purchases.products[productID] {
+                        Text(product.displayPrice).font(.caption).foregroundStyle(.secondary)
+                    }
+                } else if let product = purchases.products[productID] {
                     Text(L10n.text(title)).multilineTextAlignment(.center)
                     Text(product.displayPrice).font(.headline)
                 } else { Text(L10n.text(purchases.isLoadingProducts ? "Loading price…" : "Currently unavailable")) }
             }.padding(10)
         }
         .buttonStyle(GlassKey(theme: theme))
-        .disabled(purchases.isBusy || !purchases.hasLoadedEntitlements || purchases.products[productID] == nil || purchases.isPendingConflict(productID))
+        .disabled(purchases.isBusy || !purchases.hasLoadedEntitlements || purchases.products[productID] == nil)
+    }
+}
+
+private struct PackVoicePreviewCaption: View {
+    let companion: Companion
+    @ObservedObject var speechState: CompanionSpeechModel
+    let onStop: () -> Void
+
+    var body: some View {
+        if let speech = speechState.speech, speech.speaker == companion {
+            Text(speech.text).font(.callout).multilineTextAlignment(.center)
+            Button("Stop preview", action: onStop)
+        }
     }
 }
 

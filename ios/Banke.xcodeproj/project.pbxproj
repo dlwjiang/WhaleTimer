@@ -7,32 +7,57 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
-		068FD64B959A7C7E796540F3 /* Commerce/Companions.storekit in Resources */ = {isa = PBXBuildFile; fileRef = B8DE9667710FCA2C49585BF7 /* Commerce/Companions.storekit */; };
-		13F11DEAC98512617C785F3C /* Banke/completion.wav in Resources */ = {isa = PBXBuildFile; fileRef = 44DCEB6D468DA9C7A93DFF33 /* Banke/completion.wav */; };
-		20A1D8F49B059CC4AFCA7AEF /* Banke/Audio in Resources */ = {isa = PBXBuildFile; fileRef = C4DDDC63DEC243D9CE96CA05 /* Banke/Audio */; };
-		21830C5EFC42457E96B18FE6 /* Banke/Views/SlideToReset.swift in Sources */ = {isa = PBXBuildFile; fileRef = 95066AE46FB06AFD1D1D66CC /* Banke/Views/SlideToReset.swift */; };
-		2263CB76A9D927C8DE1FF314 /* Banke/Fonts in Resources */ = {isa = PBXBuildFile; fileRef = 85515B8D303EA37D70363631 /* Banke/Fonts */; };
-		2C49BC6866C6B28ABE7935C3 /* Banke/Views/AvatarSpeechOverlay.swift in Sources */ = {isa = PBXBuildFile; fileRef = 947DADAD4A45ABEB032A1AD0 /* Banke/Views/AvatarSpeechOverlay.swift */; };
-		2FE7C382E16F07FD1B211975 /* Banke/PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 4EAC7E4DABFF239E8C65D5EE /* Banke/PrivacyInfo.xcprivacy */; };
-		33015113D4DDD62F23D31C3E /* PurchaseTests/PurchaseStoreTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = E252E2AD6A6DF2DF3E9424DA /* PurchaseTests/PurchaseStoreTests.swift */; };
-		392A697602A615D0CDE0B5A6 /* Banke/Core/FocusSession.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1F298C208465B1C26FBF45FA /* Banke/Core/FocusSession.swift */; };
-		5E86B1073BA102519F250FF3 /* Banke/Services/CompanionAudio.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0589B9AE5D3261983CDDEE25 /* Banke/Services/CompanionAudio.swift */; };
-		5F65D20D4840FE454907BA5D /* Banke/Views/Palette.swift in Sources */ = {isa = PBXBuildFile; fileRef = 70EF15C6CC87BDFEB873992D /* Banke/Views/Palette.swift */; };
-		6C0C8DBD74C06C1B4B6A49C0 /* Banke/Services/StudyStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = BCA29F36629817090B53E9E8 /* Banke/Services/StudyStore.swift */; };
-		7D30B8728B2B858AAB34A2EE /* Banke/Views/FlipClock.swift in Sources */ = {isa = PBXBuildFile; fileRef = A0C06FEFC04F64A9E701E63D /* Banke/Views/FlipClock.swift */; };
-		8454DE2BDD611E1C87530C65 /* Banke/Services/PurchaseStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = F218DE6334D89103EA61D5D1 /* Banke/Services/PurchaseStore.swift */; };
-		8BEC03164CABA6A3ADFDAA8B /* Banke/Views/StudyView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 91EDAA49CEE87B6608346379 /* Banke/Views/StudyView.swift */; };
-		9C5A432A54714911008D983D /* Banke/Views/SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D9432A6972FCF0A207BB5202 /* Banke/Views/SettingsView.swift */; };
-		BE5FEBBEF1DC915C032B6A24 /* Banke/InfoPlist.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = C2B2090E2931F88B71451838 /* Banke/InfoPlist.xcstrings */; };
-		C4F5119E0F5ECC1D8456A0F2 /* Banke/Views/CompanionScene.swift in Sources */ = {isa = PBXBuildFile; fileRef = EAF57D4DD96286C66686819F /* Banke/Views/CompanionScene.swift */; };
-		C56ABC9F98BE1873F840EAD8 /* Banke/Core/InteractionGeometry.swift in Sources */ = {isa = PBXBuildFile; fileRef = 736F775C36D5E5AD61F25994 /* Banke/Core/InteractionGeometry.swift */; };
-		C8A6A278AE3D52BC4C877FCA /* Banke/Core/CompanionCatalog.swift in Sources */ = {isa = PBXBuildFile; fileRef = B4E6844E659841CDC610F5C2 /* Banke/Core/CompanionCatalog.swift */; };
-		D82F55A32DD6DDCDAB985790 /* Banke/BankeApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 34EA79E4D788B1B732C084E0 /* Banke/BankeApp.swift */; };
-		DB8243418704B672C11BEBAD /* Banke/Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = 223D2270831C74A3A3602B79 /* Banke/Localizable.xcstrings */; };
-		E5FC8B352AEDFC982242BA0F /* Banke/Views/CompanionShopView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 585DC0B16023E71F858A15F8 /* Banke/Views/CompanionShopView.swift */; };
-		E923B2BB3779377E4A9D2969 /* PurchaseTests/ReleaseExperienceTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 370D019CA1086811D7EA58AC /* PurchaseTests/ReleaseExperienceTests.swift */; };
-		F73B7CF14CAC0634C38B026D /* Banke/Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 9BBD1D55BE8BA89B89CF7B46 /* Banke/Assets.xcassets */; };
-		FC890760EAFE1FF37C2D057C /* Banke/Core/AppLanguage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 332C2CB40FF7FC9579414CAB /* Banke/Core/AppLanguage.swift */; };
+		0B8FBADBE032C5664EAF6828 /* Banke/Intents/BankeShortcuts.swift in Sources */ = {isa = PBXBuildFile; fileRef = 38631AB7CBA99ED31B6056C5 /* Banke/Intents/BankeShortcuts.swift */; };
+		15504E6B5C7061AFA326C4EA /* Banke/Services/PurchaseStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = F218DE6334D89103EA61D5D1 /* Banke/Services/PurchaseStore.swift */; };
+		1F1D80FBBCE0568FFCF4F395 /* Banke/Core/CompanionCatalog.swift in Sources */ = {isa = PBXBuildFile; fileRef = B4E6844E659841CDC610F5C2 /* Banke/Core/CompanionCatalog.swift */; };
+		24824957689AB972B2E0B694 /* BankeWidgets/BankeWidgetsBundle.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7AEE4AB377E35D7E1B1FB975 /* BankeWidgets/BankeWidgetsBundle.swift */; };
+		3014A24F057E7206F78ADDDA /* BankeWidgets/BankeLiveActivity.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6F406D8288526E795E2CE67B /* BankeWidgets/BankeLiveActivity.swift */; };
+		316C299FA42A830A75056C18 /* Banke/Core/SharedStorage.swift in Sources */ = {isa = PBXBuildFile; fileRef = EB7B5D85F7AD063BFE4CDCFB /* Banke/Core/SharedStorage.swift */; };
+		3498CB47DA688C92F920EA79 /* PurchaseTests/ReleaseExperienceTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 370D019CA1086811D7EA58AC /* PurchaseTests/ReleaseExperienceTests.swift */; };
+		3D6B4B8905A8A68B8285BAA8 /* Banke/Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 9BBD1D55BE8BA89B89CF7B46 /* Banke/Assets.xcassets */; };
+		44836F1749612A3EAD262CD2 /* BankeShared/TimerCommandBridge.swift in Sources */ = {isa = PBXBuildFile; fileRef = 73E5D3A67FE1DBCF04B8AD53 /* BankeShared/TimerCommandBridge.swift */; };
+		47026C11E3BEF32B0F97B674 /* PurchaseTests/PurchaseStoreTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = E252E2AD6A6DF2DF3E9424DA /* PurchaseTests/PurchaseStoreTests.swift */; };
+		49DF780DF847C6ACC34CB527 /* Banke/Core/FocusSession.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1F298C208465B1C26FBF45FA /* Banke/Core/FocusSession.swift */; };
+		4C0F39BD382BE78CBE66CCA1 /* Banke/Views/SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D9432A6972FCF0A207BB5202 /* Banke/Views/SettingsView.swift */; };
+		4F7E5DC0E18E356BEFEB3A42 /* Banke/Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = 223D2270831C74A3A3602B79 /* Banke/Localizable.xcstrings */; };
+		53BF8E8DAE8547FB6233CB75 /* BankeShared/TimerActivityAttributes.swift in Sources */ = {isa = PBXBuildFile; fileRef = 81976CFC7CF4A233FF0A032D /* BankeShared/TimerActivityAttributes.swift */; };
+		55D01BA90D54FCB763863C93 /* Banke/Views/StudyView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 91EDAA49CEE87B6608346379 /* Banke/Views/StudyView.swift */; };
+		5E707A42F078658908D234F9 /* Banke/Views/CompanionShopView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 585DC0B16023E71F858A15F8 /* Banke/Views/CompanionShopView.swift */; };
+		61708C9AE389C5693A03F6FE /* Banke/Services/Haptics.swift in Sources */ = {isa = PBXBuildFile; fileRef = CCF5718ED75673CC6626EB72 /* Banke/Services/Haptics.swift */; };
+		6EF4FB438592D14E67C556A8 /* Banke/Services/LiveActivityManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = C5B5C84A194FC3928F28C485 /* Banke/Services/LiveActivityManager.swift */; };
+		730D3A512DD50C0407ED0FBA /* BankeShared/SharedTimerIntents.swift in Sources */ = {isa = PBXBuildFile; fileRef = EF8C4BCE9D431C24BB349EB6 /* BankeShared/SharedTimerIntents.swift */; };
+		76FBEEBE2A5006D6F63A90C6 /* Banke/PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 4EAC7E4DABFF239E8C65D5EE /* Banke/PrivacyInfo.xcprivacy */; };
+		793D48E6DE8404171E2BFB8F /* Banke/Audio in Resources */ = {isa = PBXBuildFile; fileRef = C4DDDC63DEC243D9CE96CA05 /* Banke/Audio */; };
+		79ECACE8E7713208ACE01786 /* Banke/Services/CompanionAudio.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0589B9AE5D3261983CDDEE25 /* Banke/Services/CompanionAudio.swift */; };
+		7D3DE54D1574887A1A79C03E /* Banke/Views/RoomAtmosphere.swift in Sources */ = {isa = PBXBuildFile; fileRef = D9BE6C5C4F331375DBAC5223 /* Banke/Views/RoomAtmosphere.swift */; };
+		7FF8F8B2B3EC7AB5D9F1CC27 /* Banke/Core/InteractionGeometry.swift in Sources */ = {isa = PBXBuildFile; fileRef = 736F775C36D5E5AD61F25994 /* Banke/Core/InteractionGeometry.swift */; };
+		80FB025AF5A10421ED7EEB7B /* Banke/Core/SharedStorage.swift in Sources */ = {isa = PBXBuildFile; fileRef = EB7B5D85F7AD063BFE4CDCFB /* Banke/Core/SharedStorage.swift */; };
+		83F780CE7B3803C8073E2BE9 /* Banke/Core/InteractionGeometry.swift in Sources */ = {isa = PBXBuildFile; fileRef = 736F775C36D5E5AD61F25994 /* Banke/Core/InteractionGeometry.swift */; };
+		85A599C734F129D8CF6EEC81 /* Banke/Views/FlipClock.swift in Sources */ = {isa = PBXBuildFile; fileRef = A0C06FEFC04F64A9E701E63D /* Banke/Views/FlipClock.swift */; };
+		8D49127B5421F51C83347E7A /* BankeShared/TimerCommandBridge.swift in Sources */ = {isa = PBXBuildFile; fileRef = 73E5D3A67FE1DBCF04B8AD53 /* BankeShared/TimerCommandBridge.swift */; };
+		8F3F58E6DB34090A248E821F /* Banke/Core/FocusSession.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1F298C208465B1C26FBF45FA /* Banke/Core/FocusSession.swift */; };
+		9D19151B90382B172FD8E509 /* Commerce/Companions.storekit in Resources */ = {isa = PBXBuildFile; fileRef = B8DE9667710FCA2C49585BF7 /* Commerce/Companions.storekit */; };
+		9D4C272AD656A47B1353BADF /* BankeShared/SharedTimerIntents.swift in Sources */ = {isa = PBXBuildFile; fileRef = EF8C4BCE9D431C24BB349EB6 /* BankeShared/SharedTimerIntents.swift */; };
+		A0609C9236143A5DB91BAE2B /* Banke/Fonts in Resources */ = {isa = PBXBuildFile; fileRef = 85515B8D303EA37D70363631 /* Banke/Fonts */; };
+		A1FCC4D8D0F0B96C1CF1522A /* Banke/Core/CompanionCatalog.swift in Sources */ = {isa = PBXBuildFile; fileRef = B4E6844E659841CDC610F5C2 /* Banke/Core/CompanionCatalog.swift */; };
+		A2EF5112FFDFC2BD563563C7 /* Banke/completion.wav in Resources */ = {isa = PBXBuildFile; fileRef = 44DCEB6D468DA9C7A93DFF33 /* Banke/completion.wav */; };
+		A6134469ABACC6694CFEA0CE /* Banke/Views/Palette.swift in Sources */ = {isa = PBXBuildFile; fileRef = 70EF15C6CC87BDFEB873992D /* Banke/Views/Palette.swift */; };
+		AA475080A3D201BC9CE37301 /* BankeWidgets.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 95B78F3264C6F1D1DC21BF93 /* BankeWidgets.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		B1176279C0046CC09A26A69E /* Banke/Views/CompanionScene.swift in Sources */ = {isa = PBXBuildFile; fileRef = EAF57D4DD96286C66686819F /* Banke/Views/CompanionScene.swift */; };
+		B39A5A8F25B3CCE5D538AA8A /* Banke/Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = 223D2270831C74A3A3602B79 /* Banke/Localizable.xcstrings */; };
+		B66617E032701C953C0E2892 /* Banke/Views/SlideToReset.swift in Sources */ = {isa = PBXBuildFile; fileRef = 95066AE46FB06AFD1D1D66CC /* Banke/Views/SlideToReset.swift */; };
+		B9ED6090F654D7A0D6A6CF16 /* BankeWidgets/WidgetAssets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 8BC4097DFAC6FA4273272FE5 /* BankeWidgets/WidgetAssets.xcassets */; };
+		CB9A5BB024A45E22836CBC56 /* Banke/Core/AppLanguage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 332C2CB40FF7FC9579414CAB /* Banke/Core/AppLanguage.swift */; };
+		CEC290C6E6CA4C801B1FC184 /* Banke/Views/AvatarSpeechOverlay.swift in Sources */ = {isa = PBXBuildFile; fileRef = 947DADAD4A45ABEB032A1AD0 /* Banke/Views/AvatarSpeechOverlay.swift */; };
+		D1323F0D72BF59F1A7AF562C /* BankeShared/TimerActivityAttributes.swift in Sources */ = {isa = PBXBuildFile; fileRef = 81976CFC7CF4A233FF0A032D /* BankeShared/TimerActivityAttributes.swift */; };
+		DDBD24414B8356CBE99BD6A3 /* Banke/InfoPlist.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = C2B2090E2931F88B71451838 /* Banke/InfoPlist.xcstrings */; };
+		E6933557DA3C219B7218D098 /* Banke/PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 4EAC7E4DABFF239E8C65D5EE /* Banke/PrivacyInfo.xcprivacy */; };
+		EDCCA7537FF792EB5E2FE2CA /* BankeWidgets/BankeControlWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = 11D4622006182CBB1E26D6F0 /* BankeWidgets/BankeControlWidget.swift */; };
+		EED1DA0DD78B9FF112277C9A /* Banke/Core/AppLanguage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 332C2CB40FF7FC9579414CAB /* Banke/Core/AppLanguage.swift */; };
+		F900D1014678723877D97793 /* Banke/Fonts in Resources */ = {isa = PBXBuildFile; fileRef = 85515B8D303EA37D70363631 /* Banke/Fonts */; };
+		FBFF1DB47BA3C9B05493EB4D /* Banke/Services/StudyStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = BCA29F36629817090B53E9E8 /* Banke/Services/StudyStore.swift */; };
+		FD88A63633E7586B472A431C /* Banke/BankeApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 34EA79E4D788B1B732C084E0 /* Banke/BankeApp.swift */; };
+		FFC414D2C61877D00231684F /* BankeWidgets/BankeTimerWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = A85976ABA35B9931EBCD646C /* BankeWidgets/BankeTimerWidget.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -43,36 +68,73 @@
 			remoteGlobalIDString = 0E8A3AD980EC179856012B7E;
 			remoteInfo = Banke;
 		};
+		F074B5D4D4B72F6C3B621CD7 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 98F54143AB4E86B28C3AFEE0 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 5EE42F2E32BE1CF287E9A672;
+			remoteInfo = BankeWidgets;
+		};
 /* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		FB0D7E467A32CDE57EC8D450 /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				AA475080A3D201BC9CE37301 /* BankeWidgets.appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
 		0589B9AE5D3261983CDDEE25 /* Banke/Services/CompanionAudio.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Banke/Services/CompanionAudio.swift; sourceTree = SOURCE_ROOT; };
+		11D4622006182CBB1E26D6F0 /* BankeWidgets/BankeControlWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BankeWidgets/BankeControlWidget.swift; sourceTree = SOURCE_ROOT; };
+		1ACAF881BC9EB322E119F21E /* Banke/Banke.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = Banke/Banke.entitlements; sourceTree = SOURCE_ROOT; };
 		1F298C208465B1C26FBF45FA /* Banke/Core/FocusSession.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Banke/Core/FocusSession.swift; sourceTree = SOURCE_ROOT; };
 		223D2270831C74A3A3602B79 /* Banke/Localizable.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = Banke/Localizable.xcstrings; sourceTree = SOURCE_ROOT; };
 		332C2CB40FF7FC9579414CAB /* Banke/Core/AppLanguage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Banke/Core/AppLanguage.swift; sourceTree = SOURCE_ROOT; };
 		34EA79E4D788B1B732C084E0 /* Banke/BankeApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Banke/BankeApp.swift; sourceTree = SOURCE_ROOT; };
 		370D019CA1086811D7EA58AC /* PurchaseTests/ReleaseExperienceTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PurchaseTests/ReleaseExperienceTests.swift; sourceTree = SOURCE_ROOT; };
+		38631AB7CBA99ED31B6056C5 /* Banke/Intents/BankeShortcuts.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Banke/Intents/BankeShortcuts.swift; sourceTree = SOURCE_ROOT; };
 		38A007151ABE87CC01A5B6E9 /* Banke.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; path = Banke.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		44DCEB6D468DA9C7A93DFF33 /* Banke/completion.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = Banke/completion.wav; sourceTree = SOURCE_ROOT; };
 		4EAC7E4DABFF239E8C65D5EE /* Banke/PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = Banke/PrivacyInfo.xcprivacy; sourceTree = SOURCE_ROOT; };
 		585DC0B16023E71F858A15F8 /* Banke/Views/CompanionShopView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Banke/Views/CompanionShopView.swift; sourceTree = SOURCE_ROOT; };
+		6F406D8288526E795E2CE67B /* BankeWidgets/BankeLiveActivity.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BankeWidgets/BankeLiveActivity.swift; sourceTree = SOURCE_ROOT; };
 		70EF15C6CC87BDFEB873992D /* Banke/Views/Palette.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Banke/Views/Palette.swift; sourceTree = SOURCE_ROOT; };
 		736F775C36D5E5AD61F25994 /* Banke/Core/InteractionGeometry.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Banke/Core/InteractionGeometry.swift; sourceTree = SOURCE_ROOT; };
+		73E5D3A67FE1DBCF04B8AD53 /* BankeShared/TimerCommandBridge.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BankeShared/TimerCommandBridge.swift; sourceTree = SOURCE_ROOT; };
+		75AAE402D9F7A10A6EDD3A67 /* BankeWidgets/BankeWidgets.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = BankeWidgets/BankeWidgets.entitlements; sourceTree = SOURCE_ROOT; };
+		7AEE4AB377E35D7E1B1FB975 /* BankeWidgets/BankeWidgetsBundle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BankeWidgets/BankeWidgetsBundle.swift; sourceTree = SOURCE_ROOT; };
+		81976CFC7CF4A233FF0A032D /* BankeShared/TimerActivityAttributes.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BankeShared/TimerActivityAttributes.swift; sourceTree = SOURCE_ROOT; };
 		85515B8D303EA37D70363631 /* Banke/Fonts */ = {isa = PBXFileReference; lastKnownFileType = folder; path = Banke/Fonts; sourceTree = SOURCE_ROOT; };
+		8BC4097DFAC6FA4273272FE5 /* BankeWidgets/WidgetAssets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = BankeWidgets/WidgetAssets.xcassets; sourceTree = SOURCE_ROOT; };
 		91EDAA49CEE87B6608346379 /* Banke/Views/StudyView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Banke/Views/StudyView.swift; sourceTree = SOURCE_ROOT; };
 		947DADAD4A45ABEB032A1AD0 /* Banke/Views/AvatarSpeechOverlay.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Banke/Views/AvatarSpeechOverlay.swift; sourceTree = SOURCE_ROOT; };
 		95066AE46FB06AFD1D1D66CC /* Banke/Views/SlideToReset.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Banke/Views/SlideToReset.swift; sourceTree = SOURCE_ROOT; };
+		95B78F3264C6F1D1DC21BF93 /* BankeWidgets.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; path = BankeWidgets.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		9BBD1D55BE8BA89B89CF7B46 /* Banke/Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Banke/Assets.xcassets; sourceTree = SOURCE_ROOT; };
 		A0C06FEFC04F64A9E701E63D /* Banke/Views/FlipClock.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Banke/Views/FlipClock.swift; sourceTree = SOURCE_ROOT; };
+		A85976ABA35B9931EBCD646C /* BankeWidgets/BankeTimerWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BankeWidgets/BankeTimerWidget.swift; sourceTree = SOURCE_ROOT; };
 		B4E6844E659841CDC610F5C2 /* Banke/Core/CompanionCatalog.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Banke/Core/CompanionCatalog.swift; sourceTree = SOURCE_ROOT; };
 		B7480EC88B7F22D0A4757273 /* BankePurchaseTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; path = BankePurchaseTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		B8DE9667710FCA2C49585BF7 /* Commerce/Companions.storekit */ = {isa = PBXFileReference; lastKnownFileType = text; path = Commerce/Companions.storekit; sourceTree = SOURCE_ROOT; };
 		BCA29F36629817090B53E9E8 /* Banke/Services/StudyStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Banke/Services/StudyStore.swift; sourceTree = SOURCE_ROOT; };
 		C2B2090E2931F88B71451838 /* Banke/InfoPlist.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = Banke/InfoPlist.xcstrings; sourceTree = SOURCE_ROOT; };
 		C4DDDC63DEC243D9CE96CA05 /* Banke/Audio */ = {isa = PBXFileReference; lastKnownFileType = folder; path = Banke/Audio; sourceTree = SOURCE_ROOT; };
+		C5B5C84A194FC3928F28C485 /* Banke/Services/LiveActivityManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Banke/Services/LiveActivityManager.swift; sourceTree = SOURCE_ROOT; };
+		CCF5718ED75673CC6626EB72 /* Banke/Services/Haptics.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Banke/Services/Haptics.swift; sourceTree = SOURCE_ROOT; };
 		D9432A6972FCF0A207BB5202 /* Banke/Views/SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Banke/Views/SettingsView.swift; sourceTree = SOURCE_ROOT; };
+		D9BE6C5C4F331375DBAC5223 /* Banke/Views/RoomAtmosphere.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Banke/Views/RoomAtmosphere.swift; sourceTree = SOURCE_ROOT; };
 		E252E2AD6A6DF2DF3E9424DA /* PurchaseTests/PurchaseStoreTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PurchaseTests/PurchaseStoreTests.swift; sourceTree = SOURCE_ROOT; };
 		EAF57D4DD96286C66686819F /* Banke/Views/CompanionScene.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Banke/Views/CompanionScene.swift; sourceTree = SOURCE_ROOT; };
+		EB7B5D85F7AD063BFE4CDCFB /* Banke/Core/SharedStorage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Banke/Core/SharedStorage.swift; sourceTree = SOURCE_ROOT; };
+		EF8C4BCE9D431C24BB349EB6 /* BankeShared/SharedTimerIntents.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BankeShared/SharedTimerIntents.swift; sourceTree = SOURCE_ROOT; };
 		F218DE6334D89103EA61D5D1 /* Banke/Services/PurchaseStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Banke/Services/PurchaseStore.swift; sourceTree = SOURCE_ROOT; };
 /* End PBXFileReference section */
 
@@ -91,6 +153,13 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		D996082BD33C0C3D6550D124 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
@@ -102,7 +171,11 @@
 				B4E6844E659841CDC610F5C2 /* Banke/Core/CompanionCatalog.swift */,
 				1F298C208465B1C26FBF45FA /* Banke/Core/FocusSession.swift */,
 				736F775C36D5E5AD61F25994 /* Banke/Core/InteractionGeometry.swift */,
+				EB7B5D85F7AD063BFE4CDCFB /* Banke/Core/SharedStorage.swift */,
+				38631AB7CBA99ED31B6056C5 /* Banke/Intents/BankeShortcuts.swift */,
 				0589B9AE5D3261983CDDEE25 /* Banke/Services/CompanionAudio.swift */,
+				CCF5718ED75673CC6626EB72 /* Banke/Services/Haptics.swift */,
+				C5B5C84A194FC3928F28C485 /* Banke/Services/LiveActivityManager.swift */,
 				F218DE6334D89103EA61D5D1 /* Banke/Services/PurchaseStore.swift */,
 				BCA29F36629817090B53E9E8 /* Banke/Services/StudyStore.swift */,
 				947DADAD4A45ABEB032A1AD0 /* Banke/Views/AvatarSpeechOverlay.swift */,
@@ -110,9 +183,13 @@
 				585DC0B16023E71F858A15F8 /* Banke/Views/CompanionShopView.swift */,
 				A0C06FEFC04F64A9E701E63D /* Banke/Views/FlipClock.swift */,
 				70EF15C6CC87BDFEB873992D /* Banke/Views/Palette.swift */,
+				D9BE6C5C4F331375DBAC5223 /* Banke/Views/RoomAtmosphere.swift */,
 				D9432A6972FCF0A207BB5202 /* Banke/Views/SettingsView.swift */,
 				95066AE46FB06AFD1D1D66CC /* Banke/Views/SlideToReset.swift */,
 				91EDAA49CEE87B6608346379 /* Banke/Views/StudyView.swift */,
+				EF8C4BCE9D431C24BB349EB6 /* BankeShared/SharedTimerIntents.swift */,
+				81976CFC7CF4A233FF0A032D /* BankeShared/TimerActivityAttributes.swift */,
+				73E5D3A67FE1DBCF04B8AD53 /* BankeShared/TimerCommandBridge.swift */,
 				9BBD1D55BE8BA89B89CF7B46 /* Banke/Assets.xcassets */,
 				44DCEB6D468DA9C7A93DFF33 /* Banke/completion.wav */,
 				4EAC7E4DABFF239E8C65D5EE /* Banke/PrivacyInfo.xcprivacy */,
@@ -120,9 +197,16 @@
 				C2B2090E2931F88B71451838 /* Banke/InfoPlist.xcstrings */,
 				C4DDDC63DEC243D9CE96CA05 /* Banke/Audio */,
 				85515B8D303EA37D70363631 /* Banke/Fonts */,
+				11D4622006182CBB1E26D6F0 /* BankeWidgets/BankeControlWidget.swift */,
+				6F406D8288526E795E2CE67B /* BankeWidgets/BankeLiveActivity.swift */,
+				A85976ABA35B9931EBCD646C /* BankeWidgets/BankeTimerWidget.swift */,
+				7AEE4AB377E35D7E1B1FB975 /* BankeWidgets/BankeWidgetsBundle.swift */,
+				8BC4097DFAC6FA4273272FE5 /* BankeWidgets/WidgetAssets.xcassets */,
 				E252E2AD6A6DF2DF3E9424DA /* PurchaseTests/PurchaseStoreTests.swift */,
 				370D019CA1086811D7EA58AC /* PurchaseTests/ReleaseExperienceTests.swift */,
 				B8DE9667710FCA2C49585BF7 /* Commerce/Companions.storekit */,
+				1ACAF881BC9EB322E119F21E /* Banke/Banke.entitlements */,
+				75AAE402D9F7A10A6EDD3A67 /* BankeWidgets/BankeWidgets.entitlements */,
 				FBDC4F23F93125BBEEAE800C /* Products */,
 			);
 			sourceTree = "<group>";
@@ -131,6 +215,7 @@
 			isa = PBXGroup;
 			children = (
 				38A007151ABE87CC01A5B6E9 /* Banke.app */,
+				95B78F3264C6F1D1DC21BF93 /* BankeWidgets.appex */,
 				B7480EC88B7F22D0A4757273 /* BankePurchaseTests.xctest */,
 			);
 			name = Products;
@@ -164,15 +249,34 @@
 				BCE16DD0260827ECF338C787 /* Sources */,
 				7561BFB015D8F536760CB671 /* Frameworks */,
 				0189424A5A60FED329FA868E /* Resources */,
+				FB0D7E467A32CDE57EC8D450 /* Embed Foundation Extensions */,
 			);
 			buildRules = (
 			);
 			dependencies = (
+				16883B4D41B223F124B63CE6 /* PBXTargetDependency */,
 			);
 			name = Banke;
 			productName = Banke;
 			productReference = 38A007151ABE87CC01A5B6E9 /* Banke.app */;
 			productType = "com.apple.product-type.application";
+		};
+		5EE42F2E32BE1CF287E9A672 /* BankeWidgets */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 1682B5A22C091B836C6D0D67 /* Build configuration list for PBXNativeTarget "BankeWidgets" */;
+			buildPhases = (
+				E4CC8FC1F5258A819A1DC0F6 /* Sources */,
+				D996082BD33C0C3D6550D124 /* Frameworks */,
+				2AFA3A73EAF91A047F3FF093 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = BankeWidgets;
+			productName = BankeWidgets;
+			productReference = 95B78F3264C6F1D1DC21BF93 /* BankeWidgets.appex */;
+			productType = "com.apple.product-type.app-extension";
 		};
 /* End PBXNativeTarget section */
 
@@ -204,6 +308,7 @@
 			projectRoot = "";
 			targets = (
 				0E8A3AD980EC179856012B7E /* Banke */,
+				5EE42F2E32BE1CF287E9A672 /* BankeWidgets */,
 				0A06C5E2DA34E686D888A695 /* BankePurchaseTests */,
 			);
 		};
@@ -214,13 +319,24 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				F73B7CF14CAC0634C38B026D /* Banke/Assets.xcassets in Resources */,
-				13F11DEAC98512617C785F3C /* Banke/completion.wav in Resources */,
-				2FE7C382E16F07FD1B211975 /* Banke/PrivacyInfo.xcprivacy in Resources */,
-				DB8243418704B672C11BEBAD /* Banke/Localizable.xcstrings in Resources */,
-				BE5FEBBEF1DC915C032B6A24 /* Banke/InfoPlist.xcstrings in Resources */,
-				20A1D8F49B059CC4AFCA7AEF /* Banke/Audio in Resources */,
-				2263CB76A9D927C8DE1FF314 /* Banke/Fonts in Resources */,
+				3D6B4B8905A8A68B8285BAA8 /* Banke/Assets.xcassets in Resources */,
+				A2EF5112FFDFC2BD563563C7 /* Banke/completion.wav in Resources */,
+				76FBEEBE2A5006D6F63A90C6 /* Banke/PrivacyInfo.xcprivacy in Resources */,
+				B39A5A8F25B3CCE5D538AA8A /* Banke/Localizable.xcstrings in Resources */,
+				DDBD24414B8356CBE99BD6A3 /* Banke/InfoPlist.xcstrings in Resources */,
+				793D48E6DE8404171E2BFB8F /* Banke/Audio in Resources */,
+				A0609C9236143A5DB91BAE2B /* Banke/Fonts in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		2AFA3A73EAF91A047F3FF093 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				B9ED6090F654D7A0D6A6CF16 /* BankeWidgets/WidgetAssets.xcassets in Resources */,
+				F900D1014678723877D97793 /* Banke/Fonts in Resources */,
+				E6933557DA3C219B7218D098 /* Banke/PrivacyInfo.xcprivacy in Resources */,
+				4F7E5DC0E18E356BEFEB3A42 /* Banke/Localizable.xcstrings in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -228,7 +344,7 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				068FD64B959A7C7E796540F3 /* Commerce/Companions.storekit in Resources */,
+				9D19151B90382B172FD8E509 /* Commerce/Companions.storekit in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -239,8 +355,8 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				33015113D4DDD62F23D31C3E /* PurchaseTests/PurchaseStoreTests.swift in Sources */,
-				E923B2BB3779377E4A9D2969 /* PurchaseTests/ReleaseExperienceTests.swift in Sources */,
+				47026C11E3BEF32B0F97B674 /* PurchaseTests/PurchaseStoreTests.swift in Sources */,
+				3498CB47DA688C92F920EA79 /* PurchaseTests/ReleaseExperienceTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -248,28 +364,60 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				D82F55A32DD6DDCDAB985790 /* Banke/BankeApp.swift in Sources */,
-				FC890760EAFE1FF37C2D057C /* Banke/Core/AppLanguage.swift in Sources */,
-				C8A6A278AE3D52BC4C877FCA /* Banke/Core/CompanionCatalog.swift in Sources */,
-				392A697602A615D0CDE0B5A6 /* Banke/Core/FocusSession.swift in Sources */,
-				C56ABC9F98BE1873F840EAD8 /* Banke/Core/InteractionGeometry.swift in Sources */,
-				5E86B1073BA102519F250FF3 /* Banke/Services/CompanionAudio.swift in Sources */,
-				8454DE2BDD611E1C87530C65 /* Banke/Services/PurchaseStore.swift in Sources */,
-				6C0C8DBD74C06C1B4B6A49C0 /* Banke/Services/StudyStore.swift in Sources */,
-				2C49BC6866C6B28ABE7935C3 /* Banke/Views/AvatarSpeechOverlay.swift in Sources */,
-				C4F5119E0F5ECC1D8456A0F2 /* Banke/Views/CompanionScene.swift in Sources */,
-				E5FC8B352AEDFC982242BA0F /* Banke/Views/CompanionShopView.swift in Sources */,
-				7D30B8728B2B858AAB34A2EE /* Banke/Views/FlipClock.swift in Sources */,
-				5F65D20D4840FE454907BA5D /* Banke/Views/Palette.swift in Sources */,
-				9C5A432A54714911008D983D /* Banke/Views/SettingsView.swift in Sources */,
-				21830C5EFC42457E96B18FE6 /* Banke/Views/SlideToReset.swift in Sources */,
-				8BEC03164CABA6A3ADFDAA8B /* Banke/Views/StudyView.swift in Sources */,
+				FD88A63633E7586B472A431C /* Banke/BankeApp.swift in Sources */,
+				CB9A5BB024A45E22836CBC56 /* Banke/Core/AppLanguage.swift in Sources */,
+				A1FCC4D8D0F0B96C1CF1522A /* Banke/Core/CompanionCatalog.swift in Sources */,
+				49DF780DF847C6ACC34CB527 /* Banke/Core/FocusSession.swift in Sources */,
+				7FF8F8B2B3EC7AB5D9F1CC27 /* Banke/Core/InteractionGeometry.swift in Sources */,
+				80FB025AF5A10421ED7EEB7B /* Banke/Core/SharedStorage.swift in Sources */,
+				0B8FBADBE032C5664EAF6828 /* Banke/Intents/BankeShortcuts.swift in Sources */,
+				79ECACE8E7713208ACE01786 /* Banke/Services/CompanionAudio.swift in Sources */,
+				61708C9AE389C5693A03F6FE /* Banke/Services/Haptics.swift in Sources */,
+				6EF4FB438592D14E67C556A8 /* Banke/Services/LiveActivityManager.swift in Sources */,
+				15504E6B5C7061AFA326C4EA /* Banke/Services/PurchaseStore.swift in Sources */,
+				FBFF1DB47BA3C9B05493EB4D /* Banke/Services/StudyStore.swift in Sources */,
+				CEC290C6E6CA4C801B1FC184 /* Banke/Views/AvatarSpeechOverlay.swift in Sources */,
+				B1176279C0046CC09A26A69E /* Banke/Views/CompanionScene.swift in Sources */,
+				5E707A42F078658908D234F9 /* Banke/Views/CompanionShopView.swift in Sources */,
+				85A599C734F129D8CF6EEC81 /* Banke/Views/FlipClock.swift in Sources */,
+				A6134469ABACC6694CFEA0CE /* Banke/Views/Palette.swift in Sources */,
+				7D3DE54D1574887A1A79C03E /* Banke/Views/RoomAtmosphere.swift in Sources */,
+				4C0F39BD382BE78CBE66CCA1 /* Banke/Views/SettingsView.swift in Sources */,
+				B66617E032701C953C0E2892 /* Banke/Views/SlideToReset.swift in Sources */,
+				55D01BA90D54FCB763863C93 /* Banke/Views/StudyView.swift in Sources */,
+				730D3A512DD50C0407ED0FBA /* BankeShared/SharedTimerIntents.swift in Sources */,
+				53BF8E8DAE8547FB6233CB75 /* BankeShared/TimerActivityAttributes.swift in Sources */,
+				44836F1749612A3EAD262CD2 /* BankeShared/TimerCommandBridge.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		E4CC8FC1F5258A819A1DC0F6 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				EDCCA7537FF792EB5E2FE2CA /* BankeWidgets/BankeControlWidget.swift in Sources */,
+				3014A24F057E7206F78ADDDA /* BankeWidgets/BankeLiveActivity.swift in Sources */,
+				FFC414D2C61877D00231684F /* BankeWidgets/BankeTimerWidget.swift in Sources */,
+				24824957689AB972B2E0B694 /* BankeWidgets/BankeWidgetsBundle.swift in Sources */,
+				EED1DA0DD78B9FF112277C9A /* Banke/Core/AppLanguage.swift in Sources */,
+				1F1D80FBBCE0568FFCF4F395 /* Banke/Core/CompanionCatalog.swift in Sources */,
+				8F3F58E6DB34090A248E821F /* Banke/Core/FocusSession.swift in Sources */,
+				83F780CE7B3803C8073E2BE9 /* Banke/Core/InteractionGeometry.swift in Sources */,
+				316C299FA42A830A75056C18 /* Banke/Core/SharedStorage.swift in Sources */,
+				9D4C272AD656A47B1353BADF /* BankeShared/SharedTimerIntents.swift in Sources */,
+				D1323F0D72BF59F1A7AF562C /* BankeShared/TimerActivityAttributes.swift in Sources */,
+				8D49127B5421F51C83347E7A /* BankeShared/TimerCommandBridge.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
+		16883B4D41B223F124B63CE6 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 5EE42F2E32BE1CF287E9A672 /* BankeWidgets */;
+			targetProxy = F074B5D4D4B72F6C3B621CD7 /* PBXContainerItemProxy */;
+		};
 		2A21D9E9044D0B11FAFCCFE3 /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;
 			target = 0E8A3AD980EC179856012B7E /* Banke */;
@@ -284,7 +432,9 @@
 				BUNDLE_LOADER = "$(TEST_HOST)";
 				CLANG_ENABLE_MODULES = YES;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 2;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = C32ACPK9X6;
 				ENABLE_TESTABILITY = YES;
 				ENABLE_USER_SCRIPT_SANDBOXING = YES;
 				GENERATE_INFOPLIST_FILE = YES;
@@ -294,7 +444,7 @@
 					"@executable_path/Frameworks",
 					"@loader_path/Frameworks",
 				);
-				MARKETING_VERSION = 1.0.1;
+				MARKETING_VERSION = 1.1.0;
 				PRODUCT_BUNDLE_IDENTIFIER = "app.banke.timer.purchase-tests";
 				PRODUCT_NAME = BankePurchaseTests;
 				SDKROOT = iphoneos;
@@ -308,29 +458,69 @@
 			};
 			name = Debug;
 		};
+		6154D7980BB3BD79A9A65D6F /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CLANG_ENABLE_MODULES = YES;
+				CODE_SIGN_ENTITLEMENTS = BankeWidgets/BankeWidgets.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = C32ACPK9X6;
+				ENABLE_TESTABILITY = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = BankeWidgets/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = "Tick & Kin";
+				INFOPLIST_KEY_NSHumanReadableCopyright = "";
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 1.1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = app.banke.timer.widgets;
+				PRODUCT_NAME = BankeWidgets;
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
 		639A7CA24D39909E713B47F7 /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CLANG_ENABLE_MODULES = YES;
+				CODE_SIGN_ENTITLEMENTS = Banke/Banke.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 2;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_TEAM = C32ACPK9X6;
 				ENABLE_USER_SCRIPT_SANDBOXING = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = Banke/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = "Tick & Kin";
+				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.productivity";
+				INFOPLIST_KEY_NSSupportsLiveActivities = YES;
+				INFOPLIST_KEY_NSSupportsLiveActivitiesFrequentUpdates = NO;
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
-				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 1.0.1;
+				MARKETING_VERSION = 1.1.0;
 				PRODUCT_BUNDLE_IDENTIFIER = app.banke.timer;
 				PRODUCT_NAME = Banke;
 				SDKROOT = iphoneos;
@@ -348,7 +538,9 @@
 				BUNDLE_LOADER = "$(TEST_HOST)";
 				CLANG_ENABLE_MODULES = YES;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 2;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = C32ACPK9X6;
 				ENABLE_USER_SCRIPT_SANDBOXING = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
@@ -357,7 +549,7 @@
 					"@executable_path/Frameworks",
 					"@loader_path/Frameworks",
 				);
-				MARKETING_VERSION = 1.0.1;
+				MARKETING_VERSION = 1.1.0;
 				PRODUCT_BUNDLE_IDENTIFIER = "app.banke.timer.purchase-tests";
 				PRODUCT_NAME = BankePurchaseTests;
 				SDKROOT = iphoneos;
@@ -375,25 +567,29 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CLANG_ENABLE_MODULES = YES;
+				CODE_SIGN_ENTITLEMENTS = Banke/Banke.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 2;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_TEAM = C32ACPK9X6;
 				ENABLE_TESTABILITY = YES;
 				ENABLE_USER_SCRIPT_SANDBOXING = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = Banke/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = "Tick & Kin";
+				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.productivity";
+				INFOPLIST_KEY_NSSupportsLiveActivities = YES;
+				INFOPLIST_KEY_NSSupportsLiveActivitiesFrequentUpdates = NO;
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
-				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 1.0.1;
+				MARKETING_VERSION = 1.1.0;
 				PRODUCT_BUNDLE_IDENTIFIER = app.banke.timer;
 				PRODUCT_NAME = Banke;
 				SDKROOT = iphoneos;
@@ -412,6 +608,40 @@
 			};
 			name = Debug;
 		};
+		BF4E1915DC33A29D7F0DC081 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CLANG_ENABLE_MODULES = YES;
+				CODE_SIGN_ENTITLEMENTS = BankeWidgets/BankeWidgets.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = C32ACPK9X6;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = BankeWidgets/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = "Tick & Kin";
+				INFOPLIST_KEY_NSHumanReadableCopyright = "";
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 1.1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = app.banke.timer.widgets;
+				PRODUCT_NAME = BankeWidgets;
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
 		E6DE6C99132752C914FEF632 /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
@@ -426,6 +656,15 @@
 			buildConfigurations = (
 				3452AD12C5E4C5DC2C2E2C64 /* Debug */,
 				6E168DDD403DF794A9765824 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		1682B5A22C091B836C6D0D67 /* Build configuration list for PBXNativeTarget "BankeWidgets" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				6154D7980BB3BD79A9A65D6F /* Debug */,
+				BF4E1915DC33A29D7F0DC081 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;

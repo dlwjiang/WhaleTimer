@@ -1,6 +1,6 @@
 import SwiftUI
 
-struct CompanionSpeech: Identifiable {
+struct CompanionSpeech: Identifiable, Equatable {
     let id: Int
     let text: String
     let cue: String
@@ -17,12 +17,13 @@ struct AvatarSpeechOverlay: View {
     var compact = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @Environment(\.colorScheme) private var colorScheme
 
     var body: some View {
         MouthSpeechLayout(mouth: companion.mouthAnchor(pose: pose), expanded: dynamicTypeSize.isAccessibilitySize,
                           sceneMouth: sceneMouth, compact: compact, singleLine: speech.map { Int($0.cue) != nil || $0.cue == "go" } ?? false) {
             if let speech {
-                FloatingSpeechText(speech: speech, color: CompanionTheme(companion).accent, compact: compact)
+                FloatingSpeechText(speech: speech, color: CompanionTheme(companion, colorScheme: colorScheme).accent, compact: compact)
                     .id(speech.id)
                     .transition(.asymmetric(insertion: .opacity,
                         removal: reduceMotion ? .opacity : .opacity.combined(with: .offset(y: -10))))
@@ -57,8 +58,8 @@ struct FloatingSpeechText: View {
             .foregroundStyle(color)
             .multilineTextAlignment(.leading)
             .lineSpacing(compact ? 2 : 4)
-            .lineLimit(singleLine ? 1 : nil)
-            .minimumScaleFactor(singleLine ? 0.5 : 1)
+            .lineLimit(singleLine ? 1 : 4)
+            .minimumScaleFactor(singleLine ? 0.5 : 0.68)
             .fixedSize(horizontal: false, vertical: true)
             // Hard cream outline and colored drop shadow, matching the web's unboxed lettering.
             .shadow(color: Palette.paper, radius: 0, x: -2, y: 0)
@@ -105,10 +106,12 @@ private struct MouthSpeechLayout: Layout {
                 : compact ? min(240, bounds.width * 0.72) : 224
             let width = expanded ? available : min(available, preferred)
             let x = expanded ? 12 : max(12, min(desiredX, bounds.width - width - 12))
-            let measured = view.sizeThatFits(ProposedViewSize(width: width, height: nil))
-            let y = max(12, min(mouthY + 8, bounds.height - measured.height - 12))
+            let availableHeight = max(24, bounds.height - 24)
+            let measured = view.sizeThatFits(ProposedViewSize(width: width, height: availableHeight))
+            let clampedHeight = min(measured.height, availableHeight)
+            let y = max(12, min(mouthY + 8, max(12, bounds.height - clampedHeight - 12)))
             view.place(at: CGPoint(x: bounds.minX + x, y: bounds.minY + y), anchor: .topLeading,
-                       proposal: ProposedViewSize(width: width, height: measured.height))
+                       proposal: ProposedViewSize(width: width, height: clampedHeight))
         }
     }
 }

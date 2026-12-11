@@ -28,7 +28,6 @@ enum CompanionPack: String, CaseIterable, Identifiable, Sendable {
         case .orbitalNightShift: [.nova, .orbit, .comet]
         }
     }
-    var backdrop: String { "scene-\(rawValue)" }
     func isOwned(in productIDs: Set<String>) -> Bool {
         productIDs.contains(productID) || productIDs.contains(Self.collectionProductID)
     }

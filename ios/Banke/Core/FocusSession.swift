@@ -13,6 +13,18 @@ enum SessionPhase: String, Codable, Sendable {
 
 enum SessionStatus: String, Codable, Sendable { case ready, preparing, preparationPaused, running, paused, complete }
 
+enum AppearanceMode: String, CaseIterable, Codable, Identifiable, Sendable {
+    case system, light, dark
+    var id: String { rawValue }
+    var title: String {
+        switch self {
+        case .system: L10n.text("Automatic")
+        case .light: L10n.text("Daylight")
+        case .dark: L10n.text("Evening")
+        }
+    }
+}
+
 struct TimerSettings: Codable, Equatable, Sendable {
     var focusMinutes = 25
     var shortBreakMinutes = 5
@@ -22,11 +34,12 @@ struct TimerSettings: Codable, Equatable, Sendable {
     var soundEnabled = true
     var notificationsEnabled = false
     var keepAwake = true
+    var appearanceMode: AppearanceMode = .system
 
     init() {}
     private enum CodingKeys: String, CodingKey {
         case focusMinutes, shortBreakMinutes, longBreakMinutes, soundEnabled, notificationsEnabled, keepAwake
-        case shortBreaksEnabled, longBreaksEnabled
+        case shortBreaksEnabled, longBreaksEnabled, appearanceMode
     }
     init(from decoder: Decoder) throws {
         let values = try decoder.container(keyedBy: CodingKeys.self)
@@ -40,6 +53,7 @@ struct TimerSettings: Codable, Equatable, Sendable {
         // switches are intentionally ignored and disappear on the next save.
         notificationsEnabled = try values.decodeIfPresent(Bool.self, forKey: .notificationsEnabled) ?? false
         keepAwake = try values.decodeIfPresent(Bool.self, forKey: .keepAwake) ?? true
+        appearanceMode = try values.decodeIfPresent(AppearanceMode.self, forKey: .appearanceMode) ?? .system
     }
 
     func seconds(for phase: SessionPhase) -> TimeInterval {
@@ -116,6 +130,15 @@ struct FocusSession: Codable, Equatable, Sendable {
         status = .running
     }
 
+    /// Starts immediately from ready, paused, or an interrupted spoken lead-in.
+    /// Used by external commands (Widgets, Live Activities, Siri) that do not play
+    /// the foreground 3-2-1 countdown.
+    mutating func startImmediately(at now: Date) {
+        guard status == .ready || status == .paused || status == .preparationPaused else { return }
+        deadline = now.addingTimeInterval(remaining)
+        status = .running
+    }
+
     @discardableResult
     mutating func reconcile(at now: Date) -> Bool {
         guard status == .running, let deadline else { return false }
@@ -149,7 +172,7 @@ struct FocusSession: Codable, Equatable, Sendable {
     }
 }
 
-struct StudyState: Codable, Sendable {
+struct StudyState: Codable, Equatable, Sendable {
     var version = 1
     var settings = TimerSettings()
     var session = FocusSession()
@@ -162,7 +185,7 @@ struct StudyState: Codable, Sendable {
 
     mutating func updateSettings(_ settings: TimerSettings) {
         self.settings = settings
-        guard session.status == .ready else { return }
+        guard session.status == .ready || session.status == .preparationPaused else { return }
         if (session.phase == .shortBreak && !settings.shortBreaksEnabled) ||
             (session.phase == .longBreak && !settings.longBreaksEnabled) {
             reset()
@@ -194,15 +217,28 @@ struct StudyState: Codable, Sendable {
         session.prepare(.focus, seconds: settings.seconds(for: .focus))
     }
 
-    static func restore(_ data: Data?) -> StudyState {
+    static func restore(_ data: Data?, recoverPreparing: Bool = true) -> StudyState {
+        restoreWithRepairFlag(data, recoverPreparing: recoverPreparing).state
+    }
+
+    static func restoreWithRepairFlag(_ data: Data?, recoverPreparing: Bool = true) -> (state: StudyState, repaired: Bool) {
         guard let data, var state = try? JSONDecoder().decode(Self.self, from: data),
-              state.version == 1, state.session.isValid,
-              (1...180).contains(state.settings.focusMinutes),
-              (1...60).contains(state.settings.shortBreakMinutes),
-              (1...90).contains(state.settings.longBreakMinutes),
-              (0...4).contains(state.completedInCycle)
-        else { return StudyState() }
-        if state.session.status == .preparing { state.session.pause(at: Date()) }
-        return state
+              state.version == 1 else { return (StudyState(), true) }
+        var repaired = false
+        // Sanitize out-of-range settings cleanly without discarding valid companion/cycle data.
+        if !(1...180).contains(state.settings.focusMinutes) { state.settings.focusMinutes = 25; repaired = true }
+        if !(1...60).contains(state.settings.shortBreakMinutes) { state.settings.shortBreakMinutes = 5; repaired = true }
+        if !(1...90).contains(state.settings.longBreakMinutes) { state.settings.longBreakMinutes = 15; repaired = true }
+        let clampedCycle = min(4, max(0, state.completedInCycle))
+        if clampedCycle != state.completedInCycle { state.completedInCycle = clampedCycle; repaired = true }
+        if !state.session.isValid {
+            state.session.prepare(.focus, seconds: state.settings.seconds(for: .focus))
+            repaired = true
+        }
+        if recoverPreparing && state.session.status == .preparing {
+            state.session.pause(at: Date())
+            repaired = true
+        }
+        return (state, repaired)
     }
 }

@@ -8,14 +8,18 @@ import StoreKitTest
 final class PurchaseStoreTests: XCTestCase {
     private var session: SKTestSession!
     private var purchases: PurchaseStore!
+    private var defaults: UserDefaults!
+    private let suite = "BankePurchaseTests.store"
 
     override func setUp() async throws {
+        defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defaults.removePersistentDomain(forName: suite)
         let url = try XCTUnwrap(Bundle(for: Self.self).url(forResource: "Companions", withExtension: "storekit"))
         session = try SKTestSession(contentsOf: url)
         session.resetToDefaultState()
         session.clearTransactions()
         session.disableDialogs = true
-        purchases = PurchaseStore()
+        purchases = PurchaseStore(defaults: defaults)
         await purchases.start()
         XCTAssertEqual(purchases.products.count, 4, purchases.message ?? "Missing products")
     }
@@ -25,6 +29,8 @@ final class PurchaseStoreTests: XCTestCase {
         session.clearTransactions()
         session.resetToDefaultState()
         session = nil
+        defaults.removePersistentDomain(forName: suite)
+        defaults = nil
     }
 
     func testProductsAndFreeAccess() {
@@ -46,7 +52,7 @@ final class PurchaseStoreTests: XCTestCase {
         await purchases.purchase(id)
         await purchases.purchase(CompanionPack.collectionProductID)
         XCTAssertEqual(session.allTransactions().count, count)
-        let recreated = PurchaseStore()
+        let recreated = PurchaseStore(defaults: defaults)
         await recreated.start()
         XCTAssertEqual(recreated.ownedProductIDs, [id])
         await recreated.restore()
@@ -88,6 +94,10 @@ final class PurchaseStoreTests: XCTestCase {
         XCTAssertEqual(purchases.availableCompanions, [.mochi, .pip, .pebble])
         XCTAssertTrue(purchases.pendingProductIDs.contains(id))
         XCTAssertTrue(purchases.isPendingConflict(CompanionPack.collectionProductID))
+        // Pending Ask-to-Buy state survives relaunch before StoreKit confirms approval.
+        let relaunched = PurchaseStore(defaults: defaults)
+        XCTAssertTrue(relaunched.pendingProductIDs.contains(id))
+        XCTAssertTrue(relaunched.isPendingConflict(CompanionPack.collectionProductID))
         let transaction = try XCTUnwrap(session.allTransactions().first)
         try session.approveAskToBuyTransaction(identifier: transaction.identifier)
         try await eventually { self.purchases.ownedProductIDs.contains(id) }
@@ -126,6 +136,47 @@ final class PurchaseStoreTests: XCTestCase {
         XCTAssertEqual(purchases.ownedProductIDs, owned)
         XCTAssertNotNil(purchases.message)
         XCTAssertFalse(purchases.isRestoring)
+    }
+
+    func testDeclinedAskToBuyDoesNotPermanentlyBlockRetry() async throws {
+        session.askToBuyEnabled = true
+        let collectionID = CompanionPack.collectionProductID
+        await purchases.purchase(collectionID)
+        XCTAssertTrue(purchases.pendingProductIDs.contains(collectionID))
+        let tx = try XCTUnwrap(session.allTransactions().first)
+        try session.declineAskToBuyTransaction(identifier: tx.identifier)
+        // StoreKitTest keeps a declined SK1 record in currentEntitlements until removed;
+        // real App Store delivers no entitlement when Ask to Buy is declined.
+        try session.deleteTransaction(identifier: tx.identifier)
+
+        // Recreate store after decline: stale pendingProductIDs persists across relaunches.
+        let relaunched = PurchaseStore(defaults: defaults)
+        await relaunched.start()
+        XCTAssertTrue(relaunched.pendingProductIDs.contains(collectionID))
+        XCTAssertTrue(relaunched.isPendingConflict(CompanionPack.midnightCafe.productID))
+        session.askToBuyEnabled = false
+        // User can deliberately retry purchasing an individual pack despite the stale pending state.
+        await relaunched.purchase(CompanionPack.midnightCafe.productID)
+        XCTAssertTrue(relaunched.ownedProductIDs.contains(CompanionPack.midnightCafe.productID))
+        XCTAssertFalse(relaunched.pendingProductIDs.contains(collectionID))
+    }
+
+    func testOutOfProcessCommandRejectsRefundedCompanion() async throws {
+        await purchases.purchase(CompanionPack.collectionProductID)
+        XCTAssertTrue(purchases.ownedProductIDs.contains(CompanionPack.collectionProductID))
+        // Refund the transaction in StoreKit while leaving a stale mirror in defaults.
+        let tx = try XCTUnwrap(session.allTransactions().first)
+        try session.refundTransaction(identifier: tx.identifier)
+        try await eventually { self.purchases.ownedProductIDs.isEmpty }
+        defaults.set([CompanionPack.collectionProductID], forKey: SharedStorage.ownedProductsKey)
+
+        let previousHandler = TimerCommandBridge.liveStoreHandler
+        TimerCommandBridge.liveStoreHandler = nil
+        defer { TimerCommandBridge.liveStoreHandler = previousHandler }
+
+        let result = await TimerCommandBridge.perform(.selectCompanion(.atlas), defaults: defaults)
+        XCTAssertEqual(result.companion, .mochi)
+        XCTAssertEqual(SharedStorage.readSnapshot(from: defaults).companion, .mochi)
     }
 
     private func eventually(_ condition: @escaping @MainActor () -> Bool) async throws {

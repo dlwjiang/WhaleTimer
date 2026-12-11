@@ -113,7 +113,6 @@ struct TabletopArt {
 enum DuoRoom: String, CaseIterable {
     case window, study, river, cafe, academy, orbit
     var asset: String { "duo-room-\(rawValue)" }
-    var landscapeAsset: String { "duo-landscape-\(rawValue)" }
     /// Front of the seat surface, distinct from the bottom edge used by Duo's hinge.
     var perchFraction: CGFloat {
         switch self {
@@ -170,7 +169,7 @@ extension Companion {
         case .nova: ledge = 0.763; mouth = CGPoint(x: 0.52, y: 0.375)
         case .orbit: ledge = 0.763; mouth = CGPoint(x: 0.53, y: 0.45)
         }
-        return TabletopArt(asset: "duo-\(rawValue)", ledgeFraction: ledge, mouth: mouth)
+        return TabletopArt(asset: duoRoom.asset, ledgeFraction: ledge, mouth: mouth)
     }
 }
 
@@ -190,8 +189,24 @@ struct TabletopHeaderLayout {
         let controlHeight = statusArea?.height ?? 52
         let height = allowsInline ? (controlHeight <= 60 ? max(44, controlHeight) : 52) : max(56, headerHeight)
         let margin: CGFloat = width < 600 ? 16 : 24
-        var fallback = CGRect(x: margin, y: max(12, topInset + 6),
-                              width: max(0, min(620, width - 2 * margin)), height: height)
+        var fallbackOriginX = margin
+        var fallbackWidth = max(0, min(620, width - 2 * margin))
+        if let division, division.height > division.width {
+            // Keep fallback strictly within the widest pane so a vertical Book
+            // fold never splits the glass header at AX or narrow widths.
+            let leftWidth = max(0, division.minX - 8 - margin)
+            let rightStart = division.maxX + 8
+            let rightWidth = max(0, width - margin - rightStart)
+            if rightWidth > leftWidth {
+                fallbackOriginX = rightStart
+                fallbackWidth = min(620, rightWidth)
+            } else {
+                fallbackOriginX = margin
+                fallbackWidth = min(620, leftWidth)
+            }
+        }
+        var fallback = CGRect(x: fallbackOriginX, y: max(12, topInset + 6),
+                              width: fallbackWidth, height: height)
         for rect in occlusions.sorted(by: { $0.minY < $1.minY }) where rect.intersects(fallback) {
             fallback.origin.y = rect.maxY + 12
         }

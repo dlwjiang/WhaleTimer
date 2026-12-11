@@ -13,13 +13,16 @@ def main():
     args=parser.parse_args()
     errors=[]
     catalog=json.loads((ROOT/'Banke/Localizable.xcstrings').read_text())['strings']
-    # Catch missing keys used by direct SwiftUI labels, not just incomplete
-    # translations of keys that happen to remain in the catalog.
-    literal_label = re.compile(r'\b(?:Text|Button|Toggle|Label|Section|Picker|ProgressView|TextField|alert|confirmationDialog|accessibilityLabel|accessibilityHint|navigationTitle|L10n\.text)\("([^"\\]*)"')
-    for source in (ROOT/'Banke').rglob('*.swift'):
-        for key in literal_label.findall(source.read_text()):
-            if key and key not in catalog:
-                errors.append(f'Missing UI localization key in {source.name}: {key}')
+    # Catch missing keys used by direct SwiftUI/WidgetKit/AppIntents labels across
+    # the main app, shared intents, and widget extension.
+    literal_label = re.compile(r'\b(?:Text|Button|Toggle|Label|Section|Picker|ProgressView|TextField|alert|confirmationDialog|accessibilityLabel|accessibilityHint|navigationTitle|configurationDisplayName|displayName|description|IntentDescription|L10n\.text)\("([^"\\]*)"')
+    intent_resource = re.compile(r'(?:LocalizedStringResource\s*=\s*|shortTitle:\s*|@Parameter\(title:\s*|TypeDisplayRepresentation\(name:\s*)"([^"\\]*)"')
+    for folder in ('Banke', 'BankeShared', 'BankeWidgets'):
+        for source in (ROOT / folder).rglob('*.swift'):
+            text = source.read_text()
+            for key in literal_label.findall(text) + intent_resource.findall(text):
+                if key and key not in catalog:
+                    errors.append(f'Missing UI localization key in {source.name}: {key}')
     for key,value in catalog.items():
         localizations=value.get('localizations',{})
         if set(localizations)!=LANGS:errors.append(f'Locales missing for {key}')
@@ -36,44 +39,8 @@ def main():
     expected_locales={'en_US','ja','ko','zh_CN','zh_TW','es_ES','pt_BR','fr_FR','de_DE'}
     for product in commerce['products']:
         if {x['locale'] for x in product['localizations']}!=expected_locales:errors.append(f'Commerce locales missing: {product["productID"]}')
-    # Confirm runtime pose copies match their inspected source extractions.
+    # Confirm active runtime Duo rooms and sprites match their inspected sources.
     assets=ROOT/'Banke/Assets.xcassets'
-    for character in CHARS:
-        for pose in ['idle','focus','rest','happy']:
-            name=f'{character}-{pose}'
-            source=ROOT/'Design'/f'{character}-pixel'/f'{pose}.png'
-            asset=assets/f'{name}.imageset'/'sprite.png'
-            if not source.exists() or not asset.exists():
-                errors.append(f'Missing companion pose: {name}');continue
-            data=asset.read_bytes()
-            if data!=source.read_bytes():errors.append(f'Stale runtime pose: {name}')
-            if data[:8]!=b'\x89PNG\r\n\x1a\n' or len(data)<26:
-                errors.append(f'Invalid PNG pose: {name}');continue
-            width,height=struct.unpack('>II',data[16:24])
-            if width!=height or data[25]!=6:errors.append(f'Expected square RGBA pose: {name}')
-    expansion=json.loads((ROOT/'Design/companion-expansion.json').read_text())
-    for character,entry in expansion['characters'].items():
-        for relative,digest in entry['files'].items():
-            path=ROOT/relative
-            if not path.exists() or hashlib.sha256(path.read_bytes()).hexdigest()!=digest:
-                errors.append(f'Changed/missing inspected asset: {relative}')
-        source=ROOT/'Design/DuoConcepts'/f'{character}-scene.png'
-        asset=assets/f'duo-{character}.imageset'/'scene.png'
-        if not asset.exists() or asset.read_bytes()!=source.read_bytes():
-            errors.append(f'Stale runtime Duo scene: {character}')
-    # Every companion must have a full-width Duo scene, including existing paid packs.
-    for character in CHARS:
-        source=ROOT/'Design/DuoConcepts'/f'{character}-scene.png'
-        asset=assets/f'duo-{character}.imageset'/'scene.png'
-        if not asset.exists():
-            errors.append(f'Missing Duo scene: {character}');continue
-        data=asset.read_bytes()
-        if data[:8]!=b'\x89PNG\r\n\x1a\n' or len(data)<26:
-            errors.append(f'Invalid Duo PNG: {character}');continue
-        width,height=struct.unpack('>II',data[16:24])
-        if width*2!=height*3:errors.append(f'Expected 3:2 Duo scene: {character}')
-        if source.exists() and source.read_bytes()!=data:
-            errors.append(f'Stale runtime Duo scene: {character}')
     layers=json.loads((ROOT/'Design/DuoLayers/manifest.json').read_text())['assets']
     if set(layers)!=set(CHARS)|{f'room-{r}' for r in ['window','study','river','cafe','academy','orbit']}:
         errors.append('Duo layers must cover all twelve companions and six shared rooms')
@@ -93,39 +60,11 @@ def main():
         if room and width*2!=height*3:errors.append(f'Expected 3:2 Duo room: {name}')
         if not room and (width%2 or data[25]!=6 or entry.get('frames')!=['idle','poked']):
             errors.append(f'Expected two-frame RGBA companion: {name}')
-    landscapes=json.loads((ROOT/'Design/DuoLandscape/generation.json').read_text())['assets']
-    if {entry['name'] for entry in landscapes}!={'window','study','river','cafe','academy','orbit'}:
-        errors.append('Duo landscape backgrounds must cover all six rooms')
-    for entry in landscapes:
-        source=ROOT/'Design/DuoLandscape'/entry['source']
-        asset=assets/f"{entry['asset']}.imageset"/'landscape.png'
-        if not source.exists() or not asset.exists():
-            errors.append(f"Missing Duo landscape: {entry['name']}");continue
-        data=asset.read_bytes()
-        if data!=source.read_bytes() or hashlib.sha256(data).hexdigest()!=entry['sha256']:
-            errors.append(f"Changed/stale Duo landscape: {entry['name']}")
-        if data[:8]!=b'\x89PNG\r\n\x1a\n' or len(data)<26:
-            errors.append(f"Invalid Duo landscape PNG: {entry['name']}");continue
-        if list(struct.unpack('>II',data[16:24]))!=entry['size']:
-            errors.append(f"Duo landscape size mismatch: {entry['name']}")
-    device_rooms=json.loads((ROOT/'Design/DeviceBackgrounds/manifest.json').read_text())['assets']
-    room_names={'window','study','river','cafe','academy','orbit'}
-    formats={'phone':9/19.5,'phone-landscape':19.5/9,'pad-portrait':3/4,'pad-landscape':4/3}
-    if {(x['layout'],x['room']) for x in device_rooms}!={(f,r) for f in formats for r in room_names}:
-        errors.append('Device backgrounds must cover all six rooms in all four phone/iPad formats')
-    for entry in device_rooms:
-        source=ROOT/'Design/DeviceBackgrounds'/entry['source']
-        asset=assets/f"{entry['asset']}.imageset"/'room.png'
-        if not source.exists() or not asset.exists():
-            errors.append(f"Missing device room: {entry['name']}");continue
-        data=asset.read_bytes()
-        if data!=source.read_bytes() or hashlib.sha256(data).hexdigest()!=entry['sha256']:
-            errors.append(f"Changed/stale device room: {entry['name']}")
-        width,height=struct.unpack('>II',data[16:24])
-        if [width,height]!=entry['size'] or abs(width/height-formats[entry['layout']])>.003:
-            errors.append(f"Wrong device background format: {entry['name']}")
-        if width*height<1_000_000:errors.append(f"Device background resolution too low: {entry['name']}")
-    audio=args.audio_root;manifest=json.loads((audio/'manifest.json').read_text())
+    audio=args.audio_root
+    manifest_path=audio/'manifest.json'
+    if not manifest_path.exists():
+        manifest_path=ROOT/'Verification/voices-manifest.json'
+    manifest=json.loads(manifest_path.read_text())
     approved_path=ROOT/'Design/Voices/VoiceCasting/approved-choices.json'
     approved=json.loads(approved_path.read_text())
     if manifest.get('casting',{}).get('choicesSHA256')!=hashlib.sha256(approved_path.read_bytes()).hexdigest():

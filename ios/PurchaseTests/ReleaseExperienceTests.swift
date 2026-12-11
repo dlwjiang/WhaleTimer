@@ -122,19 +122,25 @@ final class ReleaseExperienceTests: XCTestCase {
         defaults.set(try JSONEncoder().encode(state), forKey: "banke.native.study.v1")
         study = StudyStore(purchases: PurchaseStore(), defaults: defaults)
         let start = try XCTUnwrap(study.session.deadline).addingTimeInterval(-1500)
-        var publications = 0
-        let subscription = study.objectWillChange.sink { publications += 1 }
-        defer { subscription.cancel() }
+        var storePublications = 0
+        var clockPublications = 0
+        let storeSub = study.objectWillChange.sink { storePublications += 1 }
+        let clockSub = study.clock.objectWillChange.sink { clockPublications += 1 }
+        defer { storeSub.cancel(); clockSub.cancel() }
         for index in 1...9 { study.tick(now: start.addingTimeInterval(Double(index) / 10), audible: false) }
-        XCTAssertEqual(publications, 0)
+        XCTAssertEqual(clockPublications, 0)
+        XCTAssertEqual(storePublications, 0)
         study.tick(now: start.addingTimeInterval(1.1), audible: false)
-        XCTAssertEqual(publications, 1)
+        XCTAssertEqual(clockPublications, 1)
+        XCTAssertEqual(storePublications, 0, "1-Hz countdown ticks must not invalidate the full scene")
         study.tick(now: start.addingTimeInterval(73.25), audible: false)
         XCTAssertEqual(Int(ceil(study.session.remaining)), 1427)
-        XCTAssertEqual(publications, 2)
+        XCTAssertEqual(clockPublications, 2)
+        XCTAssertEqual(storePublications, 0)
         study.tick(now: start.addingTimeInterval(2), audible: false)
         XCTAssertEqual(Int(ceil(study.session.remaining)), 1427)
-        XCTAssertEqual(publications, 2)
+        XCTAssertEqual(clockPublications, 2)
+        XCTAssertEqual(storePublications, 0)
     }
 
     func testDefaultKeepAwakeReturnsAfterForegroundEvenWithinSameSecond() throws {
@@ -326,11 +332,10 @@ final class ReleaseExperienceTests: XCTestCase {
 
     func testEveryCompanionHasAllPosesAndLocalizedGreeting() throws {
         for companion in Companion.allCases {
-            for pose in ["idle", "focus", "rest", "happy"] {
-                let image = try XCTUnwrap(UIImage(named: "\(companion.rawValue)-\(pose)"))
-                XCTAssertEqual(image.size.width, image.size.height)
-                XCTAssertGreaterThan(image.size.width, 0)
-            }
+            let sprite = try XCTUnwrap(UIImage(named: companion.duoSprite))
+            XCTAssertGreaterThan(sprite.size.width, sprite.size.height)
+            let room = try XCTUnwrap(UIImage(named: companion.duoRoom.asset))
+            XCTAssertEqual(room.size.width / room.size.height, 1.5, accuracy: 0.001)
             for language in AppLanguage.allCases {
                 let key = "voice.greeting.\(companion.rawValue)"
                 let text = L10n.translate(key, language: language)
@@ -801,6 +806,132 @@ final class ReleaseExperienceTests: XCTestCase {
                 XCTAssertEqual(study.session.deadline, deadline)
             }
         }
+    }
+
+    func testPauseAtExactExpirySettlesOnCompleteWithoutStartingBreak() throws {
+        var fresh = StudyState()
+        fresh.settings.soundEnabled = false
+        fresh.session.prepare(.focus, seconds: 60)
+        let startedAt = Date()
+        fresh.session.start(at: startedAt)
+        defaults.set(try JSONEncoder().encode(fresh), forKey: "banke.native.study.v1")
+        study = StudyStore(purchases: PurchaseStore(defaults: defaults), defaults: defaults)
+        // Simulate Pause tapped right at/after the exact deadline before the tick loop fires.
+        let expiry = try XCTUnwrap(study.session.deadline).addingTimeInterval(0.05)
+        study.primaryAction(at: expiry)
+        XCTAssertEqual(study.session.status, .complete)
+        XCTAssertEqual(study.session.phase, .focus)
+        XCTAssertEqual(study.state.completedInCycle, 1)
+    }
+
+    func testColdStartKeepsPaidCompanionUntilEntitlementsLoad() async throws {
+        var state = StudyState()
+        state.companion = .atlas
+        defaults.set(try JSONEncoder().encode(state), forKey: "banke.native.study.v1")
+        let freshPurchases = PurchaseStore(defaults: defaults)
+        let coldStudy = StudyStore(purchases: freshPurchases, defaults: defaults)
+        XCTAssertFalse(freshPurchases.hasLoadedEntitlements)
+        XCTAssertEqual(coldStudy.companion, .atlas, "Should not flash Mochi before StoreKit finishes loading")
+        await freshPurchases.refreshEntitlements()
+        coldStudy.reconcileCompanionAccess()
+        XCTAssertTrue(freshPurchases.hasLoadedEntitlements)
+        XCTAssertEqual(coldStudy.companion, .mochi)
+        coldStudy.background()
+    }
+
+    func testStaleAppBackgroundNeverOverwritesExternalStart() async throws {
+        let previousHandler = TimerCommandBridge.liveStoreHandler
+        TimerCommandBridge.liveStoreHandler = nil
+        defer { TimerCommandBridge.liveStoreHandler = previousHandler }
+
+        XCTAssertEqual(study.session.status, .ready)
+        // External extension starts the focus timer out-of-process.
+        let externalState = await TimerCommandBridge.perform(.startFocus, defaults: defaults)
+        XCTAssertEqual(externalState.session.status, .running)
+        let deadline = try XCTUnwrap(externalState.session.deadline)
+
+        // App backgrounds without having foreground-reloaded first; must NOT clobber disk.
+        study.background()
+        let onDisk = StudyState.restore(defaults.data(forKey: SharedStorage.studyStateKey))
+        XCTAssertEqual(onDisk.session.status, .running)
+        XCTAssertEqual(onDisk.session.deadline, deadline)
+        XCTAssertEqual(study.session.status, .running)
+    }
+
+    func testBriefInactiveReturnDoesNotInterruptPreparationAndExternalStartSucceeds() async throws {
+        var settings = study.state.settings
+        settings.soundEnabled = false
+        study.updateSettings(settings)
+        study.primaryAction()
+        XCTAssertEqual(study.session.status, .preparing)
+
+        // Brief Control Center / .inactive -> .active return must not convert our own
+        // .preparing state to .preparationPaused.
+        study.foreground()
+        XCTAssertEqual(study.session.status, .preparing)
+
+        // If preparation IS paused, external startFocus must transition it cleanly to .running.
+        study.primaryAction()
+        XCTAssertEqual(study.session.status, .preparationPaused)
+        study.handleExternalCommand(.startFocus)
+        XCTAssertEqual(study.session.status, .running)
+        XCTAssertNotNil(study.session.deadline)
+    }
+
+    func testFocusFilterAppliesFullRhythmAndRestoresBaselineWhenCleared() throws {
+        var settings = study.state.settings
+        settings.focusMinutes = 25
+        settings.shortBreakMinutes = 5
+        settings.soundEnabled = true
+        study.updateSettings(settings)
+        study.select(.pip)
+
+        study.handleExternalCommand(.applyFocusFilter(companion: .pebble, focusMinutes: 50, shortBreakMinutes: 10, muteSound: true))
+        XCTAssertEqual(study.companion, .pebble)
+        XCTAssertEqual(study.state.settings.focusMinutes, 50)
+        XCTAssertEqual(study.state.settings.shortBreakMinutes, 10)
+        XCTAssertFalse(study.state.settings.soundEnabled)
+
+        // Focus turns off (all nil parameters): restores ordinary baseline.
+        study.handleExternalCommand(.applyFocusFilter(companion: nil, focusMinutes: nil, shortBreakMinutes: nil, muteSound: nil))
+        XCTAssertEqual(study.companion, .pip)
+        XCTAssertEqual(study.state.settings.focusMinutes, 25)
+        XCTAssertEqual(study.state.settings.shortBreakMinutes, 5)
+        XCTAssertTrue(study.state.settings.soundEnabled)
+    }
+
+    func testPauseAndResumeExternalCommandsAreIdempotent() {
+        study.handleExternalCommand(.startFocus)
+        XCTAssertEqual(study.session.status, .running)
+        // Saying "Resume" while already running must NOT pause.
+        study.handleExternalCommand(.resume)
+        XCTAssertEqual(study.session.status, .running)
+        // Saying "Pause" twice must stay paused and never resume.
+        study.handleExternalCommand(.pause)
+        XCTAssertEqual(study.session.status, .paused)
+        study.handleExternalCommand(.pause)
+        XCTAssertEqual(study.session.status, .paused)
+        // Saying "Resume" resumes once.
+        study.handleExternalCommand(.resume)
+        XCTAssertEqual(study.session.status, .running)
+    }
+
+    func testBackgroundExpiryPersistsCompletedStateToSharedStorage() throws {
+        var expired = StudyState()
+        expired.session.prepare(.focus, seconds: 60)
+        expired.session.start(at: Date().addingTimeInterval(-120))
+        _ = try SharedStorage.commitState(expired, effectiveCompanion: .mochi, to: defaults, postNotification: false)
+
+        study.reloadFromExternalChange()
+        XCTAssertEqual(study.session.status, .complete)
+        XCTAssertEqual(study.state.completedInCycle, 1)
+
+        let persisted = StudyState.restore(defaults.data(forKey: SharedStorage.studyStateKey))
+        XCTAssertEqual(persisted.session.status, .complete)
+        XCTAssertEqual(persisted.completedInCycle, 1)
+        let snapshot = SharedStorage.readSnapshot(from: defaults)
+        XCTAssertEqual(snapshot.status, .complete)
+        XCTAssertEqual(snapshot.completedInCycle, 1)
     }
 }
 
