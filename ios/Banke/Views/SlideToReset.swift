@@ -42,11 +42,17 @@ struct SlideToReset: View {
             .gesture(
                 DragGesture(minimumDistance: 3)
                     .updating($translation) { value, state, _ in
-                        guard scenePhase == .active, abs(value.translation.width) > abs(value.translation.height) else { return }
+                        guard scenePhase == .active, abs(value.translation.width) > abs(value.translation.height) else {
+                            state = 0
+                            return
+                        }
                         state = value.translation.width
                     }
                     .onChanged { value in
-                        guard scenePhase == .active, abs(value.translation.width) > abs(value.translation.height) else { return }
+                        guard scenePhase == .active, abs(value.translation.width) > abs(value.translation.height) else {
+                            lastHapticStep = 0
+                            return
+                        }
                         let progress = InteractionGeometry.resetFraction(translation: value.translation.width, travel: travel)
                         let step = InteractionGeometry.shouldReset(fraction: progress) ? 4 : Int(progress * 4)
                         if step > lastHapticStep {

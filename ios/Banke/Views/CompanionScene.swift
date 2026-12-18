@@ -6,6 +6,13 @@ import SwiftUI
 final class RoomDragTransition: ObservableObject {
     @Published var incomingRoom: DuoRoom?
     @Published var progress: Double = 0
+    /// Tracks a room that has already finished crossfading during a swipe/step
+    /// settle so `CrossfadingDeviceRoomBackdrop` swaps its base layer atomically
+    /// instead of re-playing a fade from the previous room.
+    private(set) var handedOffRoom: DuoRoom?
+    /// Captures in-progress drag opacity when an external companion selection
+    /// targets the same room mid-drag so the backdrop continues seamlessly.
+    private(set) var carriedOver: (room: DuoRoom, progress: Double)?
 
     func update(position: Double, currentRoom: DuoRoom, incoming: DuoRoom) {
         let magnitude = min(1, abs(position))
@@ -15,12 +22,68 @@ final class RoomDragTransition: ObservableObject {
                 progress = 0
             }
         } else {
+            carriedOver = nil
             if incomingRoom != incoming { incomingRoom = incoming }
             if abs(progress - magnitude) > 0.002 { progress = magnitude }
         }
     }
 
+    /// Glides the active drag overlay back to zero opacity without removing
+    /// `incomingRoom` prematurely, so cancelled swipes settle smoothly.
+    func animateBack() {
+        if progress != 0 {
+            progress = 0
+        }
+    }
+
+    /// Marks that `room` is already fully visible via the drag overlay and is
+    /// about to be committed as the active room.
+    func markHandoff(to room: DuoRoom, from currentRoom: DuoRoom) {
+        carriedOver = nil
+        guard room != currentRoom else {
+            reset()
+            return
+        }
+        handedOffRoom = room
+    }
+
+    /// Consumes a pending handoff once the backdrop adopts `room`, clearing the
+    /// overlay only if no newer drag or step transition has superseded it.
+    func consumeHandoff(for room: DuoRoom) -> Bool {
+        guard handedOffRoom == room else { return false }
+        handedOffRoom = nil
+        if incomingRoom == room {
+            incomingRoom = nil
+            progress = 0
+        }
+        return true
+    }
+
+    /// Preserves live drag opacity when a programmatic selection matches the
+    /// active drag destination so the backdrop continues fading from the current
+    /// progress instead of flashing back to the outgoing room.
+    func carryOverOrReset(for targetRoom: DuoRoom) {
+        if incomingRoom == targetRoom, progress > 0.001 {
+            handedOffRoom = nil
+            carriedOver = (targetRoom, progress)
+        } else {
+            reset()
+        }
+    }
+
+    func consumeCarryOver(for room: DuoRoom) -> Double? {
+        guard let carried = carriedOver, carried.room == room else { return nil }
+        carriedOver = nil
+        if incomingRoom == room {
+            incomingRoom = nil
+            progress = 0
+        }
+        return carried.progress
+    }
+
     func reset() {
+        handedOffRoom = nil
+        carriedOver = nil
         if incomingRoom != nil || progress != 0 {
             incomingRoom = nil
             progress = 0
@@ -49,14 +112,15 @@ struct CompanionScene: View {
     var minimumArtworkY: CGFloat = 0
     var roomDrag: RoomDragTransition? = nil
 
-    @State private var selection: Companion = .mochi
+    @State private var selection: Companion?
     @State private var position = 0.0
     @State private var settling = false
     @State private var pendingTarget: Companion?
     @State private var horizontal = false
+    @State private var ignoreCurrentTouch = false
     @GestureState private var touching = false
     @State private var settleTask: Task<Void, Never>?
-    @State private var isGreeting = false
+    @State private var greeting: CompanionGreeting?
     @State private var greetingTask: Task<Void, Never>?
 
     private var selectorNameHeight: CGFloat { showsName ? nameHeight : 0 }
@@ -70,16 +134,16 @@ struct CompanionScene: View {
         return list
     }
     private func resolvedAnchor(in list: [Companion]) -> Companion {
-        if list.contains(selection) { return selection }
-        if !access.hasLoadedEntitlements, list.contains(store.companion) { return store.companion }
+        if let selection, list.contains(selection) { return selection }
+        if list.contains(store.companion) { return store.companion }
         return list[0]
     }
     private func resolvedNeighbors(for anchor: Companion, in list: [Companion]) -> [Companion] {
         let index = list.firstIndex(of: anchor) ?? 0
         return [list[(index + list.count - 1) % list.count], list[index], list[(index + 1) % list.count]]
     }
-    private var staticHappy: Bool {
-        isGreeting || store.session.status == .complete
+    private var greetingContext: CompanionGreeting {
+        CompanionGreeting(companion: store.companion, session: store.session)
     }
 
     var body: some View {
@@ -105,19 +169,16 @@ struct CompanionScene: View {
                         height: artHeight,
                         layout: layout,
                         reduceMotion: reduceMotion,
-                        staticHappy: staticHappy,
-                        playback: store.audio.playbackState,
                         speechState: store.audio.speechState,
                         isDark: colorScheme == .dark,
                         animateLife: !reduceMotion && scenePhase == .active
                     )
                     .contentShape(Rectangle())
-                    .simultaneousGesture(sceneGesture(width: proxy.size.width, hitRect: activeFrame.insetBy(dx: -24, dy: -20), neighbors: currentNeighbors))
+                    .simultaneousGesture(sceneGesture(width: proxy.size.width, hitRect: activeFrame.insetBy(dx: -24, dy: -20)))
                     .accessibilityElement(children: .ignore)
                     .modifier(CompanionAccessibilityModifier(
                         anchor: currentAnchor,
-                        staticHappy: staticHappy,
-                        playback: store.audio.playbackState,
+                        pose: slots[1].pose,
                         speechState: store.audio.speechState
                     ))
                     .accessibilityAddTraits(.isButton)
@@ -168,18 +229,27 @@ struct CompanionScene: View {
         .onAppear { selection = store.companion }
         .onChange(of: store.companion) { _, value in
             if value != selection {
-                cancelRotation()
+                cancelRotation(commitPending: false, externalSelection: value)
                 selection = value
             }
         }
-        .onChange(of: access.availableCompanions) { _, _ in cancelRotation(); selection = store.companion }
-        .onChange(of: scenePhase) { _, phase in if phase != .active { cancelRotation() } }
-        .onChange(of: touching) { _, active in
-            // A gesture cancelled by scrolling/system interruption has no onEnded callback.
-            if !active && horizontal && !settling { settle(0) }
+        .onChange(of: access.availableCompanions) { _, _ in
+            cancelRotation(commitPending: true)
+            selection = store.companion
         }
-        .onChange(of: reduceMotion) { _, _ in cancelRotation() }
-        .onDisappear { cancelRotation(); greetingTask?.cancel(); isGreeting = false }
+        .onChange(of: greetingContext) { _, _ in cancelGreeting() }
+        .onChange(of: scenePhase) { _, phase in
+            if phase != .active { cancelRotation(commitPending: true); cancelGreeting() }
+        }
+        .onChange(of: touching) { _, active in
+            if !active {
+                ignoreCurrentTouch = false
+                // A gesture cancelled by scrolling/system interruption has no onEnded callback.
+                if horizontal && !settling { settle(0) }
+            }
+        }
+        .onChange(of: reduceMotion) { _, _ in cancelRotation(commitPending: true) }
+        .onDisappear { cancelRotation(commitPending: true); cancelGreeting() }
     }
 
     private func artworkSlots(neighbors: [Companion], layout: CompanionArtworkLayout, width: CGFloat, height: CGFloat) -> [CompanionArtworkSlot] {
@@ -189,7 +259,8 @@ struct CompanionScene: View {
             width: width,
             height: height,
             viewport: viewportSize,
-            minimumY: minimumArtworkY
+            minimumY: minimumArtworkY,
+            pose: { CompanionPose.resolve(for: $0, session: store.session, greeting: greeting) }
         )
     }
 
@@ -209,28 +280,44 @@ struct CompanionScene: View {
         .animation(CompanionTheme.transitionAnimation(reduceMotion: reduceMotion), value: anchor)
     }
 
-    private func sceneGesture(width: CGFloat, hitRect: CGRect, neighbors: [Companion]) -> some Gesture {
+    private func sceneGesture(width: CGFloat, hitRect: CGRect) -> some Gesture {
         // One recognizer classifies taps and drags, so an aborted swipe cannot also greet.
         DragGesture(minimumDistance: 0)
             .updating($touching) { _, state, _ in state = true }
             .onChanged { value in
-                guard !settling, abs(value.translation.width) >= 12,
+                guard !ignoreCurrentTouch else { return }
+                guard abs(value.translation.width) >= 12,
                       abs(value.translation.width) > abs(value.translation.height) * 1.3 else { return }
+                if settling {
+                    commitSettlingImmediately()
+                }
                 horizontal = true
+                let currentCompanions = companions
+                let currentNeighbors = resolvedNeighbors(for: resolvedAnchor(in: currentCompanions), in: currentCompanions)
                 let travel = max(180, min(360, width * 0.55))
                 let nextPosition = min(1, max(-1, -value.translation.width / travel))
                 position = nextPosition
-                let incoming = neighbors[nextPosition < 0 ? 0 : 2].duoRoom
-                roomDrag?.update(position: nextPosition, currentRoom: neighbors[1].duoRoom, incoming: incoming)
+                let incoming = currentNeighbors[nextPosition < 0 ? 0 : 2].duoRoom
+                roomDrag?.update(position: nextPosition, currentRoom: currentNeighbors[1].duoRoom, incoming: incoming)
             }
             .onEnded { value in
-                guard !settling else { return }
+                guard !ignoreCurrentTouch else {
+                    ignoreCurrentTouch = false
+                    return
+                }
                 if horizontal {
                     settle(InteractionGeometry.carouselDirection(x: value.translation.width, y: value.translation.height,
                         predictedX: value.predictedEndTranslation.width, width: width))
-                } else if max(abs(value.translation.width), abs(value.translation.height)) < 6,
-                          hitRect.contains(value.startLocation) {
-                    greet()
+                } else {
+                    let flick = InteractionGeometry.carouselDirection(x: value.translation.width, y: value.translation.height,
+                        predictedX: value.predictedEndTranslation.width, width: width)
+                    if flick != 0 {
+                        settle(flick)
+                    } else if !settling,
+                              max(abs(value.translation.width), abs(value.translation.height)) < 6,
+                              hitRect.contains(value.startLocation) {
+                        greet()
+                    }
                 }
             }
     }
@@ -247,23 +334,35 @@ struct CompanionScene: View {
             .accessibilityValue(anchor.name)
     }
 
-    private func settle(_ direction: Int) {
-        if settling {
-            // Allow rapid carousel stepping without dropping taps during the 280ms settle.
-            settleTask?.cancel(); settleTask = nil
-            if let pending = pendingTarget {
-                var snap = Transaction(); snap.disablesAnimations = true
-                withTransaction(snap) {
-                    selection = pending
-                    if pending.isAvailable(in: access.ownedProductIDs) { store.select(pending) }
-                    position = 0; horizontal = false; settling = false; pendingTarget = nil
+    private func commitSettlingImmediately() {
+        settleTask?.cancel(); settleTask = nil
+        if let pending = pendingTarget {
+            var snap = Transaction(); snap.disablesAnimations = true
+            withTransaction(snap) {
+                selection = pending
+                if pending.isAvailable(in: access.ownedProductIDs), pending != store.companion {
+                    roomDrag?.markHandoff(to: pending.duoRoom, from: store.companion.duoRoom)
+                    store.select(pending)
+                } else {
+                    roomDrag?.reset()
                 }
+                position = 0; horizontal = false; settling = false; pendingTarget = nil
+            }
+        } else {
+            var snap = Transaction(); snap.disablesAnimations = true
+            withTransaction(snap) {
+                position = 0; horizontal = false; settling = false; pendingTarget = nil
                 roomDrag?.reset()
-            } else {
-                cancelRotation()
             }
         }
-        greetingTask?.cancel(); isGreeting = false
+    }
+
+    private func settle(_ direction: Int) {
+        if settling {
+            // Allow rapid carousel stepping and back-to-back swipes without dropping input during the 280ms settle.
+            commitSettlingImmediately()
+        }
+        cancelGreeting()
         let currentCompanions = companions
         let currentNeighbors = resolvedNeighbors(for: resolvedAnchor(in: currentCompanions), in: currentCompanions)
         let target = currentNeighbors[direction + 1]
@@ -271,49 +370,83 @@ struct CompanionScene: View {
         settling = true
         pendingTarget = direction != 0 ? target : nil
         if reduceMotion {
-            withTransaction(Transaction(animation: nil)) {
+            var snap = Transaction(); snap.disablesAnimations = true
+            withTransaction(snap) {
                 if direction != 0 {
                     selection = target
                     if target.isAvailable(in: access.ownedProductIDs) { store.select(target) }
                 }
                 position = 0; horizontal = false; settling = false; pendingTarget = nil
+                roomDrag?.reset()
             }
-            roomDrag?.reset()
             return
         }
         withAnimation(.easeOut(duration: 0.28)) {
             position = Double(direction)
-            roomDrag?.update(position: Double(direction), currentRoom: currentNeighbors[1].duoRoom, incoming: target.duoRoom)
+            if direction == 0 {
+                roomDrag?.animateBack()
+            } else {
+                roomDrag?.update(position: Double(direction), currentRoom: currentNeighbors[1].duoRoom, incoming: target.duoRoom)
+            }
         }
         settleTask = Task { @MainActor in
             do { try await Task.sleep(for: .milliseconds(280)) } catch { return }
-            // Rebase the carousel without motion, but allow the room and
-            // palette's scoped animations to respond to the new selection.
+            // Rebase the carousel without motion, allowing the palette's scoped
+            // animations to respond while handing off the already-faded room
+            // directly to the backdrop without re-playing a crossfade.
             withTransaction(Transaction(animation: nil)) {
                 if direction != 0 {
                     selection = target
-                    if target.isAvailable(in: access.ownedProductIDs) { store.select(target) }
+                    if target.isAvailable(in: access.ownedProductIDs), target != store.companion {
+                        roomDrag?.markHandoff(to: target.duoRoom, from: store.companion.duoRoom)
+                        store.select(target)
+                    } else {
+                        var snap = Transaction(); snap.disablesAnimations = true
+                        withTransaction(snap) { roomDrag?.reset() }
+                    }
+                } else {
+                    var snap = Transaction(); snap.disablesAnimations = true
+                    withTransaction(snap) { roomDrag?.reset() }
                 }
                 position = 0; horizontal = false; settling = false; pendingTarget = nil
             }
-            roomDrag?.reset()
         }
     }
 
-    private func cancelRotation() {
+    private func cancelRotation(commitPending: Bool = false, externalSelection: Companion? = nil) {
+        if touching {
+            ignoreCurrentTouch = true
+        }
+        if commitPending, let pending = pendingTarget {
+            commitSettlingImmediately()
+            _ = pending
+            return
+        }
         settleTask?.cancel(); settleTask = nil; pendingTarget = nil
-        roomDrag?.reset()
         var transaction = Transaction(); transaction.disablesAnimations = true
-        withTransaction(transaction) { position = 0; horizontal = false; settling = false }
+        withTransaction(transaction) {
+            position = 0; horizontal = false; settling = false
+            if let externalSelection {
+                roomDrag?.carryOverOrReset(for: externalSelection.duoRoom)
+            } else {
+                roomDrag?.reset()
+            }
+        }
+    }
+
+    private func cancelGreeting() {
+        greetingTask?.cancel()
+        greetingTask = nil
+        greeting = nil
     }
 
     private func greet() {
-        guard store.session.status != .preparing, !isGreeting, !settling else { return }
+        guard store.session.status != .preparing, greeting == nil, !settling else { return }
         store.greet()
-        greetingTask?.cancel(); isGreeting = true
+        greeting = greetingContext
         greetingTask = Task { @MainActor in
             try? await Task.sleep(for: .seconds(2))
-            if !Task.isCancelled { isGreeting = false }
+            if !Task.isCancelled { greeting = nil }
         }
     }
 }
@@ -322,10 +455,15 @@ struct CompanionScene: View {
 struct CompanionArtworkSlot {
     let companion: Companion
     let frame: CGRect
-    let idleSeat: CGFloat
-    let happySeat: CGFloat
-    let idleSceneMouth: CGPoint
-    let happySceneMouth: CGPoint
+    let seat: CGFloat
+    let sceneSize: CGSize
+    let pose: CompanionPose
+
+    var sceneMouth: CGPoint {
+        let anchor = CompanionSpriteRegistration(companion, pose: pose).mouth
+        return CGPoint(x: (frame.minX + anchor.x * frame.width) / sceneSize.width,
+                       y: (frame.minY + anchor.y * frame.height) / sceneSize.height)
+    }
 
     static func make(
         companions: [Companion],
@@ -333,25 +471,17 @@ struct CompanionArtworkSlot {
         width: CGFloat,
         height: CGFloat,
         viewport: CGSize? = nil,
-        minimumY: CGFloat = 0
+        minimumY: CGFloat = 0,
+        pose: (Companion) -> CompanionPose
     ) -> [CompanionArtworkSlot] {
         let safeWidth = max(1, width)
         let safeHeight = max(1, height)
         return companions.map { companion in
             let frame = layout.frame(companion: companion, width: width, height: height,
                                      viewport: viewport, minimumY: minimumY)
-            let idleReg = CompanionSpriteRegistration(companion, poked: false)
-            let happyReg = CompanionSpriteRegistration(companion, poked: true)
-            return CompanionArtworkSlot(
-                companion: companion,
-                frame: frame,
-                idleSeat: idleReg.seat,
-                happySeat: happyReg.seat,
-                idleSceneMouth: CGPoint(x: (frame.minX + idleReg.mouth.x * frame.width) / safeWidth,
-                                        y: (frame.minY + idleReg.mouth.y * frame.height) / safeHeight),
-                happySceneMouth: CGPoint(x: (frame.minX + happyReg.mouth.x * frame.width) / safeWidth,
-                                         y: (frame.minY + happyReg.mouth.y * frame.height) / safeHeight)
-            )
+            return CompanionArtworkSlot(companion: companion, frame: frame,
+                seat: ShelfCharacterMetrics(companion).seatY,
+                sceneSize: CGSize(width: safeWidth, height: safeHeight), pose: pose(companion))
         }
     }
 }
@@ -365,8 +495,6 @@ private struct HingeScopedCompanionArtwork: View {
     let height: CGFloat
     let layout: CompanionArtworkLayout
     let reduceMotion: Bool
-    let staticHappy: Bool
-    let playback: CompanionPlaybackModel
     let speechState: CompanionSpeechModel
     let isDark: Bool
     let animateLife: Bool
@@ -375,14 +503,14 @@ private struct HingeScopedCompanionArtwork: View {
         if let hinge {
             ObservedHingeCompanionArtwork(
                 hinge: hinge, slots: slots, position: position, width: width, height: height,
-                layout: layout, reduceMotion: reduceMotion, staticHappy: staticHappy,
-                playback: playback, speechState: speechState, isDark: isDark, animateLife: animateLife
+                layout: layout, reduceMotion: reduceMotion,
+                speechState: speechState, isDark: isDark, animateLife: animateLife
             )
         } else {
             CompanionArtwork(
                 slots: slots, position: position, width: width, height: height,
-                layout: layout, reduceMotion: reduceMotion, staticHappy: staticHappy,
-                playback: playback, speechState: speechState, openness: fallbackOpenness,
+                layout: layout, reduceMotion: reduceMotion,
+                speechState: speechState, openness: fallbackOpenness,
                 isDark: isDark, animateLife: animateLife
             )
         }
@@ -397,8 +525,6 @@ private struct ObservedHingeCompanionArtwork: View {
     let height: CGFloat
     let layout: CompanionArtworkLayout
     let reduceMotion: Bool
-    let staticHappy: Bool
-    let playback: CompanionPlaybackModel
     let speechState: CompanionSpeechModel
     let isDark: Bool
     let animateLife: Bool
@@ -406,14 +532,14 @@ private struct ObservedHingeCompanionArtwork: View {
     var body: some View {
         CompanionArtwork(
             slots: slots, position: position, width: width, height: height,
-            layout: layout, reduceMotion: reduceMotion, staticHappy: staticHappy,
-            playback: playback, speechState: speechState, openness: hinge.value,
+            layout: layout, reduceMotion: reduceMotion,
+            speechState: speechState, openness: hinge.value,
             isDark: isDark, animateLife: animateLife
         )
     }
 }
 
-/// Every display uses the same registered idle/poked sheets, speech, and carousel.
+/// Every display uses the same registered four-pose sheets, speech, and carousel.
 /// Layout changes only the sprite frame and the carousel's geometric anchor.
 struct CompanionArtwork: View, Animatable {
     let slots: [CompanionArtworkSlot]
@@ -422,8 +548,6 @@ struct CompanionArtwork: View, Animatable {
     let height: CGFloat
     let layout: CompanionArtworkLayout
     let reduceMotion: Bool
-    let staticHappy: Bool
-    let playback: CompanionPlaybackModel
     let speechState: CompanionSpeechModel
     var openness: Double = 1.0
     var isDark: Bool = false
@@ -438,20 +562,18 @@ struct CompanionArtwork: View, Animatable {
         height: CGFloat,
         layout: CompanionArtworkLayout,
         reduceMotion: Bool,
-        poked: Bool,
+        pose: CompanionPose,
         speech: CompanionSpeech?,
         openness: Double = 1.0,
         isDark: Bool = false,
         animateLife: Bool = false
     ) {
-        self.slots = CompanionArtworkSlot.make(companions: companions, layout: layout, width: width, height: height)
+        self.slots = CompanionArtworkSlot.make(companions: companions, layout: layout, width: width, height: height) { _ in pose }
         self.position = position
         self.width = width
         self.height = height
         self.layout = layout
         self.reduceMotion = reduceMotion
-        self.staticHappy = poked
-        self.playback = CompanionPlaybackModel()
         self.speechState = CompanionSpeechModel(speech: speech)
         self.openness = openness
         self.isDark = isDark
@@ -465,8 +587,6 @@ struct CompanionArtwork: View, Animatable {
         height: CGFloat,
         layout: CompanionArtworkLayout,
         reduceMotion: Bool,
-        staticHappy: Bool,
-        playback: CompanionPlaybackModel,
         speechState: CompanionSpeechModel,
         openness: Double = 1.0,
         isDark: Bool = false,
@@ -478,8 +598,6 @@ struct CompanionArtwork: View, Animatable {
         self.height = height
         self.layout = layout
         self.reduceMotion = reduceMotion
-        self.staticHappy = staticHappy
-        self.playback = playback
         self.speechState = speechState
         self.openness = openness
         self.isDark = isDark
@@ -507,41 +625,24 @@ struct CompanionArtwork: View, Animatable {
             let visibleIndices: [Int] = position > 0.001 ? [1, 2] : position < -0.001 ? [0, 1] : [1]
             ForEach(visibleIndices, id: \.self) { index in
                 let slot = slots[index]
-                Group {
-                    if index == 1 {
-                        ActiveCompanionSlotView(
-                            slot: slot,
-                            staticHappy: staticHappy,
-                            playback: playback,
-                            speechState: speechState,
-                            animateBreathing: animateLife && abs(position) < 0.001,
-                            isDark: isDark,
-                            width: width,
-                            height: height,
-                            parallax: parallax,
-                            compactSpeech: compactSpeech
-                        )
-                    } else {
-                        SeatedCompanionSprite(
-                            asset: slot.companion.duoSprite,
-                            frameIndex: 0,
-                            seatY: slot.idleSeat,
-                            animateBreathing: false,
-                            isDark: isDark
-                        )
-                        .frame(width: slot.frame.width, height: slot.frame.height)
-                        .position(x: slot.frame.midX, y: slot.frame.midY - parallax * 0.45)
-                        .frame(width: width, height: height)
-                        .overlay {
-                            CompanionSpeechLeaf(
-                                speechState: speechState,
-                                companion: slot.companion,
-                                pose: "idle",
-                                sceneMouth: slot.idleSceneMouth,
-                                compact: compactSpeech
-                            )
-                        }
-                    }
+                SeatedCompanionSprite(
+                    asset: slot.companion.duoSprite,
+                    frameIndex: slot.pose.frameIndex,
+                    seatY: slot.seat,
+                    animateBreathing: index == 1 && animateLife && abs(position) < 0.001,
+                    isDark: isDark
+                )
+                .frame(width: slot.frame.width, height: slot.frame.height)
+                .position(x: slot.frame.midX, y: slot.frame.midY - parallax * 0.45)
+                .frame(width: width, height: height)
+                .overlay {
+                    CompanionSpeechLeaf(
+                        speechState: speechState,
+                        companion: slot.companion,
+                        pose: slot.pose.rawValue,
+                        sceneMouth: slot.sceneMouth,
+                        compact: compactSpeech
+                    )
                 }
                 .modifier(CarouselMotion(offset: Double(index - 1) - position,
                     width: width, reduceMotion: reduceMotion, anchor: carouselAnchor))
@@ -558,7 +659,7 @@ struct CompanionArtwork: View, Animatable {
     private func room(_ room: DuoRoom, hingeY: CGFloat, parallax: CGFloat) -> some View {
         let painting = room.hingeFrame(width: width, hingeY: hingeY)
         let roomHeight = painting.height
-        return Image(room.asset).resizable().interpolation(.medium)
+        return Image(room.asset).resizable().interpolation(.high)
             .frame(width: roomHeight * 1.5, height: roomHeight)
             .modifier(EveningSceneGrade(isDark: isDark, openness: openness))
             .mask {
@@ -569,43 +670,6 @@ struct CompanionArtwork: View, Animatable {
             .position(x: painting.midX, y: painting.midY + parallax * 0.55)
             .frame(width: width, height: height)
             .allowsHitTesting(false)
-    }
-}
-
-/// Leaf subscriber for live voice-playback pose transitions on the center sprite.
-private struct ActiveCompanionSlotView: View {
-    let slot: CompanionArtworkSlot
-    let staticHappy: Bool
-    @ObservedObject var playback: CompanionPlaybackModel
-    let speechState: CompanionSpeechModel
-    let animateBreathing: Bool
-    let isDark: Bool
-    let width: CGFloat
-    let height: CGFloat
-    let parallax: CGFloat
-    let compactSpeech: Bool
-
-    var body: some View {
-        let isPoked = staticHappy || (playback.speaking && playback.speaker == slot.companion)
-        SeatedCompanionSprite(
-            asset: slot.companion.duoSprite,
-            frameIndex: isPoked ? 1 : 0,
-            seatY: isPoked ? slot.happySeat : slot.idleSeat,
-            animateBreathing: animateBreathing,
-            isDark: isDark
-        )
-        .frame(width: slot.frame.width, height: slot.frame.height)
-        .position(x: slot.frame.midX, y: slot.frame.midY - parallax * 0.45)
-        .frame(width: width, height: height)
-        .overlay {
-            CompanionSpeechLeaf(
-                speechState: speechState,
-                companion: slot.companion,
-                pose: isPoked ? "happy" : "idle",
-                sceneMouth: isPoked ? slot.happySceneMouth : slot.idleSceneMouth,
-                compact: compactSpeech
-            )
-        }
     }
 }
 
@@ -631,17 +695,16 @@ private struct CompanionSpeechLeaf: View {
 
 private struct CompanionAccessibilityModifier: ViewModifier {
     let anchor: Companion
-    let staticHappy: Bool
-    @ObservedObject var playback: CompanionPlaybackModel
+    let pose: CompanionPose
     @ObservedObject var speechState: CompanionSpeechModel
 
     func body(content: Content) -> some View {
-        let isHappy = staticHappy || (playback.speaking && playback.speaker == anchor)
         let language = L10n.language
-        let poseLabel = L10n.translate(isHappy ? "Happy" : "Idle", language: language)
+        let poseLabel = L10n.translate(pose.rawValue.capitalized, language: language)
+        let speech = speechState.speech
         content
             .accessibilityLabel(L10n.translate("%@, %@", language: language, anchor.name, poseLabel))
-            .accessibilityValue(speechState.speech.map { "\($0.speaker.name): \($0.text)" } ?? "")
+            .accessibilityValue(speech?.speaker == anchor ? speech?.text ?? "" : "")
     }
 }
 
@@ -689,7 +752,7 @@ private struct SeatedCompanionSprite: View {
     }
 }
 
-/// Rendering slices the two registered frames; the generated source stays intact.
+/// Rendering slices four registered frames; the generated source stays intact.
 private struct SpriteSheetFrame: View {
     let asset: String
     let frame: Int
@@ -697,8 +760,9 @@ private struct SpriteSheetFrame: View {
     var body: some View {
         GeometryReader { proxy in
             Image(asset).resizable().interpolation(interpolation)
-                .frame(width: proxy.size.width * 2, height: proxy.size.height)
-                .offset(x: frame == 0 ? 0 : -proxy.size.width)
+                .frame(width: proxy.size.width * 2, height: proxy.size.height * 2)
+                .offset(x: -CGFloat(frame % 2) * proxy.size.width, y: -CGFloat(frame / 2) * proxy.size.height)
+                .animation(nil, value: frame)
         }.clipped()
     }
 }
@@ -794,7 +858,7 @@ private struct ShelfCarouselBackdrop: View, Animatable {
 /// The painted shelf and every sprite share one seat coordinate, even in thumbnails.
 struct CompanionShelfPreview: View {
     let companions: [Companion]
-    var poked = false
+    var pose: CompanionPose = .idle
     @Environment(\.colorScheme) private var colorScheme
 
     var body: some View {
@@ -813,7 +877,7 @@ struct CompanionShelfPreview: View {
                     let frame = DeviceRoomSprite.perchedFrame(companion: companion,
                         width: columnWidth, height: size.height, ledgeY: ledgeY,
                         horizontalInset: min(12, columnWidth * 0.08), topInset: 6, bottomInset: 4)
-                    SpriteSheetFrame(asset: companion.duoSprite, frame: poked ? 1 : 0, interpolation: .high)
+                    SpriteSheetFrame(asset: companion.duoSprite, frame: pose.frameIndex, interpolation: .high)
                         .brightness(colorScheme == .dark ? -0.05 : 0)
                         .frame(width: frame.width, height: frame.height)
                         .position(x: CGFloat(index) * columnWidth + frame.midX, y: frame.midY)

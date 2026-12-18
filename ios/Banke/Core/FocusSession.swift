@@ -68,6 +68,20 @@ struct TimerSettings: Codable, Equatable, Sendable {
         if completedInCycle >= 4 && longBreaksEnabled { return .longBreak }
         return shortBreaksEnabled ? .shortBreak : .focus
     }
+
+    func mergingChanges(from updated: TimerSettings, relativeTo baseline: TimerSettings) -> TimerSettings {
+        var merged = self
+        if updated.focusMinutes != baseline.focusMinutes { merged.focusMinutes = updated.focusMinutes }
+        if updated.shortBreakMinutes != baseline.shortBreakMinutes { merged.shortBreakMinutes = updated.shortBreakMinutes }
+        if updated.longBreakMinutes != baseline.longBreakMinutes { merged.longBreakMinutes = updated.longBreakMinutes }
+        if updated.shortBreaksEnabled != baseline.shortBreaksEnabled { merged.shortBreaksEnabled = updated.shortBreaksEnabled }
+        if updated.longBreaksEnabled != baseline.longBreaksEnabled { merged.longBreaksEnabled = updated.longBreaksEnabled }
+        if updated.soundEnabled != baseline.soundEnabled { merged.soundEnabled = updated.soundEnabled }
+        if updated.notificationsEnabled != baseline.notificationsEnabled { merged.notificationsEnabled = updated.notificationsEnabled }
+        if updated.keepAwake != baseline.keepAwake { merged.keepAwake = updated.keepAwake }
+        if updated.appearanceMode != baseline.appearanceMode { merged.appearanceMode = updated.appearanceMode }
+        return merged
+    }
 }
 
 enum CountdownTransition {
@@ -130,11 +144,11 @@ struct FocusSession: Codable, Equatable, Sendable {
         status = .running
     }
 
-    /// Starts immediately from ready, paused, or an interrupted spoken lead-in.
+    /// Starts immediately from ready, paused, preparing, or an interrupted spoken lead-in.
     /// Used by external commands (Widgets, Live Activities, Siri) that do not play
     /// the foreground 3-2-1 countdown.
     mutating func startImmediately(at now: Date) {
-        guard status == .ready || status == .paused || status == .preparationPaused else { return }
+        guard status == .ready || status == .paused || status == .preparing || status == .preparationPaused else { return }
         deadline = now.addingTimeInterval(remaining)
         status = .running
     }
@@ -142,10 +156,16 @@ struct FocusSession: Codable, Equatable, Sendable {
     @discardableResult
     mutating func reconcile(at now: Date) -> Bool {
         guard status == .running, let deadline else { return false }
-        // A backwards clock adjustment must not refill the countdown.
-        remaining = min(remaining, max(0, deadline.timeIntervalSince(now)))
+        // A backwards clock adjustment must not refill the countdown; rebase the
+        // deadline so live widgets, Live Activities, and notifications stay aligned.
+        let rawRemaining = max(0, deadline.timeIntervalSince(now))
+        if rawRemaining > remaining + 0.25 {
+            self.deadline = now.addingTimeInterval(remaining)
+        } else {
+            remaining = min(remaining, rawRemaining)
+        }
         guard remaining == 0 else { return false }
-        completedAt = deadline
+        completedAt = self.deadline ?? deadline
         self.deadline = nil
         status = .complete
         return true
@@ -157,6 +177,47 @@ struct FocusSession: Codable, Equatable, Sendable {
         guard status == .running else { return }
         deadline = nil
         status = .paused
+    }
+
+    /// Enforces monotonic non-increasing `remaining` across observations of the
+    /// same session ID without assuming an older `deadline` stayed unpaused.
+    /// Protects both `.running` and `.paused` persisted sessions against a
+    /// widget rollback rebase from stale disk `remaining`, while never
+    /// prematurely completing a legitimately paused-and-resumed session.
+    @discardableResult
+    mutating func clampToConservativeBound(from other: FocusSession, at now: Date) -> Bool {
+        guard id == other.id else { return false }
+        let observedCap = other.remaining
+        switch status {
+        case .running:
+            guard let myDeadline = deadline else { return false }
+            let currentRemaining = min(remaining, max(0, myDeadline.timeIntervalSince(now)))
+            guard observedCap < currentRemaining - 0.01 else { return false }
+            if observedCap <= 0 {
+                remaining = 0
+                deadline = nil
+                status = .complete
+                completedAt = other.completedAt ?? now
+                return true
+            }
+            remaining = observedCap
+            deadline = now.addingTimeInterval(observedCap)
+            return true
+        case .paused:
+            // Preserve sub-second external pause precision while clamping rollback refills.
+            guard observedCap < remaining - 1.0 else { return false }
+            if observedCap <= 0 {
+                remaining = 0
+                deadline = nil
+                status = .complete
+                completedAt = other.completedAt ?? now
+                return true
+            }
+            remaining = observedCap
+            return true
+        case .ready, .preparing, .preparationPaused, .complete:
+            return false
+        }
     }
 
     var isValid: Bool {
@@ -205,6 +266,16 @@ struct StudyState: Codable, Equatable, Sendable {
         return true
     }
 
+    @discardableResult
+    mutating func clampRunningSession(to other: FocusSession, at now: Date) -> Bool {
+        let wasIncomplete = session.status != .complete
+        guard session.clampToConservativeBound(from: other, at: now) else { return false }
+        if wasIncomplete && session.status == .complete && session.phase == .focus {
+            completedInCycle = min(4, completedInCycle + 1)
+        }
+        return true
+    }
+
     mutating func advance() {
         guard session.status == .complete else { return }
         let next = nextPhase
@@ -215,6 +286,20 @@ struct StudyState: Codable, Equatable, Sendable {
     mutating func reset() {
         if completedInCycle >= 4 { completedInCycle = 0 }
         session.prepare(.focus, seconds: settings.seconds(for: .focus))
+    }
+
+    /// Starts or resumes a focus session immediately, preserving four-session
+    /// cycle reset semantics when leaving a break or completed cycle.
+    mutating func startFocus(at now: Date) {
+        reconcile(at: now)
+        if session.phase != .focus || session.status == .complete {
+            reset()
+        } else if session.status != .running && session.status != .paused && completedInCycle >= 4 {
+            completedInCycle = 0
+        }
+        if session.status != .running {
+            session.startImmediately(at: now)
+        }
     }
 
     static func restore(_ data: Data?, recoverPreparing: Bool = true) -> StudyState {

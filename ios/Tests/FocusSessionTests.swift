@@ -92,7 +92,9 @@ func legacyAudioStatesCollapseToMasterSwitch(bits: Int) throws {
     session.reconcile(at: start.addingTimeInterval(200))
     session.reconcile(at: start.addingTimeInterval(100))
     #expect(session.remaining == 1300)
-    session.reconcile(at: start.addingTimeInterval(201))
+    #expect(session.deadline == start.addingTimeInterval(1400))
+    // Continues counting down immediately from the adjusted wall clock instead of freezing.
+    session.reconcile(at: start.addingTimeInterval(101))
     #expect(session.remaining == 1299)
 }
 
@@ -398,4 +400,286 @@ func breakTogglesControlTwoCompleteCycles(short: Bool, long: Bool) throws {
     let recoveredPrep = StudyState.restoreWithRepairFlag(try JSONEncoder().encode(preparing), recoverPreparing: true)
     #expect(recoveredPrep.repaired)
     #expect(recoveredPrep.state.session.status == .preparationPaused)
+}
+
+@Test func startImmediatelyStartsActivePreparation() {
+    var session = FocusSession()
+    session.beginPreparation()
+    #expect(session.status == .preparing)
+    session.startImmediately(at: start.addingTimeInterval(2))
+    #expect(session.status == .running)
+    #expect(session.deadline == start.addingTimeInterval(1502))
+}
+
+@Test func startFocusResetsCompletedCycleAndStartsRunning() {
+    var state = StudyState()
+    state.completedInCycle = 4
+    state.session.prepare(.longBreak, seconds: 15 * 60)
+    state.startFocus(at: start)
+    #expect(state.session.phase == .focus)
+    #expect(state.session.status == .running)
+    #expect(state.completedInCycle == 0)
+    #expect(state.session.deadline == start.addingTimeInterval(25 * 60))
+
+    // Active preparation transitions directly to running focus without losing cycle progress.
+    var preparing = StudyState()
+    preparing.completedInCycle = 2
+    preparing.session.beginPreparation()
+    preparing.startFocus(at: start)
+    #expect(preparing.session.phase == .focus)
+    #expect(preparing.session.status == .running)
+    #expect(preparing.completedInCycle == 2)
+    #expect(preparing.session.deadline == start.addingTimeInterval(25 * 60))
+}
+
+@Test func backwardClockJumpRebasesDeadlineAndClampsWidgetSnapshot() {
+    var session = FocusSession()
+    session.prepare(.focus, seconds: 25 * 60)
+    session.start(at: start)
+    // Advance 5 minutes so remaining is 20 minutes.
+    let fiveMinutesIn = start.addingTimeInterval(5 * 60)
+    let completedFirst = session.reconcile(at: fiveMinutesIn)
+    #expect(!completedFirst)
+    #expect(session.remaining == 20 * 60)
+    let originalDeadline = session.deadline!
+
+    // System clock jumps backward by 1 hour.
+    let jumpedBack = fiveMinutesIn.addingTimeInterval(-3600)
+    let completedAfterJump = session.reconcile(at: jumpedBack)
+    #expect(!completedAfterJump)
+    #expect(session.remaining == 20 * 60)
+    #expect(session.deadline != originalDeadline)
+    #expect(session.deadline == jumpedBack.addingTimeInterval(20 * 60))
+
+    // Widget snapshot carrying a pre-rebase deadline also clamps via effectiveDeadline / normalized.
+    let staleSnapshot = TimerWidgetSnapshot(
+        phase: .focus,
+        status: .running,
+        companion: .mochi,
+        duration: 25 * 60,
+        remaining: 20 * 60,
+        deadline: originalDeadline,
+        completedInCycle: 0,
+        updatedAt: fiveMinutesIn
+    )
+    #expect(staleSnapshot.effectiveDeadline(at: jumpedBack) == jumpedBack.addingTimeInterval(20 * 60))
+    #expect(staleSnapshot.effectiveRemaining(at: jumpedBack) == 20 * 60)
+    let normalized = staleSnapshot.normalized(at: jumpedBack)
+    #expect(normalized.deadline == jumpedBack.addingTimeInterval(20 * 60))
+    #expect(normalized.status == .running)
+}
+
+@Test func widgetSnapshotTreatsPreparingAsActiveWithoutCountdownDeadline() {
+    let snapshot = TimerWidgetSnapshot(
+        phase: .focus,
+        status: .preparing,
+        companion: .mochi,
+        duration: 25 * 60,
+        remaining: 25 * 60,
+        deadline: nil,
+        completedInCycle: 1,
+        updatedAt: start
+    )
+    #expect(snapshot.isActive)
+    #expect(!snapshot.isRunning)
+    #expect(snapshot.effectiveDeadline(at: start) == nil)
+}
+
+@Test func transactStateSerializesCommitsAndIncrementsRevision() throws {
+    let suite = "BankeCoreTests.transact.\(UUID().uuidString)"
+    let defaults = try #require(UserDefaults(suiteName: suite))
+    defer { defaults.removePersistentDomain(forName: suite) }
+
+    let first = try SharedStorage.transactState(in: defaults, postNotification: false) { state, _ in
+        state.session.startImmediately(at: start)
+        return (state.companion, false)
+    }
+    #expect(first.didCommit)
+    #expect(first.revision == 1)
+    #expect(first.state.session.status == .running)
+
+    let noOp = try SharedStorage.transactState(in: defaults, postNotification: false) { state, _ in
+        (state.companion, false)
+    }
+    #expect(!noOp.didCommit)
+    #expect(noOp.revision == 1)
+
+    let second = try SharedStorage.transactState(in: defaults, postNotification: false) { state, _ in
+        state.session.pause(at: start.addingTimeInterval(30))
+        return (state.companion, false)
+    }
+    #expect(second.didCommit)
+    #expect(second.revision == 2)
+    #expect(second.state.session.status == .paused)
+    #expect(second.state.session.remaining == 25 * 60 - 30)
+}
+
+@Test func readNormalizedSnapshotPersistsRollbackRebaseAcrossRepeatedRefreshes() throws {
+    let suite = "BankeCoreTests.rollback.\(UUID().uuidString)"
+    let defaults = try #require(UserDefaults(suiteName: suite))
+    defer { defaults.removePersistentDomain(forName: suite) }
+
+    var state = StudyState()
+    state.session.prepare(.focus, seconds: 25 * 60)
+    state.session.start(at: start)
+    let fiveMinutesIn = start.addingTimeInterval(5 * 60)
+    _ = state.reconcile(at: fiveMinutesIn)
+    _ = try SharedStorage.commitState(state, effectiveCompanion: .mochi, to: defaults, postNotification: false)
+
+    // System clock jumps backward 1 hour while the app is suspended.
+    let jumpedBack = fiveMinutesIn.addingTimeInterval(-3600)
+    let firstRefresh = SharedStorage.readNormalizedSnapshot(at: jumpedBack, from: defaults)
+    #expect(firstRefresh.status == .running)
+    #expect(firstRefresh.deadline == jumpedBack.addingTimeInterval(20 * 60))
+    #expect(firstRefresh.effectiveRemaining(at: jumpedBack) == 20 * 60)
+
+    // A second widget refresh 60 seconds later must keep counting down (19m), not refill to 20m.
+    let sixtySecondsLater = jumpedBack.addingTimeInterval(60)
+    let secondRefresh = SharedStorage.readNormalizedSnapshot(at: sixtySecondsLater, from: defaults)
+    #expect(secondRefresh.status == .running)
+    #expect(secondRefresh.deadline == jumpedBack.addingTimeInterval(20 * 60))
+    #expect(secondRefresh.effectiveRemaining(at: sixtySecondsLater) == 19 * 60)
+}
+
+@Test func timerSettingsMergingChangesPreservesUnchangedExternalFields() {
+    var baseline = TimerSettings()
+    baseline.focusMinutes = 25
+    baseline.soundEnabled = true
+    baseline.keepAwake = true
+
+    var external = baseline
+    external.focusMinutes = 50
+    external.shortBreakMinutes = 10
+
+    var localEdit = baseline
+    localEdit.soundEnabled = false
+
+    let merged = external.mergingChanges(from: localEdit, relativeTo: baseline)
+    #expect(merged.focusMinutes == 50)
+    #expect(merged.shortBreakMinutes == 10)
+    #expect(merged.soundEnabled == false)
+    #expect(merged.keepAwake == true)
+}
+
+@Test func clampRunningSessionPreventsRollbackRefillFromStaleDiskRemaining() {
+    var initial = StudyState()
+    initial.session.prepare(.focus, seconds: 25 * 60)
+    initial.session.start(at: start)
+
+    // Foreground timer ran for 10 minutes (remaining = 15m).
+    let tenMinutesIn = start.addingTimeInterval(10 * 60)
+    var fgObserved = initial
+    _ = fgObserved.reconcile(at: tenMinutesIn)
+    #expect(fgObserved.session.remaining == 15 * 60)
+
+    // System clock jumps back 1 hour; widget rebased using stale disk remaining (25m) on the same session ID.
+    let jumpedBack = tenMinutesIn.addingTimeInterval(-3600)
+    var widgetObserved = initial
+    widgetObserved.companion = .pip
+    _ = widgetObserved.reconcile(at: jumpedBack)
+    #expect(widgetObserved.session.remaining == 25 * 60)
+    #expect(widgetObserved.session.deadline == jumpedBack.addingTimeInterval(25 * 60))
+
+    // Clamping widgetObserved against foreground tightens remaining/deadline to 15m while keeping companion = .pip.
+    let clamped = widgetObserved.clampRunningSession(to: fgObserved.session, at: jumpedBack)
+    #expect(clamped)
+    #expect(widgetObserved.companion == .pip)
+    #expect(widgetObserved.session.status == .running)
+    #expect(widgetObserved.session.remaining == 15 * 60)
+    #expect(widgetObserved.session.deadline == jumpedBack.addingTimeInterval(15 * 60))
+    #expect(widgetObserved.session.isValid)
+}
+
+@Test func clampRunningSessionDoesNotPrematurelyCompleteLegitimatelyResumedTimer() {
+    // 60s focus starts; app backgrounds at +0s with remaining = 60s.
+    var backgrounded = StudyState()
+    backgrounded.session.prepare(.focus, seconds: 60)
+    backgrounded.session.start(at: start)
+
+    // Externally paused at +10s (remaining = 50s), resumed at +70s, checked at +71s.
+    var external = backgrounded
+    external.session.pause(at: start.addingTimeInterval(10))
+    external.session.startImmediately(at: start.addingTimeInterval(70))
+    let at71 = start.addingTimeInterval(71)
+    _ = external.reconcile(at: at71)
+    #expect(external.session.status == .running)
+    #expect(external.session.remaining == 49)
+
+    // Clamping against stale backgrounded observation must NOT complete the resumed session.
+    let clamped = external.clampRunningSession(to: backgrounded.session, at: at71)
+    #expect(!clamped)
+    #expect(external.session.status == .running)
+    #expect(external.session.remaining == 49)
+    #expect(external.completedInCycle == 0)
+}
+
+@Test func clampRunningSessionAlsoProtectsExternallyPausedTimerAfterRollback() {
+    var initial = StudyState()
+    initial.session.prepare(.focus, seconds: 25 * 60)
+    initial.session.start(at: start)
+
+    // Foreground ran 10m -> remaining = 15m.
+    let tenMinutesIn = start.addingTimeInterval(10 * 60)
+    var fgObserved = initial
+    _ = fgObserved.reconcile(at: tenMinutesIn)
+
+    // Clock jumps back 1h; widget rebases stale disk (25m), external pauses 1s later (24m59s).
+    let jumpedBack = tenMinutesIn.addingTimeInterval(-3600)
+    var external = initial
+    _ = external.reconcile(at: jumpedBack)
+    external.session.pause(at: jumpedBack.addingTimeInterval(1))
+    #expect(external.session.status == .paused)
+    #expect(external.session.remaining == 25 * 60 - 1)
+
+    let clamped = external.clampRunningSession(to: fgObserved.session, at: jumpedBack.addingTimeInterval(1))
+    #expect(clamped)
+    #expect(external.session.status == .paused)
+    #expect(external.session.remaining == 15 * 60)
+    #expect(external.session.isValid)
+}
+
+@Test func legacyMigrationSerializesWithConcurrentExtensionTransaction() throws {
+    let legacySuite = "BankeCoreTests.legacy.concurrent.\(UUID().uuidString)"
+    let groupSuite = "BankeCoreTests.group.concurrent.\(UUID().uuidString)"
+    let legacy = try #require(UserDefaults(suiteName: legacySuite))
+    let group = try #require(UserDefaults(suiteName: groupSuite))
+    defer {
+        legacy.removePersistentDomain(forName: legacySuite)
+        group.removePersistentDomain(forName: groupSuite)
+    }
+
+    var saved = StudyState()
+    saved.companion = .atlas
+    saved.settings.focusMinutes = 50
+    saved.completedInCycle = 3
+    legacy.set(try JSONEncoder().encode(saved), forKey: SharedStorage.studyStateKey)
+
+    // Hold an extension transaction on a background thread while host migration starts.
+    let lockAcquired = DispatchSemaphore(value: 0)
+    let extensionDone = DispatchSemaphore(value: 0)
+    DispatchQueue.global(qos: .userInitiated).async {
+        guard let workerGroup = UserDefaults(suiteName: groupSuite) else {
+            lockAcquired.signal()
+            extensionDone.signal()
+            return
+        }
+        _ = try? SharedStorage.transactState(in: workerGroup, recoverPreparing: false, postNotification: false) { state, _ in
+            lockAcquired.signal()
+            Thread.sleep(forTimeInterval: 0.05)
+            state.startFocus(at: start)
+            return (state.companion, true)
+        }
+        extensionDone.signal()
+    }
+
+    #expect(lockAcquired.wait(timeout: .now() + 2) == .success)
+    SharedStorage.migrateLegacyDataIfNeeded(from: legacy, into: group)
+    #expect(extensionDone.wait(timeout: .now() + 2) == .success)
+
+    let restored = StudyState.restore(group.data(forKey: SharedStorage.studyStateKey), recoverPreparing: false)
+    #expect(restored.companion == .atlas)
+    #expect(restored.settings.focusMinutes == 50)
+    #expect(restored.completedInCycle == 3)
+    #expect(restored.session.status == .running)
+    #expect(group.bool(forKey: SharedStorage.legacyMigrationCompletedKey))
 }

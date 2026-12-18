@@ -1,0 +1,13 @@
+Tick & Kin 1.1.0 adds Dawn Patrol and expands the existing collection to four packs. No account or sign-in is required. The focus timer, Mochi, Pip, Pebble and all nine languages are free.
+
+For a short test, open Settings and choose Quick. Return to the timer and tap Start focusing. After one minute, start the break manually. Tap the companion for a reaction or swipe to change companions. Sound and local reminders are optional. You can follow a running session with a widget or Live Activity.
+
+To review purchases, open Settings → Companion packs. Scroll to Dawn Patrol and open it. Preview Maris, Wick and Cove in Idle, Focus, Rest and Happy, or tap Preview voice. The one-time purchase button is below the previews. The other three packs use the same flow.
+
+Each of the four packs is a non-consumable. Before any purchase, the Four-Pack Collection appears below the individual packs on the main Companions page. It includes Midnight Café, Moonlight Academy, Orbital Night Shift and Dawn Patrol. The collection offer disappears after an individual purchase to avoid overlap. Restore purchases is at the bottom of the same page.
+
+Existing collection owners receive Dawn Patrol with the update under the same product ID, app.banke.companions.collection.v1. No additional purchase is required. Individual pack owners keep those packs. A refund removes only the refunded entitlement.
+
+The artwork and audio are bundled. Maris, Wick and Cove share voice recordings with Wisp, Atlas and Pebble respectively. No additional download is needed. Loading prices, purchasing and restoring require App Store access.
+
+Support is available at support@theory-a.com and https://tick-and-kin.theory-a.com/support/

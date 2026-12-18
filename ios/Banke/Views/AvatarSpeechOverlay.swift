@@ -5,6 +5,7 @@ struct CompanionSpeech: Identifiable, Equatable {
     let text: String
     let cue: String
     let speaker: Companion
+    var isPreview: Bool = false
 }
 
 /// Outlined speech floats beside the mouth, in the same transformed space as the sprite.
@@ -121,6 +122,8 @@ extension Companion {
     func mouthAnchor(pose: String) -> CGPoint {
         let anchors: [CGPoint]
         switch self {
+        case .maris, .wick, .cove:
+            return CompanionSpriteRegistration(self, pose: CompanionPose(rawValue: pose) ?? .idle).mouth
         case .pebble: anchors = [.init(x: 0.43, y: 0.41), .init(x: 0.43, y: 0.48), .init(x: 0.40, y: 0.63), .init(x: 0.48, y: 0.39)]
         case .maple: anchors = [.init(x: 0.60, y: 0.38), .init(x: 0.57, y: 0.48), .init(x: 0.58, y: 0.45), .init(x: 0.55, y: 0.37)]
         case .wisp: anchors = [.init(x: 0.58, y: 0.45), .init(x: 0.55, y: 0.48), .init(x: 0.47, y: 0.53), .init(x: 0.54, y: 0.37)]

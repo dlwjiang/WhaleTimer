@@ -406,22 +406,222 @@ private struct CrossfadingDeviceRoomBackdrop: View {
     let isDark: Bool
     let reduceMotion: Bool
 
+    private struct FadingRoomLayer: Identifiable {
+        let id = UUID()
+        let room: DuoRoom
+        var opacity: Double
+        var didStartFade = false
+        var settledAt: Date?
+    }
+
+    @State private var baseRoom: DuoRoom
+    @State private var layers: [FadingRoomLayer] = []
+    @State private var fadeGeneration = 0
+    @State private var fadeTask: Task<Void, Never>?
+
+    init(
+        room: DuoRoom,
+        drag: RoomDragTransition,
+        hinge: HingeOpenness,
+        format: DeviceRoomFormat,
+        size: CGSize,
+        ledgeY: CGFloat,
+        characterX: CGFloat,
+        isDark: Bool,
+        reduceMotion: Bool
+    ) {
+        self.room = room
+        self.drag = drag
+        self.hinge = hinge
+        self.format = format
+        self.size = size
+        self.ledgeY = ledgeY
+        self.characterX = characterX
+        self.isDark = isDark
+        self.reduceMotion = reduceMotion
+        self._baseRoom = State(initialValue: room)
+    }
+
     var body: some View {
         ZStack {
-            DeviceRoomBackdrop(room: room, format: format, size: size, ledgeY: ledgeY,
+            DeviceRoomBackdrop(room: baseRoom, format: format, size: size, ledgeY: ledgeY,
                                characterX: characterX, isDark: isDark, openness: hinge.value)
-                .id("\(format.rawValue)-\(room.rawValue)")
-                .transition(.opacity)
-            if let incoming = drag.incomingRoom, incoming != room, drag.progress > 0.001 {
+            ForEach(layers) { layer in
+                DeviceRoomBackdrop(room: layer.room, format: format, size: size, ledgeY: ledgeY,
+                                   characterX: characterX, isDark: isDark, openness: hinge.value,
+                                   showsAtmosphere: false)
+                    .opacity(layer.opacity)
+            }
+            if let incoming = drag.incomingRoom, incoming != baseRoom || !layers.isEmpty {
                 DeviceRoomBackdrop(room: incoming, format: format, size: size, ledgeY: ledgeY,
                                    characterX: characterX, isDark: isDark, openness: hinge.value,
                                    showsAtmosphere: false)
+                    .id(incoming)
                     .opacity(drag.progress)
             }
         }
-        .animation(CompanionTheme.transitionAnimation(reduceMotion: reduceMotion), value: room)
         .allowsHitTesting(false)
         .accessibilityHidden(true)
+        .onAppear {
+            fadeGeneration += 1
+            fadeTask?.cancel(); fadeTask = nil
+            var snap = Transaction(); snap.disablesAnimations = true
+            withTransaction(snap) {
+                _ = drag.consumeHandoff(for: room)
+                _ = drag.consumeCarryOver(for: room)
+                if baseRoom != room || !layers.isEmpty {
+                    baseRoom = room
+                    layers.removeAll()
+                }
+            }
+        }
+        .onChange(of: room) { _, newRoom in
+            handleRoomChange(to: newRoom)
+        }
+        .onDisappear {
+            fadeGeneration += 1
+            fadeTask?.cancel(); fadeTask = nil
+        }
+    }
+
+    private func pruneObscuredLayers(at now: Date = Date()) {
+        // Any layer whose fade-in to full opacity has already completed completely
+        // obscures baseRoom and every layer beneath it; promote it to baseRoom so
+        // sustained rapid switching stays bounded without popping visible layers.
+        if let opaqueIndex = layers.lastIndex(where: { layer in
+            guard let settledAt = layer.settledAt else { return false }
+            return layer.opacity >= 0.999 && settledAt <= now
+        }) {
+            baseRoom = layers[opaqueIndex].room
+            layers.removeFirst(opaqueIndex + 1)
+        }
+        // Drop layers that never began animating (still at 0 opacity) or whose
+        // fade-out to 0 has already finished.
+        layers.removeAll { layer in
+            guard layer.opacity <= 0.001 else { return false }
+            if !layer.didStartFade { return true }
+            if let settledAt = layer.settledAt, settledAt <= now { return true }
+            return false
+        }
+    }
+
+    private func handleRoomChange(to newRoom: DuoRoom) {
+        fadeGeneration += 1
+        let generation = fadeGeneration
+        fadeTask?.cancel(); fadeTask = nil
+        var snap = Transaction(); snap.disablesAnimations = true
+        withTransaction(snap) {
+            pruneObscuredLayers()
+        }
+        if drag.handedOffRoom == newRoom {
+            withTransaction(snap) {
+                _ = drag.consumeHandoff(for: newRoom)
+                baseRoom = newRoom
+                layers.removeAll()
+            }
+            return
+        }
+        if let carriedProgress = drag.consumeCarryOver(for: newRoom) {
+            if reduceMotion || carriedProgress >= 0.99 {
+                withTransaction(snap) {
+                    baseRoom = newRoom
+                    layers.removeAll()
+                }
+                return
+            }
+            let remainingDuration = max(0.08, 0.45 * (1 - carriedProgress))
+            let targetID: UUID
+            if let lastIndex = layers.indices.last, layers[lastIndex].room == newRoom {
+                targetID = layers[lastIndex].id
+                withTransaction(snap) {
+                    layers[lastIndex].opacity = max(layers[lastIndex].opacity, carriedProgress)
+                    layers[lastIndex].didStartFade = true
+                    layers[lastIndex].settledAt = nil
+                }
+            } else {
+                let layer = FadingRoomLayer(room: newRoom, opacity: carriedProgress, didStartFade: carriedProgress > 0.001, settledAt: nil)
+                targetID = layer.id
+                withTransaction(snap) {
+                    layers.append(layer)
+                }
+            }
+            startProgrammaticFade(to: newRoom, layerID: targetID, generation: generation, duration: remainingDuration, needsInitialCommit: true)
+            return
+        }
+        if reduceMotion || (baseRoom == newRoom && layers.isEmpty) {
+            withTransaction(snap) {
+                baseRoom = newRoom
+                layers.removeAll()
+            }
+            return
+        }
+        // Reversing back to the base room while intermediate layers are mid-fade:
+        // smoothly fade the active overlay layers down to 0 without popping.
+        if baseRoom == newRoom {
+            let fadeOutDone = Date().addingTimeInterval(0.45)
+            withAnimation(CompanionTheme.transitionAnimation(reduceMotion: false)) {
+                for index in layers.indices where layers[index].opacity > 0.001 {
+                    layers[index].opacity = 0
+                    layers[index].settledAt = fadeOutDone
+                }
+            }
+            fadeTask = Task { @MainActor in
+                do { try await Task.sleep(for: .milliseconds(460)) } catch { return }
+                guard !Task.isCancelled, fadeGeneration == generation else { return }
+                var finish = Transaction(); finish.disablesAnimations = true
+                withTransaction(finish) {
+                    layers.removeAll()
+                }
+                fadeTask = nil
+            }
+            return
+        }
+        // Re-selecting the current top layer (e.g. A -> B -> A -> B mid-fade):
+        // reverse its in-flight opacity animation straight to 1.0 without snapping to 0.
+        if let lastIndex = layers.indices.last, layers[lastIndex].room == newRoom {
+            let targetID = layers[lastIndex].id
+            startProgrammaticFade(to: newRoom, layerID: targetID, generation: generation, duration: 0.45, needsInitialCommit: false)
+            return
+        }
+        // Switching to a third room mid-fade (A -> B -> C -> D -> E): retain all
+        // still-animating layers beneath the incoming layer; completed layers above
+        // were already promoted to baseRoom by pruneObscuredLayers().
+        let layer = FadingRoomLayer(room: newRoom, opacity: 0, didStartFade: false, settledAt: nil)
+        withTransaction(snap) {
+            layers.append(layer)
+        }
+        startProgrammaticFade(to: newRoom, layerID: layer.id, generation: generation, duration: 0.45, needsInitialCommit: true)
+    }
+
+    private func startProgrammaticFade(
+        to newRoom: DuoRoom,
+        layerID: UUID,
+        generation: Int,
+        duration: TimeInterval,
+        needsInitialCommit: Bool
+    ) {
+        fadeTask = Task { @MainActor in
+            if needsInitialCommit {
+                // Allow SwiftUI to commit the initial opacity frame before animating to 1.0.
+                do { try await Task.sleep(for: .milliseconds(16)) } catch { return }
+            }
+            guard !Task.isCancelled, fadeGeneration == generation else { return }
+            withAnimation(.easeInOut(duration: duration)) {
+                if let index = layers.firstIndex(where: { $0.id == layerID }) {
+                    layers[index].opacity = 1
+                    layers[index].didStartFade = true
+                    layers[index].settledAt = Date().addingTimeInterval(duration)
+                }
+            }
+            do { try await Task.sleep(for: .milliseconds(Int(ceil(duration * 1000)) + 20)) } catch { return }
+            guard !Task.isCancelled, fadeGeneration == generation else { return }
+            var finish = Transaction(); finish.disablesAnimations = true
+            withTransaction(finish) {
+                baseRoom = newRoom
+                layers.removeAll()
+            }
+            fadeTask = nil
+        }
     }
 }
 
@@ -527,7 +727,8 @@ private struct TimerClockReadout: View {
         VStack(spacing: 10) {
             Button(action: openSettings) {
                 FlipClock(seconds: clock.remainingSeconds, theme: theme,
-                          maximumHeight: clockHeight, isRunning: clock.isRunning)
+                          maximumHeight: clockHeight, isRunning: clock.isRunning,
+                          allowCompletionFlip: clock.completedFromRunning)
                     .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
@@ -568,7 +769,7 @@ struct DeviceRoomBackdrop: View {
         ZStack(alignment: .topLeading) {
             paperColor
                 .frame(width: size.width, height: size.height)
-            Image(format.asset(room: room)).resizable().interpolation(.medium)
+            Image(format.asset(room: room)).resizable().interpolation(.high)
                 .frame(width: frame.width, height: frame.height)
                 .modifier(EveningSceneGrade(isDark: isDark,
                     focusCenter: UnitPoint(x: characterX / max(1, size.width), y: ledgeY / max(1, size.height)),
@@ -600,6 +801,7 @@ struct DeviceRoomBackdrop: View {
             case .cafe: Color(hex: 0x1e1819)
             case .academy: Color(hex: 0x191625)
             case .orbit: Color(hex: 0x111c24)
+            case .harbor: Color(hex: 0x152729)
             }
         } else {
             switch room {
@@ -609,6 +811,7 @@ struct DeviceRoomBackdrop: View {
             case .cafe: Color(hex: 0xffe0bc)
             case .academy: Color(hex: 0xf6e0dc)
             case .orbit: Color(hex: 0xfce5c6)
+            case .harbor: Color(hex: 0xffe6ca)
             }
         }
     }

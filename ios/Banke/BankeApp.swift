@@ -17,8 +17,11 @@ struct BankeApp: App {
         store.onStateDidChange = { state, companion in
             LiveActivityManager.shared.sync(state: state, companion: companion)
         }
+        store.onForegroundReconcile = { state, companion in
+            LiveActivityManager.shared.reconcileForeground(state: state, companion: companion)
+        }
         TimerCommandBridge.liveStoreHandler = { [weak store] command in
-            store?.handleExternalCommand(command)
+            await store?.handleExternalCommandAsync(command)
         }
         _purchases = StateObject(wrappedValue: purchases)
         _store = StateObject(wrappedValue: store)

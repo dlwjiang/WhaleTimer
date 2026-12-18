@@ -55,33 +55,32 @@ struct CompanionAccent {
 
     static func widgetSeatFromBottom(for companion: Companion) -> CGFloat {
         // Measured directly from `ShelfCharacterMetrics.seatY` through `make_widget_assets.swift`
-        // across the union bounds of idle + happy frames so pose transitions never shift vertically.
+        // across the union bounds of all four frames so pose transitions never shift vertically.
         switch companion {
         case .mochi:  0.2313
         case .pip:    0.3039
-        case .pebble: 0.2337
-        case .jun:    0.2982
-        case .bean:   0.0779
+        case .pebble: 0.2316
+        case .jun:    0.2977
+        case .bean:   0.1370
         case .maple:  0.2358
-        case .luna:   0.2866
-        case .atlas:  0.0611
-        case .wisp:   0.2268
-        case .nova:   0.2769
-        case .orbit:  0.2386
-        case .comet:  0.2639
+        case .luna:   0.2845
+        case .atlas:  0.0462
+        case .wisp:   0.2277
+        case .nova:   0.2697
+        case .orbit:  0.2416
+        case .comet:  0.2630
+        case .maris:  0.2879
+        case .wick:   0.2108
+        case .cove:   0.2119
         }
     }
 
-    var portraitHappyAsset: String { "\(portraitAsset)-happy" }
-    var avatarAsset: String { "widget-avatar-\(portraitAsset.dropFirst("widget-".count))" }
-    var avatarHappyAsset: String { "\(avatarAsset)-happy" }
-
-    func portrait(happy: Bool) -> String {
-        happy ? portraitHappyAsset : portraitAsset
+    func portrait(pose: CompanionPose) -> String {
+        pose == .idle ? portraitAsset : "\(portraitAsset)-\(pose.rawValue)"
     }
 
-    func avatar(happy: Bool) -> String {
-        happy ? avatarHappyAsset : avatarAsset
+    func avatar(pose: CompanionPose) -> String {
+        "widget-avatar-\(portrait(pose: pose).dropFirst("widget-".count))"
     }
 
     static func forCompanion(_ companion: Companion) -> CompanionAccent {
@@ -235,6 +234,36 @@ struct CompanionAccent {
                 portraitAsset: portrait,
                 symbol: symbol
             )
+        case .maris, .wick, .cove:
+            let symbol = companion == .maris ? "sunrise.fill" : (companion == .wick ? "map.fill" : "water.waves")
+            return CompanionAccent(
+                primary: hex(0x186659),
+                actionFill: hex(0x15594e),
+                tint: hex(0xffefdf),
+                surfaceTop: hex(0xfff4e4),
+                surfaceBottom: hex(0xf6d4b8),
+                surfaceDarkTop: hex(0x192e30),
+                surfaceDarkBottom: hex(0x102325),
+                deskLedgeLight: hex(0x87baae),
+                deskLedgeDark: hex(0x254d48),
+                deskLipLight: hex(0x549689),
+                deskLipDark: hex(0x183b37),
+                widgetSeatFromBottom: seat,
+                inkLight: hex(0x193d38),
+                clockTopStart: hex(0x29675e),
+                clockTopEnd: hex(0x16433f),
+                clockBottomStart: hex(0x20524c),
+                clockBottomEnd: hex(0x36796c),
+                clockBase: hex(0x143b36),
+                clockSeam: hex(0x103632),
+                clockEdge: hex(0x103632),
+                clockHinge: hex(0xffbf87),
+                clockSeparator: hex(0x457e70),
+                clockDigit: hex(0xfff4dc),
+                clockIsLight: false,
+                portraitAsset: portrait,
+                symbol: symbol
+            )
         case .nova, .orbit, .comet:
             let symbol = companion == .nova ? "star.fill" : (companion == .orbit ? "globe.americas.fill" : "sparkle")
             return CompanionAccent(
@@ -279,18 +308,28 @@ struct TimerActivityAttributes: ActivityAttributes {
         let remainingSeconds: Int
         let duration: TimeInterval
         let completedInCycle: Int
+        var sessionID: UUID? = nil
 
         var isRunning: Bool { status == .running && deadline != nil }
+
+        func effectiveDeadline(at now: Date) -> Date? {
+            guard isRunning, let deadline else { return nil }
+            return min(deadline, now.addingTimeInterval(Double(max(0, remainingSeconds))))
+        }
 
         func isExpired(at now: Date, isStale: Bool) -> Bool {
             guard status == .running else { return false }
             if isStale { return true }
-            if let deadline, deadline <= now { return true }
+            if let deadline = effectiveDeadline(at: now), deadline <= now { return true }
             return false
         }
 
         func effectiveIsRunning(at now: Date, isStale: Bool) -> Bool {
             isRunning && !isExpired(at: now, isStale: isStale)
+        }
+
+        func effectiveIsActive(at now: Date, isStale: Bool) -> Bool {
+            effectiveIsRunning(at: now, isStale: isStale) || status == .preparing
         }
 
         var progress: Double {
@@ -301,8 +340,8 @@ struct TimerActivityAttributes: ActivityAttributes {
         func effectiveProgress(at now: Date, isStale: Bool) -> Double {
             if status == .complete || isExpired(at: now, isStale: isStale) { return 1 }
             guard duration > 0 else { return 0 }
-            if isRunning, let deadline {
-                let remaining = max(0, min(Double(remainingSeconds), deadline.timeIntervalSince(now)))
+            if let deadline = effectiveDeadline(at: now) {
+                let remaining = max(0, deadline.timeIntervalSince(now))
                 return min(1, max(0, 1 - remaining / duration))
             }
             return progress
@@ -343,7 +382,8 @@ struct TimerActivityAttributes: ActivityAttributes {
                 deadline: state.session.deadline,
                 remainingSeconds: Int(ceil(state.session.remaining)),
                 duration: state.session.duration,
-                completedInCycle: state.completedInCycle
+                completedInCycle: state.completedInCycle,
+                sessionID: state.session.id
             )
         }
     }

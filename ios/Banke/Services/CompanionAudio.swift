@@ -10,16 +10,10 @@ final class CompanionSpeechModel: ObservableObject {
     init(speech: CompanionSpeech? = nil) { self.speech = speech }
 }
 
-/// Leaf observable for active voice playback so pose leaves update only when
-/// speech playback actually starts or stops.
+/// Playback activity drives the voice preview control independently of the timer scene.
 @MainActor
 final class CompanionPlaybackModel: ObservableObject {
     @Published fileprivate(set) var speaking = false
-    fileprivate(set) var speaker: Companion?
-    init(speaking: Bool = false, speaker: Companion? = nil) {
-        self.speaking = speaking
-        self.speaker = speaker
-    }
 }
 
 /// Two independent audio channels: mechanical feedback and cancellable character speech.
@@ -86,11 +80,7 @@ final class CompanionAudio: NSObject, ObservableObject, AVAudioPlayerDelegate, A
         }
     }
 
-    private func setSpeaking(_ active: Bool, speaker: Companion? = nil) {
-        let nextSpeaker = active ? speaker : nil
-        if playbackState.speaker != nextSpeaker {
-            playbackState.speaker = nextSpeaker
-        }
+    private func setSpeaking(_ active: Bool) {
         if playbackState.speaking != active {
             playbackState.speaking = active
         }
@@ -144,7 +134,7 @@ final class CompanionAudio: NSObject, ObservableObject, AVAudioPlayerDelegate, A
         let language = L10n.language
         let text = captionOverride ?? L10n.voice(cue, companion: companion, language: language)
         nextCaptionID += 1
-        setSpeech(CompanionSpeech(id: nextCaptionID, text: text, cue: cue, speaker: companion))
+        setSpeech(CompanionSpeech(id: nextCaptionID, text: text, cue: cue, speaker: companion, isPreview: preview))
         let captionStarted = Date()
         let briefCaption = Int(cue) != nil || cue == "go"
         let captionLifetime = briefCaption ? 0.95 : min(8, max(4.2, Double(text.count) * 0.17))
@@ -152,7 +142,7 @@ final class CompanionAudio: NSObject, ObservableObject, AVAudioPlayerDelegate, A
         let result: Bool
         if audible {
             // Category/activation, bundle lookup, and player prep happen in one audio-actor call.
-            let directory = "Audio/Voices/\(language.voiceDirectory)/\(companion.rawValue)"
+            let directory = "Audio/Voices/\(language.voiceDirectory)/\(companion.voiceProfile.rawValue)"
             let outcome = await CompanionAudioSession.shared.prepareVoice(cue: cue, directory: directory)
             // Preparation may fail after cancellation. Do not fall through to
             // device speech for a cue that was stopped while the actor worked.
@@ -172,7 +162,7 @@ final class CompanionAudio: NSObject, ObservableObject, AVAudioPlayerDelegate, A
                         }
                         completion = continuation
                         let started = player.play()
-                        setSpeaking(started, speaker: companion)
+                        setSpeaking(started)
                         if started { armWatchdog(seconds: player.duration + 2, token: token) }
                         else { finish(false) }
                     }
@@ -195,7 +185,7 @@ final class CompanionAudio: NSObject, ObservableObject, AVAudioPlayerDelegate, A
                             }
                             completion = continuation
                             activeUtterance = utterance
-                            setSpeaking(true, speaker: companion)
+                            setSpeaking(true)
                             fallbackSynthesizer().speak(utterance)
                             armWatchdog(seconds: 20, token: token)
                         }

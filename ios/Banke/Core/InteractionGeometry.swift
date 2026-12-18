@@ -14,7 +14,7 @@ enum DeviceRoomFormat: String, CaseIterable {
         if ratio > 1 { return ratio > 1.75 ? .phoneLandscape : .padLandscape }
         return isPad && ratio >= 0.6 ? .padPortrait : .phone
     }
-    // Reuse the six painted Duo rooms; crop the architecture, never the ledge.
+    // Reuse the painted Duo rooms; crop the architecture, never the ledge.
     func asset(room: DuoRoom) -> String { room.asset }
     var aspect: CGFloat { 1.5 }
     func imageFrame(size: CGSize, ledgeY: CGFloat, room: DuoRoom, characterX: CGFloat) -> CGRect {
@@ -58,7 +58,7 @@ struct TabletopSceneLayout {
     }
 
     static func ledgeFraction(_ companion: Companion) -> CGFloat {
-        companion.tabletopArt?.ledgeFraction ?? 0.775
+        companion.duoRoom.ledgeFraction
     }
 
     static func artFrame(companion: Companion, width: CGFloat, hingeY: CGFloat) -> CGRect {
@@ -111,27 +111,22 @@ struct TabletopArt {
 }
 
 enum DuoRoom: String, CaseIterable {
-    case window, study, river, cafe, academy, orbit
+    case window, study, river, cafe, academy, orbit, harbor
     var asset: String { "duo-room-\(rawValue)" }
     /// Front of the seat surface, distinct from the bottom edge used by Duo's hinge.
-    var perchFraction: CGFloat {
+    var perchFraction: CGFloat { landmarks.front / 1024 }
+    var ledgeFraction: CGFloat { landmarks.bottom / 1024 }
+
+    /// Shelf front and lower lip in the 1536×1024 source paintings.
+    private var landmarks: (front: CGFloat, bottom: CGFloat) {
         switch self {
-        case .window: 0.710
-        case .study: 0.690
-        case .river: 0.715
-        case .cafe: 0.720
-        case .academy: 0.708
-        case .orbit: 0.700
-        }
-    }
-    var ledgeFraction: CGFloat {
-        switch self {
-        case .window: 0.775
-        case .study: 0.735
-        case .river: 0.789
-        case .cafe: 0.784
-        case .academy: 0.786
-        case .orbit: 0.763
+        case .window: (662, 730)
+        case .study: (685, 765)
+        case .river: (657, 723)
+        case .cafe: (656, 716)
+        case .academy: (678, 748)
+        case .orbit: (666, 763)
+        case .harbor: (658, 754)
         }
     }
 }
@@ -145,6 +140,7 @@ extension Companion {
         case .jun, .bean, .maple: .cafe
         case .luna, .atlas, .wisp: .academy
         case .nova, .orbit, .comet: .orbit
+        case .maris, .wick, .cove: .harbor
         }
     }
     var duoSprite: String { "duo-sprite-\(rawValue)" }
@@ -153,23 +149,23 @@ extension Companion {
 extension Companion {
     static var tabletopCompanions: [Companion] { allCases.filter { $0.tabletopArt != nil } }
     var tabletopArt: TabletopArt? {
-        let ledge: CGFloat
         let mouth: CGPoint
         switch self {
-        case .mochi: ledge = 0.775; mouth = CGPoint(x: 0.53, y: 0.45)
-        case .pip: ledge = 0.735; mouth = CGPoint(x: 0.52, y: 0.36)
-        case .pebble: ledge = 0.789; mouth = CGPoint(x: 0.47, y: 0.38)
-        case .maple: ledge = 0.784; mouth = CGPoint(x: 0.54, y: 0.36)
-        case .wisp: ledge = 0.786; mouth = CGPoint(x: 0.53, y: 0.42)
-        case .comet: ledge = 0.763; mouth = CGPoint(x: 0.51, y: 0.43)
-        case .jun: ledge = 0.784; mouth = CGPoint(x: 0.52, y: 0.405)
-        case .bean: ledge = 0.784; mouth = CGPoint(x: 0.54, y: 0.385)
-        case .luna: ledge = 0.786; mouth = CGPoint(x: 0.53, y: 0.395)
-        case .atlas: ledge = 0.786; mouth = CGPoint(x: 0.55, y: 0.345)
-        case .nova: ledge = 0.763; mouth = CGPoint(x: 0.52, y: 0.375)
-        case .orbit: ledge = 0.763; mouth = CGPoint(x: 0.53, y: 0.45)
+        case .mochi: mouth = CGPoint(x: 0.53, y: 0.45)
+        case .pip: mouth = CGPoint(x: 0.52, y: 0.36)
+        case .pebble: mouth = CGPoint(x: 0.47, y: 0.38)
+        case .maple: mouth = CGPoint(x: 0.54, y: 0.36)
+        case .wisp: mouth = CGPoint(x: 0.53, y: 0.42)
+        case .comet: mouth = CGPoint(x: 0.51, y: 0.43)
+        case .jun: mouth = CGPoint(x: 0.52, y: 0.405)
+        case .bean: mouth = CGPoint(x: 0.54, y: 0.385)
+        case .luna: mouth = CGPoint(x: 0.53, y: 0.395)
+        case .atlas: mouth = CGPoint(x: 0.55, y: 0.345)
+        case .nova: mouth = CGPoint(x: 0.52, y: 0.375)
+        case .maris, .wick, .cove: mouth = CompanionSpriteRegistration(self).mouth
+        case .orbit: mouth = CGPoint(x: 0.53, y: 0.45)
         }
-        return TabletopArt(asset: duoRoom.asset, ledgeFraction: ledge, mouth: mouth)
+        return TabletopArt(asset: duoRoom.asset, ledgeFraction: duoRoom.ledgeFraction, mouth: mouth)
     }
 }
 
@@ -273,33 +269,44 @@ enum CompanionArtworkLayout {
 }
 
 struct CompanionSpriteRegistration {
-    let aspect: CGFloat
     let seat: CGFloat
     let mouth: CGPoint
-    init(_ companion: Companion, poked: Bool = false) {
-        aspect = companion == .wisp ? 0.75 : 1.5
+
+    init(_ companion: Companion, pose: CompanionPose = .idle) {
         seat = ShelfCharacterMetrics(companion).seatY
-        switch companion {
-        case .mochi: mouth = CGPoint(x: 0.591, y: poked ? 0.401 : 0.388)
-        case .pip: mouth = CGPoint(x: 0.558, y: 0.327)
-        case .pebble: mouth = CGPoint(x: poked ? 0.460 : 0.464, y: poked ? 0.345 : 0.328)
-        case .maple: mouth = CGPoint(x: poked ? 0.581 : 0.576, y: poked ? 0.335 : 0.328)
-        case .bean: mouth = CGPoint(x: 0.600, y: poked ? 0.397 : 0.375)
-        case .jun: mouth = CGPoint(x: 0.545, y: poked ? 0.350 : 0.343)
-        case .wisp: mouth = CGPoint(x: poked ? 0.562 : 0.613, y: 0.411)
-        case .luna: mouth = CGPoint(x: 0.548, y: 0.312)
-        case .atlas: mouth = CGPoint(x: 0.566, y: poked ? 0.315 : 0.298)
-        case .nova: mouth = CGPoint(x: 0.552, y: poked ? 0.343 : 0.335)
-        case .orbit: mouth = CGPoint(x: 0.560, y: 0.433)
-        case .comet: mouth = CGPoint(x: 0.535, y: poked ? 0.436 : 0.425)
+        // Measured on 180×120 previews in row-major sheet order.
+        let points: [(CGFloat, CGFloat)] = switch companion {
+        case .mochi: [(108, 46), (111, 57), (100, 56), (110, 51)]
+        case .pip: [(100, 40), (99, 44), (100, 41), (100, 41)]
+        case .pebble: [(78, 39), (76, 47), (76, 37), (77, 38)]
+        case .jun: [(94, 42), (94, 46), (94, 42), (93, 41)]
+        case .bean: [(110, 45), (111, 54), (109, 46), (111, 51)]
+        case .maple: [(110, 39), (111, 45), (111, 38), (110, 40)]
+        case .luna: [(95, 40), (96, 44), (96, 42), (95, 40)]
+        case .atlas: [(104, 37), (102, 43), (104, 37), (102, 35)]
+        case .wisp: [(99, 48), (99, 52), (98, 50), (97, 47)]
+        case .nova: [(91, 41), (94, 46), (92, 41), (92, 40)]
+        case .orbit: [(96, 54), (96, 55), (96, 54), (96, 54)]
+        case .maris: [(93, 37), (93, 42), (94, 39), (92, 36)]
+        case .wick: [(108, 37), (105, 43), (108, 44), (104, 34)]
+        case .cove: [(107, 39), (106, 48), (106, 54), (108, 43)]
+        case .comet: [(96, 50), (96, 54), (96, 50), (96, 49)]
         }
+        let (x, y) = points[pose.frameIndex]
+        mouth = CGPoint(x: x / 180, y: y / 120)
     }
 }
 
-/// Alpha bounds of both registered sprite cells. One fixed frame contains both
-/// expressions, so a poke changes the illustration without recentering the body.
+/// One frame contains all poses so the character stays seated during transitions.
 enum DeviceRoomSprite {
-    static func bounds(companion: Companion, poked: Bool) -> CGRect { allBounds(companion)[poked ? 1 : 0] }
+    static func bounds(companion: Companion, pose: CompanionPose) -> CGRect {
+        allBounds(companion)[pose.frameIndex]
+    }
+
+    static func unionBounds(_ companion: Companion) -> CGRect {
+        allBounds(companion).reduce(CGRect.null) { $0.union($1) }
+    }
+
     static func perchedFrame(companion: Companion, width: CGFloat, height: CGFloat, ledgeY: CGFloat,
                              horizontalInset: CGFloat = 44, topInset: CGFloat = 24,
                              bottomInset: CGFloat = 8) -> CGRect {
@@ -309,40 +316,34 @@ enum DeviceRoomSprite {
             horizontalInset: horizontalInset, preferredHorizontalInset: horizontalInset).frame(companion: companion)
     }
     static func frame(companion: Companion, width: CGFloat, floorY: CGFloat) -> CGRect {
-        let poses = allBounds(companion)
-        let union = poses[0].union(poses[1])
-        let aspect: CGFloat = companion == .wisp ? 0.75 : 1.5
+        let union = unionBounds(companion)
+        let aspect: CGFloat = 1.5
         let h = min(500, max(64, width - 88) / (aspect * union.width), max(64, floorY - 24) / union.height)
         let w = h * aspect
         return CGRect(x: width / 2 - union.midX * w,
                       y: floorY - union.maxY * h, width: w, height: h)
     }
+    // Pixel bounds from Design/DuoLayers/manifest.json, in CompanionPose order.
     private static func allBounds(_ companion: Companion) -> [CGRect] {
+        func rect(_ x: CGFloat, _ y: CGFloat, _ w: CGFloat, _ h: CGFloat) -> CGRect {
+            CGRect(x: x / 900, y: y / 600, width: w / 900, height: h / 600)
+        }
         switch companion {
-        case .atlas: [CGRect(x: 0.255064, y: 0.026243, width: 0.448435, height: 0.907459),
-            CGRect(x: 0.255064, y: 0.012431, width: 0.456722, height: 0.921271)]
-        case .bean: [CGRect(x: 0.240331, y: 0.051105, width: 0.488950, height: 0.853591),
-            CGRect(x: 0.261510, y: 0.022099, width: 0.500000, height: 0.882597)]
-        case .comet: [CGRect(x: 0.337017, y: 0.034530, width: 0.325046, height: 0.935083),
-            CGRect(x: 0.336096, y: 0.031768, width: 0.325967, height: 0.937845)]
-        case .jun: [CGRect(x: 0.355433, y: 0.033149, width: 0.363720, height: 0.921271),
-            CGRect(x: 0.356354, y: 0.033149, width: 0.362799, height: 0.921271)]
-        case .luna: [CGRect(x: 0.334254, y: 0.027624, width: 0.358195, height: 0.928177),
-            CGRect(x: 0.334254, y: 0.027624, width: 0.357274, height: 0.928177)]
-        case .maple: [CGRect(x: 0.209024, y: 0.015193, width: 0.500921, height: 0.951657),
-            CGRect(x: 0.208103, y: 0.015193, width: 0.501842, height: 0.950276)]
-        case .mochi: [CGRect(x: 0.179558, y: 0.012431, width: 0.587477, height: 0.976519),
-            CGRect(x: 0.179558, y: 0.008287, width: 0.587477, height: 0.980663)]
-        case .nova: [CGRect(x: 0.331492, y: 0.024862, width: 0.449355, height: 0.941989),
-            CGRect(x: 0.331492, y: 0.024862, width: 0.449355, height: 0.941989)]
-        case .orbit: [CGRect(x: 0.328729, y: 0.030387, width: 0.348066, height: 0.908840),
-            CGRect(x: 0.328729, y: 0.030387, width: 0.348987, height: 0.908840)]
-        case .pebble: [CGRect(x: 0.291897, y: 0.040055, width: 0.517495, height: 0.925414),
-            CGRect(x: 0.283610, y: 0.033149, width: 0.525783, height: 0.932320)]
-        case .pip: [CGRect(x: 0.339779, y: 0.005525, width: 0.338858, height: 0.948895),
-            CGRect(x: 0.341621, y: 0.012431, width: 0.336096, height: 0.941989)]
-        case .wisp: [CGRect(x: 0.082031, y: 0.110352, width: 0.878906, height: 0.773438),
-            CGRect(x: 0.050781, y: 0.063477, width: 0.882812, height: 0.820312)]
+        case .mochi: return [rect(194, 15, 490, 578), rect(198, 15, 490, 578), rect(178, 15, 506, 578), rect(215, 15, 467, 576)]
+        case .pip: return [rect(301, 5, 298, 570), rect(303, 5, 307, 570), rect(297, 5, 301, 570), rect(298, 5, 306, 570)]
+        case .pebble: return [rect(232, 19, 449, 560), rect(224, 19, 453, 560), rect(235, 19, 444, 560), rect(225, 19, 454, 560)]
+        case .jun: return [rect(301, 18, 306, 555), rect(315, 18, 246, 555), rect(304, 18, 255, 555), rect(292, 18, 316, 555)]
+        case .bean: return [rect(241, 28, 422, 515), rect(249, 28, 437, 564), rect(242, 28, 414, 515), rect(240, 28, 427, 513)]
+        case .maple: return [rect(234, 12, 431, 567), rect(234, 12, 433, 567), rect(233, 12, 433, 567), rect(233, 12, 431, 567)]
+        case .luna: return [rect(287, 16, 325, 557), rect(286, 16, 326, 557), rect(287, 16, 325, 557), rect(283, 16, 367, 557)]
+        case .atlas: return [rect(276, 24, 347, 536), rect(271, 24, 351, 536), rect(270, 24, 355, 536), rect(229, 24, 444, 536)]
+        case .wisp: return [rect(261, 45, 387, 485), rect(260, 45, 386, 485), rect(265, 45, 372, 485), rect(263, 45, 380, 485)]
+        case .nova: return [rect(267, 16, 429, 560), rect(275, 16, 444, 560), rect(269, 16, 432, 560), rect(265, 16, 450, 560)]
+        case .orbit: return [rect(300, 24, 290, 540), rect(298, 24, 303, 540), rect(302, 24, 289, 540), rect(260, 24, 375, 540)]
+        case .maris: return [rect(298, 21, 281, 553), rect(299, 21, 278, 553), rect(290, 21, 289, 553), rect(286, 21, 337, 553)]
+        case .wick: return [rect(224, 31, 420, 540), rect(224, 31, 456, 540), rect(223, 31, 425, 540), rect(214, 31, 486, 540)]
+        case .cove: return [rect(233, 49, 427, 526), rect(237, 49, 440, 526), rect(235, 63, 409, 512), rect(243, 19, 411, 556)]
+        case .comet: return [rect(314, 23, 273, 557), rect(312, 23, 276, 557), rect(315, 23, 272, 557), rect(315, 23, 273, 557)]
         }
     }
 }
@@ -367,17 +368,39 @@ struct ShelfCharacterMetrics {
     init(_ companion: Companion) {
         (seatY, opticalWeight, comfortableHeight) = switch companion {
         case .mochi: (0.77, 0.74, 360)
-        case .pip: (0.6922, 0.98, 505)
-        case .pebble: (0.7645, 0.81, 415)
-        case .jun: (0.6871, 1.0, 525)
-        case .bean: (0.8737, 0.89, 375)
-        case .maple: (0.7652, 1.0, 435)
-        case .luna: (0.7, 1.01, 485)
-        case .atlas: (0.93, 0.97, 380)
-        case .wisp: (0.7133, 0.98, 510)
-        case .nova: (0.7192, 0.99, 505)
-        case .orbit: (0.7369, 0.94, 500)
-        case .comet: (0.7342, 1.01, 510)
+        case .pip: (0.6922, 1.0, 512)
+        case .pebble: (0.7645, 0.81, 410)
+        case .jun: (0.6871, 1.02, 528)
+        case .bean: (0.8737, 0.88, 375)
+        case .maple: (0.7652, 0.95, 420)
+        case .luna: (0.7, 1.02, 500)
+        case .atlas: (0.93, 0.955, 380)
+        case .wisp: (0.7133, 0.94, 490)
+        case .nova: (0.7192, 1.07, 540)
+        case .orbit: (0.7369, 0.9, 480)
+        case .comet: (0.7342, 0.96, 486)
+        case .maris: (0.70, 1.02, 520)
+        case .wick: (0.78, 0.83, 398)
+        case .cove: (0.78, 0.82, 393)
+        }
+    }
+}
+
+extension Companion {
+    /// Maximum visible height relative to the human in the same group.
+    /// Include ears, antennae and held items so no pose outgrows its group.
+    var shelfScaleLimit: (human: Companion, fraction: CGFloat)? {
+        switch self {
+        case .pip, .jun, .luna, .nova, .maris: nil
+        case .mochi: (.pip, 0.71)
+        case .pebble: (.pip, 0.78)
+        case .bean: (.jun, 0.74)
+        case .maple: (.jun, 0.83)
+        case .atlas: (.luna, 0.75)
+        case .wisp: (.luna, 0.84)
+        case .orbit: (.nova, 0.85)
+        case .comet: (.nova, 0.89)
+        case .wick, .cove: (.maris, 0.75)
         }
     }
 }
@@ -395,10 +418,24 @@ struct ShelfComposition {
     var preferredHorizontalInset: CGFloat = 44
 
     func frame(companion: Companion) -> CGRect {
+        let bounds = DeviceRoomSprite.unionBounds(companion)
+        var height = fittedHeight(companion, bounds: bounds)
+        // Apply the group proportions after fitting. A low header or narrow
+        // column can shrink the human more than the smaller companions.
+        if let limit = companion.shelfScaleLimit {
+            let humanBounds = DeviceRoomSprite.unionBounds(limit.human)
+            let humanHeight = fittedHeight(limit.human, bounds: humanBounds) * humanBounds.height
+            height = min(height, humanHeight * limit.fraction / bounds.height)
+        }
+        let width = height * 1.5
+        let seat = ShelfCharacterMetrics(companion).seatY
+        return CGRect(x: stage.width / 2 - bounds.midX * width,
+                      y: shelfY - seat * height, width: width, height: height)
+    }
+
+    private func fittedHeight(_ companion: Companion, bounds: CGRect) -> CGFloat {
         let metrics = ShelfCharacterMetrics(companion)
-        let bounds = DeviceRoomSprite.bounds(companion: companion, poked: false)
-            .union(DeviceRoomSprite.bounds(companion: companion, poked: true))
-        let aspect: CGFloat = companion == .wisp ? 0.75 : 1.5
+        let aspect: CGFloat = 1.5
         let shortEdge = max(1, min(viewport.width, viewport.height))
         let ratio = max(viewport.width, viewport.height) / shortEdge
         // Window shape changes available head/leg room, never the character's
@@ -418,16 +455,12 @@ struct ShelfComposition {
         let naturalHeight = min(widthBudget, headroom / seatedBody, legroom / hangingLegs)
         let weight = metrics.opticalWeight
         let comfort = metrics.comfortableHeight * min(1.4, pow(shortEdge / 834, 0.4))
-        let ceiling = comfort
         // Physical fit takes precedence at tiny sizes and large accessibility
-        // text: keep both expressions visible without moving the seat off shelf.
+        // text: keep all poses visible without moving the seat off shelf.
         let fit = min(max(1, stage.width - horizontalInset * 2) / (aspect * bounds.width),
                       max(1, shelfY - minimumY) / seatedBody,
                       max(1, (maximumY ?? stage.height) - shelfY) / hangingLegs)
-        let height = max(1, min(naturalHeight * weight, ceiling, fit))
-        let width = height * aspect
-        return CGRect(x: stage.width / 2 - bounds.midX * width,
-                      y: shelfY - metrics.seatY * height, width: width, height: height)
+        return max(1, min(naturalHeight * weight, comfort, fit))
     }
 }
 

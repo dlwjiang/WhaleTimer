@@ -141,6 +141,6 @@ enum L10n {
         voice(cue, companion: companion, language: language)
     }
     static func voice(_ cue: String, companion: Companion, language: AppLanguage) -> String {
-        translate(cue == "greeting" ? "voice.greeting.\(companion.rawValue)" : "voice.\(cue)", language: language)
+        translate(cue == "greeting" ? "voice.greeting.\(companion.voiceProfile.rawValue)" : "voice.\(cue)", language: language)
     }
 }

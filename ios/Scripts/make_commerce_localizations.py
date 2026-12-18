@@ -10,11 +10,11 @@ def translate(key,lang):return strings[key]['localizations'][lang]['stringUnit']
 for product in config['products']:
     product['localizations']=[]
     for lang,locale in locales.items():
-        description=translate('Nine companions, voices and scenes.' if product['productID'].endswith('.collection.v1') else 'Three companions, poses, voices and scenes.',lang)
+        description=translate('Twelve companions, voices and scenes.' if product['productID'].endswith('.collection.v1') else 'Three companions, poses, voices and scenes.',lang)
         name=translate(product['referenceName'],lang)
         assert len(name)<=30,(lang,name)
         assert len(description)<=55,(lang,description)
         product['localizations'].append({'description':description,'displayName':name,'locale':locale})
 path.write_text(json.dumps(config,ensure_ascii=False,indent=2)+'\n')
 (ROOT/'Commerce/localization-draft.json').write_text(json.dumps({'status':'Draft for review and manual App Store Connect setup; not published.','products':[{ 'productID':p['productID'],'localizations':p['localizations']} for p in config['products']]},ensure_ascii=False,indent=2)+'\n')
-print('Prepared four products × nine languages.')
+print(f"Prepared {len(config['products'])} products × {len(locales)} languages.")

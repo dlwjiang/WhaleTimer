@@ -55,7 +55,7 @@ struct RoomAtmosphereView: View {
                 context.fill(Path(ellipseIn: CGRect(x: x - radius, y: y - radius, width: radius * 2, height: radius * 2)),
                              with: .color(tint.opacity((isDark ? 0.30 : 0.36) * pulse * foldGlow)))
             }
-        case .river:
+        case .river, .harbor:
             // Soft water sparkles shimmering along the river band.
             let tint = isDark ? Color(hex: 0xbde8ff) : Color.white
             for i in 0..<14 {

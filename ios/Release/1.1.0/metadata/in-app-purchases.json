@@ -1,0 +1,252 @@
+[
+  {
+    "productID": "app.banke.companions.midnightCafe.v1",
+    "localizations": [
+      {
+        "description": "Three companions, poses, voices and scenes.",
+        "displayName": "Midnight Café",
+        "locale": "en_US"
+      },
+      {
+        "description": "おとも3人、ポーズ、音声、背景。",
+        "displayName": "真夜中のカフェ",
+        "locale": "ja"
+      },
+      {
+        "description": "친구 3명, 포즈, 목소리와 배경.",
+        "displayName": "한밤의 카페",
+        "locale": "ko"
+      },
+      {
+        "description": "三位伙伴、动作、语音与场景。",
+        "displayName": "午夜咖啡馆",
+        "locale": "zh_CN"
+      },
+      {
+        "description": "三位夥伴、動作、語音與場景。",
+        "displayName": "午夜咖啡館",
+        "locale": "zh_TW"
+      },
+      {
+        "description": "Tres compañeros, poses, voces y escenarios.",
+        "displayName": "Café de medianoche",
+        "locale": "es_ES"
+      },
+      {
+        "description": "Três companheiros, poses, vozes e cenários.",
+        "displayName": "Café da Meia-Noite",
+        "locale": "pt_BR"
+      },
+      {
+        "description": "Trois compagnons, poses, voix et décors.",
+        "displayName": "Café de minuit",
+        "locale": "fr_FR"
+      },
+      {
+        "description": "Drei Begleiter, Posen, Stimmen und Szenen.",
+        "displayName": "Mitternachtscafé",
+        "locale": "de_DE"
+      }
+    ]
+  },
+  {
+    "productID": "app.banke.companions.moonlightAcademy.v1",
+    "localizations": [
+      {
+        "description": "Three companions, poses, voices and scenes.",
+        "displayName": "Moonlight Academy",
+        "locale": "en_US"
+      },
+      {
+        "description": "おとも3人、ポーズ、音声、背景。",
+        "displayName": "月明かりの学び舎",
+        "locale": "ja"
+      },
+      {
+        "description": "친구 3명, 포즈, 목소리와 배경.",
+        "displayName": "달빛 아카데미",
+        "locale": "ko"
+      },
+      {
+        "description": "三位伙伴、动作、语音与场景。",
+        "displayName": "月光学院",
+        "locale": "zh_CN"
+      },
+      {
+        "description": "三位夥伴、動作、語音與場景。",
+        "displayName": "月光學院",
+        "locale": "zh_TW"
+      },
+      {
+        "description": "Tres compañeros, poses, voces y escenarios.",
+        "displayName": "Academia de la luz de luna",
+        "locale": "es_ES"
+      },
+      {
+        "description": "Três companheiros, poses, vozes e cenários.",
+        "displayName": "Academia do Luar",
+        "locale": "pt_BR"
+      },
+      {
+        "description": "Trois compagnons, poses, voix et décors.",
+        "displayName": "Académie au clair de lune",
+        "locale": "fr_FR"
+      },
+      {
+        "description": "Drei Begleiter, Posen, Stimmen und Szenen.",
+        "displayName": "Mondlicht-Akademie",
+        "locale": "de_DE"
+      }
+    ]
+  },
+  {
+    "productID": "app.banke.companions.orbitalNightShift.v1",
+    "localizations": [
+      {
+        "description": "Three companions, poses, voices and scenes.",
+        "displayName": "Orbital Night Shift",
+        "locale": "en_US"
+      },
+      {
+        "description": "おとも3人、ポーズ、音声、背景。",
+        "displayName": "軌道上の夜勤",
+        "locale": "ja"
+      },
+      {
+        "description": "친구 3명, 포즈, 목소리와 배경.",
+        "displayName": "궤도 야간 근무",
+        "locale": "ko"
+      },
+      {
+        "description": "三位伙伴、动作、语音与场景。",
+        "displayName": "轨道夜班",
+        "locale": "zh_CN"
+      },
+      {
+        "description": "三位夥伴、動作、語音與場景。",
+        "displayName": "軌道夜班",
+        "locale": "zh_TW"
+      },
+      {
+        "description": "Tres compañeros, poses, voces y escenarios.",
+        "displayName": "Turno nocturno orbital",
+        "locale": "es_ES"
+      },
+      {
+        "description": "Três companheiros, poses, vozes e cenários.",
+        "displayName": "Turno Noturno Orbital",
+        "locale": "pt_BR"
+      },
+      {
+        "description": "Trois compagnons, poses, voix et décors.",
+        "displayName": "Quart de nuit en orbite",
+        "locale": "fr_FR"
+      },
+      {
+        "description": "Drei Begleiter, Posen, Stimmen und Szenen.",
+        "displayName": "Nachtschicht im Orbit",
+        "locale": "de_DE"
+      }
+    ]
+  },
+  {
+    "productID": "app.banke.companions.dawnPatrol.v1",
+    "localizations": [
+      {
+        "description": "Three companions, poses, voices and scenes.",
+        "displayName": "Dawn Patrol",
+        "locale": "en_US"
+      },
+      {
+        "description": "おとも3人、ポーズ、音声、背景。",
+        "displayName": "夜明けの見回り",
+        "locale": "ja"
+      },
+      {
+        "description": "친구 3명, 포즈, 목소리와 배경.",
+        "displayName": "새벽 순찰대",
+        "locale": "ko"
+      },
+      {
+        "description": "三位伙伴、动作、语音与场景。",
+        "displayName": "晨曦巡逻队",
+        "locale": "zh_CN"
+      },
+      {
+        "description": "三位夥伴、動作、語音與場景。",
+        "displayName": "晨曦巡邏隊",
+        "locale": "zh_TW"
+      },
+      {
+        "description": "Tres compañeros, poses, voces y escenarios.",
+        "displayName": "Patrulla del alba",
+        "locale": "es_ES"
+      },
+      {
+        "description": "Três companheiros, poses, vozes e cenários.",
+        "displayName": "Patrulha da Aurora",
+        "locale": "pt_BR"
+      },
+      {
+        "description": "Trois compagnons, poses, voix et décors.",
+        "displayName": "Patrouille de l’aube",
+        "locale": "fr_FR"
+      },
+      {
+        "description": "Drei Begleiter, Posen, Stimmen und Szenen.",
+        "displayName": "Morgenpatrouille",
+        "locale": "de_DE"
+      }
+    ]
+  },
+  {
+    "productID": "app.banke.companions.collection.v1",
+    "localizations": [
+      {
+        "description": "Twelve companions, voices and scenes.",
+        "displayName": "Four-Pack Collection",
+        "locale": "en_US"
+      },
+      {
+        "description": "おとも12人、音声、背景。",
+        "displayName": "4パックセット",
+        "locale": "ja"
+      },
+      {
+        "description": "친구 12명, 목소리와 배경.",
+        "displayName": "팩 4종 컬렉션",
+        "locale": "ko"
+      },
+      {
+        "description": "十二位伙伴、语音与场景。",
+        "displayName": "四包合集",
+        "locale": "zh_CN"
+      },
+      {
+        "description": "十二位夥伴、語音與場景。",
+        "displayName": "四包合集",
+        "locale": "zh_TW"
+      },
+      {
+        "description": "Doce compañeros, voces y escenarios.",
+        "displayName": "Colección de cuatro packs",
+        "locale": "es_ES"
+      },
+      {
+        "description": "Doze companheiros, vozes e cenários.",
+        "displayName": "Coleção de quatro pacotes",
+        "locale": "pt_BR"
+      },
+      {
+        "description": "Douze compagnons, voix et décors.",
+        "displayName": "Collection de quatre packs",
+        "locale": "fr_FR"
+      },
+      {
+        "description": "Zwölf Begleiter, Stimmen und Szenen.",
+        "displayName": "Sammlung mit vier Paketen",
+        "locale": "de_DE"
+      }
+    ]
+  }
+]

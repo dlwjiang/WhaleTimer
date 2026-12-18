@@ -1,0 +1,25 @@
+{
+  "date": "2026-12-16",
+  "version": "1.2.0",
+  "build": "1",
+  "scheme": "Banke",
+  "configuration": "Release",
+  "archive": "ios/ReleaseArtifacts/TickKin-1.2.0-1.xcarchive",
+  "appStoreIPA": "ios/ReleaseArtifacts/TickKin-1.2.0-1-AppStore/Banke.ipa",
+  "ipaSHA256": "ded5bbf8fe08bb2e22285eb56cce7a07f96a8cfce9547912ec0b527e67f14b14",
+  "ipaBytes": 65769605,
+  "bundleIdentifier": "app.banke.timer",
+  "widgetIdentifier": "app.banke.timer.widgets",
+  "checks": {
+    "projectAndGeneratorVersions": "All six target configurations match 1.2.0 (1)",
+    "archiveAndExport": "passed",
+    "signedAppAndExtension": "passed",
+    "sharedAppGroup": "group.app.banke.timer",
+    "languages": 9,
+    "voiceFilesIdenticalToSource": 1248,
+    "storeKitTestResourcesBundled": false,
+    "hostedTest": "ReleaseExperienceTests.testReleaseScreenshots passed on the iPhone QA simulator using BankeStoreKit",
+    "marketing": "Compared seven English app captures and five purchase screens to the 1.1.0 candidate. No visible layout or content differences."
+  },
+  "scope": "Local verification only. Full regression results apply to the prior 1.1.0 candidate. No upload or submission."
+}

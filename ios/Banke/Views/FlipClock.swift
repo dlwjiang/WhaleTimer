@@ -7,6 +7,7 @@ struct FlipClock: View {
     let theme: CompanionTheme
     var maximumHeight: CGFloat = 96
     var isRunning: Bool = true
+    var allowCompletionFlip: Bool = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.scenePhase) private var scenePhase
     @State private var previousTokens: [String: String] = [:]
@@ -120,7 +121,7 @@ struct FlipClock: View {
 
     private func handleSecondsChange(to newSeconds: Int) {
         let now = Date()
-        let shouldAnimate = isRunning
+        let shouldAnimate = (isRunning || (allowCompletionFlip && newSeconds == 0))
             && !reduceMotion
             && scenePhase == .active
             && CountdownTransition.shouldAnimate(

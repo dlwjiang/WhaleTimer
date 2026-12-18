@@ -1,16 +1,10 @@
 # Phone and iPad rooms
 
-## Current composition: reuse the Duo ledges
+The current app uses the [six refreshed paintings](../DuoLayers/Refresh/) on every display. The measured front edge of each shelf anchors the companions. The lower lip aligns with the hinge on Duo. See the [offline review](../../Verification/PerchedRooms/README.md) for the current compositions.
 
-Phone and iPad now reuse the six existing `duo-room-*` paintings and all twelve `duo-sprite-*` sheets. No new images were generated. `DeviceRoomFormat` chooses portrait or landscape framing, uniformly scales the architecture, and registers each room's measured front seat edge (`DuoRoom.perchFraction`) to the shared screen ledge. Portrait centers the character; landscape positions it left of the timer. The room's lower paper fades into the existing `paper-texture` with a matching warm tint.
+## Archived floor compositions
 
-`CompanionArtworkLayout.perched` aligns each sprite's **seat**, rather than the bottom of its dangling feet, to that edge. Both expressions share a frame sized to contain their combined alpha bounds. The timer scrolls independently in portrait so the character cannot drift away from the painted ledge. The Duo's existing hinge calibration stays separate.
-
-See [composition review](../../Verification/PerchedRooms/README.md). Core tests cover every companion and both expressions; the native resource test checks the reused room assets. A live phone/iPad spot check is still required.
-
-## Earlier floor compositions (retained)
-
-The 24 images below and their catalog entries are retained as source history, but the current phone/iPad view no longer selects them. Their original prompts and manifest still describe their generation, not the current ledge composition.
+The 24 earlier device-specific backgrounds and their original generation records below are design history. They are outside the runtime asset catalog. The validation instructions below describe the earlier version.
 
 24 backgrounds cover all six companion rooms in four independently generated compositions:
 

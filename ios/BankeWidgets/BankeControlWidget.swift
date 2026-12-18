@@ -5,7 +5,7 @@ import AppIntents
 @available(iOS 18.0, *)
 struct BankeControlValue: Sendable {
     let companion: Companion
-    let isRunning: Bool
+    let isActive: Bool
     let phase: SessionPhase
     let status: SessionStatus
 
@@ -24,14 +24,14 @@ struct BankeControlValue: Sendable {
 @available(iOS 18.0, *)
 struct BankeControlValueProvider: ControlValueProvider {
     var previewValue: BankeControlValue {
-        BankeControlValue(companion: .mochi, isRunning: true, phase: .focus, status: .running)
+        BankeControlValue(companion: .mochi, isActive: true, phase: .focus, status: .running)
     }
 
     func currentValue() async throws -> BankeControlValue {
-        let snapshot = SharedStorage.readSnapshot().normalized(at: Date())
+        let snapshot = SharedStorage.readNormalizedSnapshot(at: Date())
         return BankeControlValue(
             companion: snapshot.companion,
-            isRunning: snapshot.isRunning,
+            isActive: snapshot.isActive,
             phase: snapshot.phase,
             status: snapshot.status
         )
@@ -46,12 +46,12 @@ struct BankeControlWidget: ControlWidget {
         StaticControlConfiguration(kind: Self.kind, provider: BankeControlValueProvider()) { state in
             ControlWidgetToggle(
                 state.companion.name,
-                isOn: state.isRunning,
+                isOn: state.isActive,
                 action: SetTimerRunningIntent()
-            ) { isRunning in
+            ) { isActive in
                 Label(
-                    isRunning ? state.phase.title : state.inactiveLabel,
-                    systemImage: isRunning ? "pause.circle.fill" : "play.circle.fill"
+                    isActive ? state.phase.title : state.inactiveLabel,
+                    systemImage: isActive ? "pause.circle.fill" : "play.circle.fill"
                 )
             }
             .tint(CompanionAccent.forCompanion(state.companion).primary)

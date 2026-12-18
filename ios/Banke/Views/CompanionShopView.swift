@@ -38,7 +38,7 @@ struct CompanionShopContent: View {
                     ForEach(CompanionPack.allCases) { pack in
                         NavigationLink { PackDetailView(pack: pack) } label: {
                             VStack(alignment: .leading, spacing: 12) {
-                                PackArtwork(pack: pack, pose: "idle").frame(height: 220)
+                                PackArtwork(pack: pack, pose: .idle).frame(height: 220)
                                 HStack(alignment: .top) {
                                     VStack(alignment: .leading, spacing: 6) {
                                         Text(pack.title).font(.headline)
@@ -66,10 +66,11 @@ struct CompanionShopContent: View {
                     }
                     if CompanionPack.shouldOfferCollection(owned: purchases.ownedProductIDs) {
                         VStack(alignment: .leading, spacing: 12) {
-                            Text("The three-pack collection").font(.title3.bold())
-                            Text("All nine paid companions and their scenes. Future packs are not included.")
+                            Text("Four-Pack Collection").font(.title3.bold())
+                            Text(CompanionPack.collectionPacks.map(\.title).joined(separator: " · "))
+                            Text("Twelve companions, voices and scenes.")
                                 .font(.subheadline).foregroundStyle(.secondary)
-                            PurchaseButton(productID: CompanionPack.collectionProductID, title: "Get all three packs", theme: CompanionTheme(.luna, colorScheme: colorScheme))
+                            PurchaseButton(productID: CompanionPack.collectionProductID, title: "Get the collection", theme: CompanionTheme(.luna, colorScheme: colorScheme))
                             Text("One purchase. No subscription.").font(.caption).foregroundStyle(.secondary)
                         }.paperCard()
                     }
@@ -124,8 +125,7 @@ struct PackDetailView: View {
     let pack: CompanionPack
     @EnvironmentObject private var store: StudyStore
     @EnvironmentObject private var purchases: PurchaseStore
-    @State private var pose = "idle"
-    private let poses = ["idle", "happy"]
+    @State private var pose: CompanionPose = .idle
     @Environment(\.colorScheme) private var colorScheme
     private var theme: CompanionTheme { CompanionTheme(pack.companions[0], colorScheme: colorScheme) }
 
@@ -135,14 +135,14 @@ struct PackDetailView: View {
                 PackArtwork(pack: pack, pose: pose).frame(height: 340)
                 Text(pack.subtitle).font(.title3).multilineTextAlignment(.center)
                 ViewThatFits(in: .horizontal) {
-                    HStack { poseButtons }
+                    HStack { poseButtons }.fixedSize(horizontal: true, vertical: false)
                     VStack { poseButtons }
                 }
                 Text("Preview poses and voices. Your timer keeps running.")
                     .font(.caption).foregroundStyle(.secondary).multilineTextAlignment(.center)
                 ForEach(pack.companions) { companion in
                     HStack(spacing: 16) {
-                        CompanionShelfPreview(companions: [companion], poked: pose == "happy")
+                        CompanionShelfPreview(companions: [companion], pose: pose)
                             .frame(width: 78, height: 88).clipShape(RoundedRectangle(cornerRadius: 12))
                         VStack(alignment: .leading, spacing: 5) {
                             Text(companion.name).font(.headline)
@@ -176,9 +176,9 @@ struct PackDetailView: View {
     }
 
     private var poseButtons: some View {
-        ForEach(poses, id: \.self) { value in
+        ForEach(CompanionPose.allCases, id: \.self) { value in
             Button { pose = value } label: {
-                Text(L10n.text(value.capitalized)).font(.subheadline).padding(.horizontal, 12).frame(minHeight: 44)
+                Text(L10n.text(value.rawValue.capitalized)).font(.subheadline).padding(.horizontal, 12).frame(minHeight: 44)
                     .background(pose == value ? theme.accent : Palette.cardFill, in: Capsule())
                     .foregroundStyle(pose == value ? (colorScheme == .dark ? Palette.paper : .white) : theme.accent)
             }.buttonStyle(.plain).accessibilityAddTraits(pose == value ? .isSelected : [])
@@ -217,7 +217,7 @@ private struct PackVoicePreviewCaption: View {
     let onStop: () -> Void
 
     var body: some View {
-        if let speech = speechState.speech, speech.speaker == companion {
+        if let speech = speechState.speech, speech.isPreview, speech.speaker == companion {
             Text(speech.text).font(.callout).multilineTextAlignment(.center)
             Button("Stop preview", action: onStop)
         }
@@ -226,12 +226,12 @@ private struct PackVoicePreviewCaption: View {
 
 private struct PackArtwork: View {
     let pack: CompanionPack
-    let pose: String
+    let pose: CompanionPose
     var body: some View {
-        CompanionShelfPreview(companions: pack.companions, poked: pose == "happy")
+        CompanionShelfPreview(companions: pack.companions, pose: pose)
             .clipShape(RoundedRectangle(cornerRadius: 22))
             .accessibilityHidden(false)
             .accessibilityElement(children: .ignore)
-            .accessibilityLabel([pack.title, pack.companions.map(\.name).joined(separator: ", "), L10n.text(pose.capitalized)].joined(separator: ", "))
+            .accessibilityLabel([pack.title, pack.companions.map(\.name).joined(separator: ", "), L10n.text(pose.rawValue.capitalized)].joined(separator: ", "))
     }
 }

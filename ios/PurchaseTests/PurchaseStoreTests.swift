@@ -21,7 +21,7 @@ final class PurchaseStoreTests: XCTestCase {
         session.disableDialogs = true
         purchases = PurchaseStore(defaults: defaults)
         await purchases.start()
-        XCTAssertEqual(purchases.products.count, 4, purchases.message ?? "Missing products")
+        XCTAssertEqual(purchases.products.count, 5, purchases.message ?? "Missing products")
     }
 
     override func tearDown() async throws {
@@ -59,14 +59,35 @@ final class PurchaseStoreTests: XCTestCase {
         XCTAssertEqual(recreated.availableCompanions, [.mochi, .pip, .pebble, .jun, .bean, .maple])
     }
 
-    func testCollectionUnlocksAllAndRefundRemovesAccess() async throws {
+    func testDawnPatrolOwnershipPreventsCollectionOverlap() async throws {
+        await purchases.purchase(CompanionPack.dawnPatrol.productID)
+        XCTAssertEqual(purchases.availableCompanions, Companion.free + [.maris, .wick, .cove])
+        XCTAssertFalse(CompanionPack.shouldOfferCollection(owned: purchases.ownedProductIDs))
+        await purchases.purchase(CompanionPack.collectionProductID)
+        XCTAssertEqual(session.allTransactions().count, 1)
+        XCTAssertEqual(purchases.ownedProductIDs, [CompanionPack.dawnPatrol.productID])
+    }
+
+    func testCollectionRestoresDawnPatrolWithoutAnotherPurchase() async throws {
+        await purchases.purchase(CompanionPack.collectionProductID)
+        let restored = PurchaseStore(defaults: defaults)
+        await restored.start()
+        await restored.restore()
+        XCTAssertEqual(restored.availableCompanions, Companion.allCases)
+        await restored.purchase(CompanionPack.dawnPatrol.productID)
+        XCTAssertEqual(session.allTransactions().count, 1)
+        XCTAssertEqual(restored.ownedProductIDs, [CompanionPack.collectionProductID])
+    }
+
+    func testCollectionUnlocksAllFourPacksAndRefundRemovesAccess() async throws {
         await purchases.purchase(CompanionPack.collectionProductID)
         XCTAssertEqual(purchases.availableCompanions, Companion.allCases)
         let defaults = try XCTUnwrap(UserDefaults(suiteName: "BankePurchaseTests.refund"))
         defaults.removePersistentDomain(forName: "BankePurchaseTests.refund")
         defer { defaults.removePersistentDomain(forName: "BankePurchaseTests.refund") }
         let study = StudyStore(purchases: purchases, defaults: defaults)
-        study.select(.nova)
+        study.select(.maris)
+        XCTAssertEqual(study.companion, .maris)
         var settings = study.state.settings
         settings.soundEnabled = false
         study.updateSettings(settings)
@@ -143,6 +164,7 @@ final class PurchaseStoreTests: XCTestCase {
         let collectionID = CompanionPack.collectionProductID
         await purchases.purchase(collectionID)
         XCTAssertTrue(purchases.pendingProductIDs.contains(collectionID))
+        XCTAssertTrue(purchases.isPendingConflict(CompanionPack.dawnPatrol.productID))
         let tx = try XCTUnwrap(session.allTransactions().first)
         try session.declineAskToBuyTransaction(identifier: tx.identifier)
         // StoreKitTest keeps a declined SK1 record in currentEntitlements until removed;

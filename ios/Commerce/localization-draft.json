@@ -152,51 +152,101 @@
       ]
     },
     {
-      "productID": "app.banke.companions.collection.v1",
+      "productID": "app.banke.companions.dawnPatrol.v1",
       "localizations": [
         {
-          "description": "Nine companions, voices and scenes.",
-          "displayName": "Three-Pack Collection",
+          "description": "Three companions, poses, voices and scenes.",
+          "displayName": "Dawn Patrol",
           "locale": "en_US"
         },
         {
-          "description": "おとも9人、音声、背景。",
-          "displayName": "3パックセット",
+          "description": "おとも3人、ポーズ、音声、背景。",
+          "displayName": "夜明けの見回り",
           "locale": "ja"
         },
         {
-          "description": "친구 9명, 목소리와 배경.",
-          "displayName": "팩 3종 컬렉션",
+          "description": "친구 3명, 포즈, 목소리와 배경.",
+          "displayName": "새벽 순찰대",
           "locale": "ko"
         },
         {
-          "description": "九位伙伴、语音与场景。",
-          "displayName": "三包合集",
+          "description": "三位伙伴、动作、语音与场景。",
+          "displayName": "晨曦巡逻队",
           "locale": "zh_CN"
         },
         {
-          "description": "九位夥伴、語音與場景。",
-          "displayName": "三包合集",
+          "description": "三位夥伴、動作、語音與場景。",
+          "displayName": "晨曦巡邏隊",
           "locale": "zh_TW"
         },
         {
-          "description": "Nueve compañeros, voces y escenarios.",
-          "displayName": "Colección de tres packs",
+          "description": "Tres compañeros, poses, voces y escenarios.",
+          "displayName": "Patrulla del alba",
           "locale": "es_ES"
         },
         {
-          "description": "Nove companheiros, vozes e cenários.",
-          "displayName": "Coleção de três pacotes",
+          "description": "Três companheiros, poses, vozes e cenários.",
+          "displayName": "Patrulha da Aurora",
           "locale": "pt_BR"
         },
         {
-          "description": "Neuf compagnons, voix et décors.",
-          "displayName": "Collection de trois packs",
+          "description": "Trois compagnons, poses, voix et décors.",
+          "displayName": "Patrouille de l’aube",
           "locale": "fr_FR"
         },
         {
-          "description": "Neun Begleiter, Stimmen und Szenen.",
-          "displayName": "Sammlung mit drei Paketen",
+          "description": "Drei Begleiter, Posen, Stimmen und Szenen.",
+          "displayName": "Morgenpatrouille",
+          "locale": "de_DE"
+        }
+      ]
+    },
+    {
+      "productID": "app.banke.companions.collection.v1",
+      "localizations": [
+        {
+          "description": "Twelve companions, voices and scenes.",
+          "displayName": "Four-Pack Collection",
+          "locale": "en_US"
+        },
+        {
+          "description": "おとも12人、音声、背景。",
+          "displayName": "4パックセット",
+          "locale": "ja"
+        },
+        {
+          "description": "친구 12명, 목소리와 배경.",
+          "displayName": "팩 4종 컬렉션",
+          "locale": "ko"
+        },
+        {
+          "description": "十二位伙伴、语音与场景。",
+          "displayName": "四包合集",
+          "locale": "zh_CN"
+        },
+        {
+          "description": "十二位夥伴、語音與場景。",
+          "displayName": "四包合集",
+          "locale": "zh_TW"
+        },
+        {
+          "description": "Doce compañeros, voces y escenarios.",
+          "displayName": "Colección de cuatro packs",
+          "locale": "es_ES"
+        },
+        {
+          "description": "Doze companheiros, vozes e cenários.",
+          "displayName": "Coleção de quatro pacotes",
+          "locale": "pt_BR"
+        },
+        {
+          "description": "Douze compagnons, voix et décors.",
+          "displayName": "Collection de quatre packs",
+          "locale": "fr_FR"
+        },
+        {
+          "description": "Zwölf Begleiter, Stimmen und Szenen.",
+          "displayName": "Sammlung mit vier Paketen",
           "locale": "de_DE"
         }
       ]

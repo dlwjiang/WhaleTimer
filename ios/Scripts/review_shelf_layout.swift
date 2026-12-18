@@ -82,9 +82,9 @@ import AppKit
                         ledgeY: origin.y + ref.shelfY, room: room, characterX: origin.x + stage.width / 2)
                 draw(asset(room.asset, file: "room.png"), in: painting)
                 let sheet = asset(companion.duoSprite, file: "poses.png")
-                let sprite = sheet.cropping(to: CGRect(x: 0, y: 0, width: sheet.width / 2, height: sheet.height))!
+                let sprite = sheet.cropping(to: CGRect(x: 0, y: 0, width: sheet.width / 2, height: sheet.height / 2))!
                 draw(sprite, in: frame.offsetBy(dx: origin.x, dy: origin.y))
-                let bounds = DeviceRoomSprite.bounds(companion: companion, poked: false)
+                let bounds = DeviceRoomSprite.bounds(companion: companion, pose: .idle)
                 let previousVisible = CGRect(x: origin.x + target.minX + bounds.minX * target.width,
                     y: origin.y + target.minY + bounds.minY * target.height,
                     width: bounds.width * target.width, height: bounds.height * target.height)

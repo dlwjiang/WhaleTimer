@@ -5,6 +5,7 @@ import argparse, hashlib, json, re, struct, subprocess, sys
 ROOT=Path(__file__).resolve().parents[1]
 LANGS={'en','ja','ko','zh-Hans','zh-Hant','es','pt-BR','fr','de'}
 CHARS=['mochi','pip','pebble','jun','bean','maple','luna','atlas','wisp','nova','orbit','comet']
+COMPANIONS=CHARS+['maris','wick','cove']
 CUES=['go','pause','resume','reset','focusComplete','breakComplete','1','2','3','4','5','greeting','poke']
 
 def main():
@@ -37,13 +38,16 @@ def main():
                 errors.append(f'App title mismatch: {key}/{lang}')
     commerce=json.loads((ROOT/'Commerce/Companions.storekit').read_text())
     expected_locales={'en_US','ja','ko','zh_CN','zh_TW','es_ES','pt_BR','fr_FR','de_DE'}
+    ids={f'app.banke.companions.{pack}.v1' for pack in ['midnightCafe','moonlightAcademy','orbitalNightShift','dawnPatrol','collection']}
+    if {p['productID'] for p in commerce['products']}!=ids or len(commerce['products'])!=len(ids):
+        errors.append('Missing, duplicate or unexpected StoreKit product')
     for product in commerce['products']:
         if {x['locale'] for x in product['localizations']}!=expected_locales:errors.append(f'Commerce locales missing: {product["productID"]}')
     # Confirm active runtime Duo rooms and sprites match their inspected sources.
     assets=ROOT/'Banke/Assets.xcassets'
     layers=json.loads((ROOT/'Design/DuoLayers/manifest.json').read_text())['assets']
-    if set(layers)!=set(CHARS)|{f'room-{r}' for r in ['window','study','river','cafe','academy','orbit']}:
-        errors.append('Duo layers must cover all twelve companions and six shared rooms')
+    if set(layers)!=set(COMPANIONS)|{f'room-{r}' for r in ['window','study','river','cafe','academy','orbit','harbor']}:
+        errors.append('Duo layers must cover all fifteen companions and seven shared rooms')
     for name,entry in layers.items():
         room=name.startswith('room-')
         source=ROOT/'Design/DuoLayers'/entry['source']
@@ -58,8 +62,21 @@ def main():
         width,height=struct.unpack('>II',data[16:24])
         if [width,height]!=entry['size']:errors.append(f'Duo layer size mismatch: {name}')
         if room and width*2!=height*3:errors.append(f'Expected 3:2 Duo room: {name}')
-        if not room and (width%2 or data[25]!=6 or entry.get('frames')!=['idle','poked']):
-            errors.append(f'Expected two-frame RGBA companion: {name}')
+        if not room and ((width,height)!=(1800,1200) or data[25]!=6 or entry.get('frames')!=['idle','focus','rest','happy']):
+            errors.append(f'Expected four-frame RGBA companion: {name}')
+    widgets=ROOT/'BankeWidgets/WidgetAssets.xcassets'
+    for name in COMPANIONS:
+        for prefix,filename,side in [('widget-','portrait.png',240),('widget-avatar-','avatar.png',128)]:
+            for suffix in ['', '-focus', '-rest', '-happy']:
+                folder=widgets/f'{prefix}{name}{suffix}.imageset'
+                image=folder/filename
+                if not image.exists() or not (folder/'Contents.json').exists():
+                    errors.append(f'Missing widget asset: {folder.name}')
+                    continue
+                data=image.read_bytes()
+                if (struct.unpack('>II',data[16:24])!=(side,side) or data[25]!=6
+                        or json.loads((folder/'Contents.json').read_text())['images'][0].get('filename')!=filename):
+                    errors.append(f'Invalid widget asset: {folder.name}')
     audio=args.audio_root
     manifest_path=audio/'manifest.json'
     if not manifest_path.exists():
@@ -101,7 +118,7 @@ def main():
             if duration<=.1 or duration>12:errors.append(f'Unexpected duration: {key} = {duration}')
             if key.split('/')[-1].isdigit() and duration>.9:errors.append(f'Digit exceeds one beat: {key} = {duration}')
             if subprocess.run(['ffmpeg','-v','error','-i',str(path),'-f','null','-'],capture_output=True).returncode:errors.append(f'Cannot decode: {key}')
-    print(f'{len(catalog)} translation keys × 9 languages; 4 products × 9 languages; {len(expected)-len(missing)}/{len(expected)} voice clips.')
+    print(f'{len(catalog)} translation keys × 9 languages; {len(commerce["products"])} products × 9 languages; {len(expected)-len(missing)}/{len(expected)} voice clips.')
     if missing:print(f'{len(missing)} voice clips remain missing.')
     for error in errors:print(error)
     if errors or (missing and not args.allow_incomplete):sys.exit(1)

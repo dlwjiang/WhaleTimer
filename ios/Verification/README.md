@@ -1,5 +1,9 @@
 # Verification record
 
+See the [1.1.0 release handoff](../Release/1.1.0/README.md) for current checks and remaining device and store verification.
+
+The [four-pose refresh review](PerchedRooms/README.md) covers current production artwork. Earlier captures below document previous versions.
+
 Duo refinements, 2026-11-11: removed speaking-mouth overlays, metering and mouth-only assets at the user’s request; floating text and poke reactions remain. Seated Atlas is 30% smaller; Mochi, Pebble, Bean and Maple are 26% smaller, scaled about their ledge contact point. Original platform artwork moves Pebble, Wisp and Comet down and Pip left. Fully open Duo uses the inactive physical division to retain the same scene and layout as partially folded. Visual spot check: compare partial/full opening, check the five seated sizes and the four platform placements. Simulator build and three focused native tests pass (poke response, companion/text-size changes, timer fit). Prior records below describe earlier revisions.
 
 Layered Duo update, 2026-11-10: twelve transparent idle/poked sheets and six shared room backgrounds are bundled; Bean's paws were regenerated and inspected. Characters use the same cylinder motion as the full-page layout; rooms crossfade only when their identity changes. The timer has one fixed lower-pane position across companions, and the header and timer use native Liquid Glass where supported. The header now distinguishes the visible control row from the larger native exclusion area (observed Duo region: 144 × 82 points), using a compact 52-point bar. Tent mode places companion and timer side by side and shares the status-row header.

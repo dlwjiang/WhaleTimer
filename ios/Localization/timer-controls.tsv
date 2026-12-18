@@ -1,4 +1,6 @@
 # en	ja	ko	zh-Hans	zh-Hant	es	pt-BR	fr	de
+# Live timer prefix and changing time readout
+%@%@	%@%@	%@%@	%@%@	%@%@	%@%@	%@%@	%@%@	%@%@
 min	分	분	分钟	分鐘	min	min	min	Min.
 %lld min	%lld分	%lld분	%lld 分钟	%lld 分鐘	%lld min	%lld min	%lld min	%lld Min.
 %@ duration in minutes	%@の時間（分）	%@ 시간(분)	%@时长（分钟）	%@時長（分鐘）	Duración de %@ en minutos	Duração de %@ em minutos	Durée de %@ en minutes	Dauer für %@ in Minuten

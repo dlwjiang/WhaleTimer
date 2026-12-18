@@ -1,215 +1,661 @@
 {
   "generator": "Built-in imagegen",
   "assets": {
-    "atlas": {
-      "source": "atlas-poses.png",
-      "sha256": "352fa9dd69412854fd64a522861640cda668ad5832f64b685ce28a25e8ea9a72",
-      "size": [
-        2172,
-        724
-      ],
-      "frames": [
-        "idle",
-        "poked"
-      ],
-      "alphaInspectedOnWhite": true
-    },
-    "bean": {
-      "source": "bean-poses.png",
-      "sha256": "bc6d38bd4ec3ecfd57be76d3727ba31b210cbb7a179c9d8820c96ebab995751e",
-      "size": [
-        2172,
-        724
-      ],
-      "frames": [
-        "idle",
-        "poked"
-      ],
-      "alphaInspectedOnWhite": true
-    },
-    "comet": {
-      "source": "comet-poses.png",
-      "sha256": "4b401ba02eafb8cf435ef3d4405a2bfd5b1e0474279de64d7d66fc9de9b71cdf",
-      "size": [
-        2172,
-        724
-      ],
-      "frames": [
-        "idle",
-        "poked"
-      ],
-      "alphaInspectedOnWhite": true
-    },
-    "jun": {
-      "source": "jun-poses.png",
-      "sha256": "37aa05907c81e5007b65ceef387fa2373df9f58e63ea2693dd580b00d08aaa09",
-      "size": [
-        2172,
-        724
-      ],
-      "frames": [
-        "idle",
-        "poked"
-      ],
-      "alphaInspectedOnWhite": true
-    },
-    "luna": {
-      "source": "luna-poses.png",
-      "sha256": "5b7b2d8088438ec5a21bd6ac3b55cff0223c42da6b32dddd2f5971b5a0a868fc",
-      "size": [
-        2172,
-        724
-      ],
-      "frames": [
-        "idle",
-        "poked"
-      ],
-      "alphaInspectedOnWhite": true
-    },
-    "maple": {
-      "source": "maple-poses.png",
-      "sha256": "917cf8600880b51ee376ac8730851b194f87e432a0b25082b89821e0bac06bfb",
-      "size": [
-        2172,
-        724
-      ],
-      "frames": [
-        "idle",
-        "poked"
-      ],
-      "alphaInspectedOnWhite": true
-    },
     "mochi": {
-      "source": "mochi-poses.png",
-      "sha256": "acfd397ff1fcdbd31c2f60eeafa1aebf5f9873a176909bd7d247190e3771af29",
+      "source": "Refresh/mochi.png",
+      "sha256": "0eed2622dcfda2fa72f9ab7fe314199c346948c28c3500333842ffc0eb65061b",
       "size": [
-        2172,
-        724
+        1800,
+        1200
       ],
       "frames": [
         "idle",
-        "poked"
+        "focus",
+        "rest",
+        "happy"
       ],
-      "alphaInspectedOnWhite": true
-    },
-    "nova": {
-      "source": "nova-poses.png",
-      "sha256": "fc3435fa04feb87acedfd704c0e611e63541ca82a7cc213602c788c5db08a8c4",
-      "size": [
-        2172,
-        724
-      ],
-      "frames": [
-        "idle",
-        "poked"
-      ],
-      "alphaInspectedOnWhite": true
-    },
-    "orbit": {
-      "source": "orbit-poses.png",
-      "sha256": "ac8732aa16be3503e309156654c992655fa2c94d49eadf5ecf2f11c1de72c997",
-      "size": [
-        2172,
-        724
-      ],
-      "frames": [
-        "idle",
-        "poked"
-      ],
-      "alphaInspectedOnWhite": true
-    },
-    "pebble": {
-      "source": "pebble-poses-clean.png",
-      "sha256": "405ddc33417c51b644f2fccc50bb610607b470e7ae5bd77c4b0ca75ce19aaffa",
-      "size": [
-        2172,
-        724
-      ],
-      "frames": [
-        "idle",
-        "poked"
-      ],
-      "alphaInspectedOnWhite": true
+      "bounds": [
+        [
+          194,
+          15,
+          490,
+          578
+        ],
+        [
+          198,
+          15,
+          490,
+          578
+        ],
+        [
+          178,
+          15,
+          506,
+          578
+        ],
+        [
+          215,
+          15,
+          467,
+          576
+        ]
+      ]
     },
     "pip": {
-      "source": "pip-poses.png",
-      "sha256": "7092d12e06ef30a7cef77703ce667217d07d35dffdbc677864c62f59b8805e87",
+      "source": "Refresh/pip.png",
+      "sha256": "037eaa786050d9ab8d2bafbae50efbde9b775616da87b6a9501fd0e74359e676",
       "size": [
-        2172,
-        724
+        1800,
+        1200
       ],
       "frames": [
         "idle",
-        "poked"
+        "focus",
+        "rest",
+        "happy"
       ],
-      "alphaInspectedOnWhite": true
+      "bounds": [
+        [
+          301,
+          5,
+          298,
+          570
+        ],
+        [
+          303,
+          5,
+          307,
+          570
+        ],
+        [
+          297,
+          5,
+          301,
+          570
+        ],
+        [
+          298,
+          5,
+          306,
+          570
+        ]
+      ]
+    },
+    "pebble": {
+      "source": "Refresh/pebble.png",
+      "sha256": "06db75df315460d67cc3b7598a5737a04c35aed9e5d27490438ebd19af8b8a32",
+      "size": [
+        1800,
+        1200
+      ],
+      "frames": [
+        "idle",
+        "focus",
+        "rest",
+        "happy"
+      ],
+      "bounds": [
+        [
+          232,
+          19,
+          449,
+          560
+        ],
+        [
+          224,
+          19,
+          453,
+          560
+        ],
+        [
+          235,
+          19,
+          444,
+          560
+        ],
+        [
+          225,
+          19,
+          454,
+          560
+        ]
+      ]
+    },
+    "jun": {
+      "source": "Refresh/jun.png",
+      "sha256": "172b60dd623f3c65a92fec11459418c6dc69033a8eea74d6c8d3364e52ecf8c8",
+      "size": [
+        1800,
+        1200
+      ],
+      "frames": [
+        "idle",
+        "focus",
+        "rest",
+        "happy"
+      ],
+      "bounds": [
+        [
+          301,
+          18,
+          306,
+          555
+        ],
+        [
+          315,
+          18,
+          246,
+          555
+        ],
+        [
+          304,
+          18,
+          255,
+          555
+        ],
+        [
+          292,
+          18,
+          316,
+          555
+        ]
+      ]
+    },
+    "bean": {
+      "source": "Refresh/bean.png",
+      "sha256": "e33a5e1e5c1fd7659e3902aca6d2f5bd5f66f3b0d9906f447e9c1fe616896b2e",
+      "size": [
+        1800,
+        1200
+      ],
+      "frames": [
+        "idle",
+        "focus",
+        "rest",
+        "happy"
+      ],
+      "bounds": [
+        [
+          241,
+          28,
+          422,
+          515
+        ],
+        [
+          249,
+          28,
+          437,
+          564
+        ],
+        [
+          242,
+          28,
+          414,
+          515
+        ],
+        [
+          240,
+          28,
+          427,
+          513
+        ]
+      ]
+    },
+    "maple": {
+      "source": "Refresh/maple.png",
+      "sha256": "0e8cd074da852e6bcb5b7c2c26ee91766dcefbb2fc9db319cd51ae97d298d0e7",
+      "size": [
+        1800,
+        1200
+      ],
+      "frames": [
+        "idle",
+        "focus",
+        "rest",
+        "happy"
+      ],
+      "bounds": [
+        [
+          234,
+          12,
+          431,
+          567
+        ],
+        [
+          234,
+          12,
+          433,
+          567
+        ],
+        [
+          233,
+          12,
+          433,
+          567
+        ],
+        [
+          233,
+          12,
+          431,
+          567
+        ]
+      ]
+    },
+    "luna": {
+      "source": "Refresh/luna.png",
+      "sha256": "dc78c2dc4e14b19704cc58feb5904248f0934b722730d3fc0de91115fca8423a",
+      "size": [
+        1800,
+        1200
+      ],
+      "frames": [
+        "idle",
+        "focus",
+        "rest",
+        "happy"
+      ],
+      "bounds": [
+        [
+          287,
+          16,
+          325,
+          557
+        ],
+        [
+          286,
+          16,
+          326,
+          557
+        ],
+        [
+          287,
+          16,
+          325,
+          557
+        ],
+        [
+          283,
+          16,
+          367,
+          557
+        ]
+      ]
+    },
+    "atlas": {
+      "source": "Refresh/atlas.png",
+      "sha256": "e4c99706d5d7453fe1bebf061f755ab8ece4e7830d2a6be8e39d205fdc17ba51",
+      "size": [
+        1800,
+        1200
+      ],
+      "frames": [
+        "idle",
+        "focus",
+        "rest",
+        "happy"
+      ],
+      "bounds": [
+        [
+          276,
+          24,
+          347,
+          536
+        ],
+        [
+          271,
+          24,
+          351,
+          536
+        ],
+        [
+          270,
+          24,
+          355,
+          536
+        ],
+        [
+          229,
+          24,
+          444,
+          536
+        ]
+      ]
     },
     "wisp": {
-      "source": "wisp-poses-clean.png",
-      "sha256": "ab8bca0c357aed39fb02094986b89c3add67e86e1f71fdacb23f62d739d402dc",
+      "source": "Refresh/wisp.png",
+      "sha256": "74fae830074b10dcf22c598c4a90aed8ba661aa73632935a177386e6d4442491",
       "size": [
-        1536,
-        1024
+        1800,
+        1200
       ],
       "frames": [
         "idle",
-        "poked"
+        "focus",
+        "rest",
+        "happy"
       ],
-      "alphaInspectedOnWhite": true
+      "bounds": [
+        [
+          261,
+          45,
+          387,
+          485
+        ],
+        [
+          260,
+          45,
+          386,
+          485
+        ],
+        [
+          265,
+          45,
+          372,
+          485
+        ],
+        [
+          263,
+          45,
+          380,
+          485
+        ]
+      ]
     },
-    "room-academy": {
-      "source": "room-academy.png",
-      "sha256": "347adfa2400c880f1f170f9980d1de4f6f34ca08af11c4d4eff3e5b789d2cdef",
+    "nova": {
+      "source": "Refresh/nova.png",
+      "sha256": "8b8e3205a4296014687e2f825ce5a83b2842ab1644728e3f6646424bd2496e85",
       "size": [
-        1536,
-        1024
+        1800,
+        1200
       ],
-      "charactersRemovedInspected": true
+      "frames": [
+        "idle",
+        "focus",
+        "rest",
+        "happy"
+      ],
+      "bounds": [
+        [
+          267,
+          16,
+          429,
+          560
+        ],
+        [
+          275,
+          16,
+          444,
+          560
+        ],
+        [
+          269,
+          16,
+          432,
+          560
+        ],
+        [
+          265,
+          16,
+          450,
+          560
+        ]
+      ]
     },
-    "room-cafe": {
-      "source": "room-cafe.png",
-      "sha256": "bd76df5774d0f2168ee0b5dd82fb94961cb2f75cdd1349715d3e9676f7a4b567",
+    "orbit": {
+      "source": "Refresh/orbit.png",
+      "sha256": "0629d661c2236c0b12b61588501df797e19fd927a59faa5dfe41a9191b224394",
       "size": [
-        1536,
-        1024
+        1800,
+        1200
       ],
-      "charactersRemovedInspected": true
+      "frames": [
+        "idle",
+        "focus",
+        "rest",
+        "happy"
+      ],
+      "bounds": [
+        [
+          300,
+          24,
+          290,
+          540
+        ],
+        [
+          298,
+          24,
+          303,
+          540
+        ],
+        [
+          302,
+          24,
+          289,
+          540
+        ],
+        [
+          260,
+          24,
+          375,
+          540
+        ]
+      ]
     },
-    "room-orbit": {
-      "source": "room-orbit.png",
-      "sha256": "0f85e2c48f7a14bf0f6cd8124a15d8aa00201980bc91c170648bf211b6d77a54",
+    "comet": {
+      "source": "Refresh/comet.png",
+      "sha256": "54c727703df776e9182a0d4188d8dadeeec59e9b98b6009820839dd30b8af3b1",
       "size": [
-        1536,
-        1024
+        1800,
+        1200
       ],
-      "charactersRemovedInspected": true
-    },
-    "room-river": {
-      "source": "room-river.png",
-      "sha256": "33ea434c2652eebc8db592b84f275962521e85d17a5e717991f6d059372e3060",
-      "size": [
-        1536,
-        1024
+      "frames": [
+        "idle",
+        "focus",
+        "rest",
+        "happy"
       ],
-      "charactersRemovedInspected": true
-    },
-    "room-study": {
-      "source": "room-study.png",
-      "sha256": "d9e10da0787b89acd48b68ed3ea51e073d68cfadff013b1ab84ee3ba779be60b",
-      "size": [
-        1536,
-        1024
-      ],
-      "charactersRemovedInspected": true
+      "bounds": [
+        [
+          314,
+          23,
+          273,
+          557
+        ],
+        [
+          312,
+          23,
+          276,
+          557
+        ],
+        [
+          315,
+          23,
+          272,
+          557
+        ],
+        [
+          315,
+          23,
+          273,
+          557
+        ]
+      ]
     },
     "room-window": {
-      "source": "room-window.png",
-      "sha256": "885493c882bae569204dd64333f508330139ee016435e7d9a91f074d606a7ed2",
+      "source": "Refresh/room-window.png",
+      "sha256": "0e0215a45fdd4a78d6a237e94012c3f78dd3c56819888556aea967a168163145",
       "size": [
         1536,
         1024
+      ]
+    },
+    "room-study": {
+      "source": "Refresh/room-study.png",
+      "sha256": "f1cf668d7e85733f9eac8526789cc309b01003c02f607d18f591863577ad2684",
+      "size": [
+        1536,
+        1024
+      ]
+    },
+    "room-river": {
+      "source": "Refresh/room-river.png",
+      "sha256": "ccdba3f7c395e565bc75e84902bf8c9755ba77fad5d45a9ee99c1d0ce119f3ab",
+      "size": [
+        1536,
+        1024
+      ]
+    },
+    "room-cafe": {
+      "source": "Refresh/room-cafe.png",
+      "sha256": "8e9f38252bcbdae01bd47cb89f80d0bb3ce7b1615116155bb7df56ca622a5bb3",
+      "size": [
+        1536,
+        1024
+      ]
+    },
+    "room-academy": {
+      "source": "Refresh/room-academy.png",
+      "sha256": "82efb9b78bb5f9dfefab2ee14c93dc1b462b377d32146d8ea1ecdd7aed38d5fd",
+      "size": [
+        1536,
+        1024
+      ]
+    },
+    "room-orbit": {
+      "source": "Refresh/room-orbit.png",
+      "sha256": "22e06addeade076fceb6ed75b0a68edfce51ddebc08ccff6e0f29558f155253f",
+      "size": [
+        1536,
+        1024
+      ]
+    },
+    "maris": {
+      "source": "Refresh/maris.png",
+      "sha256": "5d830a9d1bb190a339423bd0d984baf3e2d9dc7fc4fa2128091b530b68e1fdc3",
+      "size": [
+        1800,
+        1200
       ],
-      "charactersRemovedInspected": true
+      "frames": [
+        "idle",
+        "focus",
+        "rest",
+        "happy"
+      ],
+      "bounds": [
+        [
+          298,
+          21,
+          281,
+          553
+        ],
+        [
+          299,
+          21,
+          278,
+          553
+        ],
+        [
+          290,
+          21,
+          289,
+          553
+        ],
+        [
+          286,
+          21,
+          337,
+          553
+        ]
+      ]
+    },
+    "wick": {
+      "source": "Refresh/wick.png",
+      "sha256": "c7e84d1e759549ac3adb2b9c1930f5a40fa226f8054ad272fd54b9c8ed52ca11",
+      "size": [
+        1800,
+        1200
+      ],
+      "frames": [
+        "idle",
+        "focus",
+        "rest",
+        "happy"
+      ],
+      "bounds": [
+        [
+          224,
+          31,
+          420,
+          540
+        ],
+        [
+          224,
+          31,
+          456,
+          540
+        ],
+        [
+          223,
+          31,
+          425,
+          540
+        ],
+        [
+          214,
+          31,
+          486,
+          540
+        ]
+      ]
+    },
+    "cove": {
+      "source": "Refresh/cove.png",
+      "sha256": "e1220821a31988d493b57d79585fd2e457d18fcbe0f42ea16aced417e279ba98",
+      "size": [
+        1800,
+        1200
+      ],
+      "frames": [
+        "idle",
+        "focus",
+        "rest",
+        "happy"
+      ],
+      "bounds": [
+        [
+          233,
+          49,
+          427,
+          526
+        ],
+        [
+          237,
+          49,
+          440,
+          526
+        ],
+        [
+          235,
+          63,
+          409,
+          512
+        ],
+        [
+          243,
+          19,
+          411,
+          556
+        ]
+      ]
+    },
+    "room-harbor": {
+      "source": "Refresh/room-harbor.png",
+      "sha256": "07322767f2a755258237a01aba823e3d036b730c091e6b7c8e1b09ea19fc79b8",
+      "size": [
+        1536,
+        1024
+      ]
     }
   }
 }

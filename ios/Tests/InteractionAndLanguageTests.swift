@@ -183,7 +183,7 @@ import Testing
     #expect(!rotated.frame.intersects(leftRail))
 }
 
-@Test func devicePerchesKeepSeatsRegisteredAndBothPosesInsideTheStage() {
+@Test func devicePerchesKeepSeatsRegisteredAndAllPosesInsideTheStage() {
     for size in [CGSize(width: 320, height: 300), CGSize(width: 393, height: 390),
                  CGSize(width: 360, height: 200), CGSize(width: 600, height: 780),
                  CGSize(width: 760, height: 600)] {
@@ -192,8 +192,8 @@ import Testing
             let frame = ShelfComposition(viewport: size, stage: size, shelfY: ledge,
                 minimumY: 24, maximumY: size.height - 8).frame(companion: companion)
             #expect(abs(frame.minY + frame.height * CompanionSpriteRegistration(companion).seat - ledge) < 0.001)
-            for poked in [false, true] {
-                let bounds = DeviceRoomSprite.bounds(companion: companion, poked: poked)
+            for pose in CompanionPose.allCases {
+                let bounds = DeviceRoomSprite.bounds(companion: companion, pose: pose)
                 #expect(frame.minX + bounds.minX * frame.width >= 0)
                 #expect(frame.minX + bounds.maxX * frame.width <= size.width)
                 #expect(frame.minY + bounds.minY * frame.height >= 23.99)
@@ -230,8 +230,8 @@ import Testing
                 width: size.width, height: size.height, ledgeY: ledge,
                 horizontalInset: min(12, size.width * 0.08), topInset: 6, bottomInset: 4)
             #expect(abs(frame.minY + frame.height * CompanionSpriteRegistration(companion).seat - ledge) < 0.001)
-            for poked in [false, true] {
-                let bounds = DeviceRoomSprite.bounds(companion: companion, poked: poked)
+            for pose in CompanionPose.allCases {
+                let bounds = DeviceRoomSprite.bounds(companion: companion, pose: pose)
                 #expect(frame.minX + bounds.minX * frame.width >= 0)
                 #expect(frame.minX + bounds.maxX * frame.width <= size.width)
                 #expect(frame.minY + bounds.minY * frame.height >= 5.99)
@@ -274,8 +274,7 @@ struct ShelfReferenceFile: Decodable {
         let target = CGRect(x: ref.referenceFrame[0], y: ref.referenceFrame[1],
                             width: ref.referenceFrame[2], height: ref.referenceFrame[3])
         let error = abs(frame.height / target.height - 1)
-        let bounds = DeviceRoomSprite.bounds(companion: companion, poked: false)
-            .union(DeviceRoomSprite.bounds(companion: companion, poked: true))
+        let bounds = DeviceRoomSprite.unionBounds(companion)
         let centerError = abs(frame.minY + bounds.midY * frame.height - target.minY - bounds.midY * target.height) / target.height
         let horizontalError = abs(frame.minX + bounds.midX * frame.width - target.minX - bounds.midX * target.width) / target.height
         sizeErrors.append(error); centerErrors.append(centerError)
@@ -307,9 +306,9 @@ struct ShelfReferenceFile: Decodable {
             let frame = geometry.frame(companion: companion)
             if let previous { #expect(abs(frame.height / previous - 1) < 0.04) }
             previous = frame.height
-            #expect(abs(frame.width / frame.height - (companion == .wisp ? 0.75 : 1.5)) < 0.001)
-            for poked in [false, true] {
-                let bounds = DeviceRoomSprite.bounds(companion: companion, poked: poked)
+            #expect(abs(frame.width / frame.height - 1.5) < 0.001)
+            for pose in CompanionPose.allCases {
+                let bounds = DeviceRoomSprite.bounds(companion: companion, pose: pose)
                 #expect(frame.minX + bounds.minX * frame.width >= 11.99)
                 #expect(frame.minX + bounds.maxX * frame.width <= stage.width - 11.99)
                 #expect(frame.minY + bounds.minY * frame.height >= -0.01)
@@ -331,6 +330,40 @@ struct ShelfReferenceFile: Decodable {
             #expect(abs(frame.minY + frame.height * ShelfCharacterMetrics(companion).seatY
                 - painting.minY - painting.height * room.perchFraction) < 0.001)
         }
+    }
+}
+
+@Test func visibleCompanionsStaySmallerThanTheirHumanAcrossAllPoses() {
+    let groups: [(Companion, [Companion])] = [
+        (.pip, [.mochi, .pebble]), (.jun, [.bean, .maple]), (.luna, [.atlas, .wisp]),
+        (.nova, [.orbit, .comet]), (.maris, [.wick, .cove])
+    ]
+    func check(_ frame: (Companion) -> CGRect) {
+        for (human, others) in groups {
+            let humanHeight = frame(human).height * DeviceRoomSprite.bounds(companion: human, pose: .idle).height
+            for companion in others {
+                let cell = frame(companion)
+                for pose in CompanionPose.allCases {
+                    let height = cell.height * DeviceRoomSprite.bounds(companion: companion, pose: pose).height
+                    #expect(height <= humanHeight * 0.90, "\(companion) \(pose) vs \(human)")
+                }
+            }
+        }
+    }
+
+    for size in [CGSize(width: 669, height: 951), CGSize(width: 760, height: 1100)] {
+        let hinge = size.height / 2
+        check { CompanionArtworkLayout.seated(hingeY: hinge).frame(companion: $0,
+            width: size.width, height: hinge + 200, viewport: size, minimumY: 120) }
+    }
+    for stage in [CGSize(width: 393, height: 352), CGSize(width: 338, height: 270),
+                  CGSize(width: 760, height: 535), CGSize(width: 522, height: 604)] {
+        check { ShelfComposition(viewport: stage, stage: stage, shelfY: stage.height * 0.70,
+            minimumY: 40).frame(companion: $0) }
+    }
+    for width: CGFloat in [82, 120, 180] {
+        check { DeviceRoomSprite.perchedFrame(companion: $0, width: width, height: 154, ledgeY: 108,
+            horizontalInset: min(12, width * 0.08), topInset: 6, bottomInset: 4) }
     }
 }
 
@@ -372,7 +405,7 @@ struct ShelfReferenceFile: Decodable {
         let layout = CompanionArtworkLayout.seated(hingeY: hingeY)
         let frame = layout.frame(companion: companion, width: size.width, height: hingeY + 200,
                                  viewport: size, minimumY: headerBottom + 8)
-        let bounds = DeviceRoomSprite.bounds(companion: companion, poked: false)
+        let bounds = DeviceRoomSprite.bounds(companion: companion, pose: .idle)
         let visualTop = frame.minY + bounds.minY * frame.height
         #expect(visualTop >= headerBottom + 7.5)
     }

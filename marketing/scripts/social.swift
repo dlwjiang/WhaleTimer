@@ -1,32 +1,92 @@
 // Run from marketing/: swift scripts/social.swift
-// Uses only the site's bundled artwork. No network or preview server.
+// Composes the 1200x630 Open Graph / Twitter social card from the bundled studio header WebP.
 import AppKit
-let width = 1200, height = 630
-let bitmap = NSBitmapImageRep(bitmapDataPlanes: nil, pixelsWide: width, pixelsHigh: height,
-    bitsPerSample: 8, samplesPerPixel: 4, hasAlpha: true, isPlanar: false,
-    colorSpaceName: .deviceRGB, bytesPerRow: 0, bitsPerPixel: 0)!
-NSGraphicsContext.current = NSGraphicsContext(bitmapImageRep: bitmap)
-func color(_ value: Int) -> NSColor {
-    NSColor(srgbRed: CGFloat(value >> 16 & 255) / 255, green: CGFloat(value >> 8 & 255) / 255,
-            blue: CGFloat(value & 255) / 255, alpha: 1)
+
+let width = 1200
+let height = 630
+
+guard let sourceImage = NSImage(contentsOfFile: "public/art/studio-header.webp"),
+      let sourceCG = sourceImage.cgImage(forProposedRect: nil, context: nil, hints: nil) else {
+    fatalError("Missing public/art/studio-header.webp")
 }
-color(0xf7f5ef).setFill(); NSRect(x: 0, y: 0, width: width, height: height).fill()
-func text(_ string: String, _ rect: NSRect, size: CGFloat, font: String, ink: Int) {
-    (string as NSString).draw(in: rect, withAttributes: [.font: NSFont(name: font, size: size) ?? NSFont.systemFont(ofSize: size), .foregroundColor: color(ink)])
+
+let srcW = sourceCG.width
+let srcH = sourceCG.height
+let drawnH = Int((Double(width) * Double(srcH) / Double(srcW)).rounded()) // 515
+let padBottom = (height - drawnH) / 2
+let srgb = CGColorSpace(name: CGColorSpace.sRGB)!
+
+let ctx = CGContext(
+    data: nil,
+    width: width,
+    height: height,
+    bitsPerComponent: 8,
+    bytesPerRow: width * 4,
+    space: srgb,
+    bitmapInfo: CGImageAlphaInfo.noneSkipLast.rawValue
+)!
+ctx.interpolationQuality = .high
+
+// Sample top and bottom edge strips down to a smooth horizontal gradient (eliminates paper-grain streaking).
+func smoothEdgeBand(y: Int, bandHeight: Int) -> CGImage {
+    let strip = sourceCG.cropping(to: CGRect(x: 0, y: y, width: srcW, height: bandHeight))!
+    let smoothW = 48
+    let smoothCtx = CGContext(
+        data: nil,
+        width: smoothW,
+        height: 1,
+        bitsPerComponent: 8,
+        bytesPerRow: smoothW * 4,
+        space: srgb,
+        bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue
+    )!
+    smoothCtx.interpolationQuality = .high
+    smoothCtx.draw(strip, in: CGRect(x: 0, y: 0, width: smoothW, height: 1))
+    return smoothCtx.makeImage()!
 }
-text("Tick & Kin", NSRect(x: 65, y: 515, width: 550, height: 60), size: 28, font: "HelveticaNeue-Bold", ink: 0x293e4a)
-text("Make time.", NSRect(x: 62, y: 355, width: 570, height: 100), size: 76, font: "Georgia", ink: 0x293e4a)
-text("Find your kin.", NSRect(x: 62, y: 265, width: 580, height: 100), size: 76, font: "Georgia-Italic", ink: 0xa3553b)
-text("A cozy focus timer for iPhone & iPad.", NSRect(x: 66, y: 190, width: 530, height: 50), size: 23, font: "HelveticaNeue", ink: 0x596b71)
-NSGraphicsContext.saveGraphicsState()
-NSBezierPath(roundedRect: NSRect(x: 665, y: 50, width: 485, height: 530), xRadius: 80, yRadius: 80).addClip()
-color(0xfaecda).setFill(); NSRect(x: 665, y: 50, width: 485, height: 530).fill()
-let room = NSImage(contentsOfFile: "public/art/window.webp")!
-room.draw(in: NSRect(x: 665, y: 257, width: 485, height: 323))
-let sprite = NSImage(contentsOfFile: "public/art/mochi.webp")!
-sprite.draw(in: NSRect(x: 675, y: 285, width: 465, height: 310), from: NSRect(x: 0, y: 0, width: sprite.size.width / 2, height: sprite.size.height), operation: .sourceOver, fraction: 1)
-color(0xffffff).setFill(); NSBezierPath(roundedRect: NSRect(x: 705, y: 90, width: 405, height: 145), xRadius: 18, yRadius: 18).fill()
-color(0x315d75).setFill(); NSBezierPath(roundedRect: NSRect(x: 725, y: 110, width: 365, height: 105), xRadius: 10, yRadius: 10).fill()
-text("25 : 00", NSRect(x: 766, y: 123, width: 310, height: 80), size: 65, font: "HelveticaNeue-Bold", ink: 0xffffff)
-NSGraphicsContext.restoreGraphicsState()
-try bitmap.representation(using: .png, properties: [:])!.write(to: URL(fileURLWithPath: "public/social.png"))
+
+// CGImage cropping uses top-left origin; CGContext drawing uses bottom-left origin.
+// Fill full top and bottom halves so feathered edges always blend over solid matching tones.
+let topBand = smoothEdgeBand(y: 0, bandHeight: 12)
+let bottomBand = smoothEdgeBand(y: srcH - 12, bandHeight: 12)
+
+ctx.draw(bottomBand, in: CGRect(x: 0, y: 0, width: width, height: height / 2))
+ctx.draw(topBand, in: CGRect(x: 0, y: height / 2, width: width, height: height - height / 2))
+
+// Feather the top and bottom 24px of the studio header with an explicit alpha mask.
+let maskCtx = CGContext(
+    data: nil,
+    width: width,
+    height: drawnH,
+    bitsPerComponent: 8,
+    bytesPerRow: width,
+    space: CGColorSpaceCreateDeviceGray(),
+    bitmapInfo: CGImageAlphaInfo.alphaOnly.rawValue
+)!
+let fade = 24.0 / Double(drawnH)
+let maskGrad = CGGradient(
+    colorsSpace: CGColorSpaceCreateDeviceRGB(),
+    colors: [
+        CGColor(red: 0, green: 0, blue: 0, alpha: 0.0),
+        CGColor(red: 0, green: 0, blue: 0, alpha: 1.0),
+        CGColor(red: 0, green: 0, blue: 0, alpha: 1.0),
+        CGColor(red: 0, green: 0, blue: 0, alpha: 0.0),
+    ] as CFArray,
+    locations: [0.0, fade, 1.0 - fade, 1.0]
+)!
+maskCtx.drawLinearGradient(
+    maskGrad,
+    start: CGPoint(x: 0, y: 0),
+    end: CGPoint(x: 0, y: drawnH),
+    options: []
+)
+let featherMask = maskCtx.makeImage()!
+
+let targetRect = CGRect(x: 0, y: padBottom, width: width, height: drawnH)
+ctx.saveGState()
+ctx.clip(to: targetRect, mask: featherMask)
+ctx.draw(sourceCG, in: targetRect)
+ctx.restoreGState()
+
+let rep = NSBitmapImageRep(cgImage: ctx.makeImage()!)
+try rep.representation(using: .png, properties: [:])!.write(to: URL(fileURLWithPath: "public/social.png"))

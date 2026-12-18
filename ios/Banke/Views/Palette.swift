@@ -89,6 +89,11 @@ struct CompanionTheme {
                 soft = dark ? Color(hex: 0x231d30) : Color(hex: 0xf2ebfd)
                 top = Color(hex: 0xddd2ee); bottom = Color(hex: 0xf8f3ff)
                 edge = Color(hex: 0xaa98c2); hinge = Color(hex: 0xa894bd); digit = Color(hex: 0x514066)
+            case .dawnPatrol:
+                accent = dark ? Color(hex: 0x85dbca) : Color(hex: 0x186659)
+                soft = dark ? Color(hex: 0x192e30) : Color(hex: 0xffefdf)
+                top = Color(hex: 0x16433f); bottom = Color(hex: 0x36796c)
+                edge = Color(hex: 0x103632); hinge = Color(hex: 0xffbf87); digit = Color(hex: 0xfff4dc)
             case .orbitalNightShift:
                 accent = dark ? Color(hex: 0x76ced4) : Color(hex: 0x286f76)
                 soft = dark ? Color(hex: 0x16272e) : Color(hex: 0xe0f3f2)
@@ -126,6 +131,9 @@ struct ClockMaterial {
             self.init(topStart: 0xfaf7ff, bottomStart: 0xe8ddf4, base: 0xc7b7dc,
                       seam: 0xbcaaca, separator: 0x806c97, shadow: 0x66517d, shadowAlpha: 0x28,
                       lightTextShadow: true)
+        case .maris, .wick, .cove:
+            self.init(topStart: 0x29675e, bottomStart: 0x20524c, base: 0x143b36,
+                      seam: 0x103632, separator: 0x457e70, shadow: 0x143b36, shadowAlpha: 0x30)
         case .nova, .orbit, .comet:
             self.init(topStart: 0x2b5966, bottomStart: 0x204b58, base: 0x142f3d,
                       seam: 0x102d3b, separator: 0x568c95, shadow: 0x142f3d, shadowAlpha: 0x30)

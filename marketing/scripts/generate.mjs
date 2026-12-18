@@ -58,8 +58,8 @@ for (const page of pages) {
 <link rel="preload" href="/fonts/Manrope-Bold.ttf" as="font" type="font/ttf" crossorigin>
 <meta property="og:type" content="website"><meta property="og:site_name" content="Tick &amp; Kin"><meta property="og:locale" content="en_US">
 <meta property="og:title" content="${escape(page.title)}"><meta property="og:description" content="${escape(page.description)}"><meta property="og:url" content="${url}">
-<meta property="og:image" content="${origin}/social.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Tick and Kin: a cozy focus timer with Mochi the cat by a sunny window">
-<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${escape(page.title)}"><meta name="twitter:description" content="${escape(page.description)}"><meta name="twitter:image" content="${origin}/social.png"><meta name="twitter:image:alt" content="Tick and Kin: a cozy focus timer with Mochi the cat by a sunny window">
+<meta property="og:image" content="${origin}/social.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Tick and Kin version 1.2: Make room for focus. Three iPhones showing Mochi, Maris in Dawn Patrol, and Luna with Cove the seal.">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${escape(page.title)}"><meta name="twitter:description" content="${escape(page.description)}"><meta name="twitter:image" content="${origin}/social.png"><meta name="twitter:image:alt" content="Tick and Kin version 1.2: Make room for focus. Three iPhones showing Mochi, Maris in Dawn Patrol, and Luna with Cove the seal.">
 <link rel="stylesheet" href="/style.css">
 ${page.kind === 'home' ? '<link rel="stylesheet" href="/timer.css"><script type="module" src="/src/main.js"></script>' : '<script type="module" src="/src/analytics.js"></script>'}
 <script type="application/ld+json">${json({ '@context': 'https://schema.org', '@graph': graph })}</script>

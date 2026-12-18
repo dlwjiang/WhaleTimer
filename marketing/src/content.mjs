@@ -29,6 +29,11 @@ export const companionPacks = [
     { id: 'orbit', name: 'Orbit', role: 'Mission robot', seat: 0.7369, center: 0.5028, top: 0.0304 },
     { id: 'comet', name: 'Comet', role: 'Space courier', seat: 0.7342, center: 0.4995, top: 0.0345 },
   ] },
+  { id: 'dawn-patrol', name: 'Dawn Patrol', room: 'harbor', ledge: 0.6426, companions: [
+    { id: 'maris', name: 'Maris', role: 'Lighthouse keeper', seat: 0.70, center: 0.4872, top: 0.035 },
+    { id: 'wick', name: 'Wick', role: 'Puffin navigator', seat: 0.78, center: 0.4878, top: 0.0517 },
+    { id: 'cove', name: 'Cove', role: 'Harbor seal', seat: 0.78, center: 0.4961, top: 0.0817 },
+  ] },
 ];
 function packCard(companion, pack) {
   // Uniform scaling keeps each seated body on the painted ledge. Wisp has a
@@ -45,7 +50,10 @@ const cta = () => site.appStoreUrl ? `<a class="button" href="${escape(site.appS
 const section = (id, title, content) => `<section id="${id}"><h2>${title}</h2>${content}</section>`;
 
 export function home() {
-  return `<section class="hero wrap" aria-labelledby="hero-heading">
+  return `<section class="studio-banner wrap" aria-label="Tick &amp; Kin version 1.2 showcase">
+    <img src="/art/studio-header.webp" width="2400" height="1029" alt="Tick &amp; Kin version 1.2: Make room for focus. Three iPhones showing Mochi in the sunlit window, Maris in the Dawn Patrol harbor, and Luna in Moonlight Academy, with Cove the seal peeking at the lower right." fetchpriority="high" decoding="async">
+  </section>
+  <section class="hero wrap" aria-labelledby="hero-heading">
     <div class="hero-copy">
       <h1 id="hero-heading">Make time.<br>Find your <em>kin.</em></h1>
       <p class="hero-lede">A cute Pomodoro timer for iPhone and iPad, with illustrated companions to keep you company while you study, read, or work.</p>
@@ -54,7 +62,7 @@ export function home() {
     </div>
     <section id="timer" class="hero-figure" data-web-timer aria-label="Pomodoro timer with Mochi">
     <div class="hero-scene"><div class="timer-art" role="img" aria-label="Mochi, a scarf-wearing cat, sits on a sunny windowsill.">
-      <img class="room" src="/art/window.webp" width="1400" height="933" alt="" fetchpriority="high">
+      <img class="room" src="/art/window.webp" width="1400" height="933" alt="">
       ${sprite('mochi', 'eager')}
       </div><div class="preview-clock"><div class="clock-label"><span data-timer-phase>Focus</span><span data-timer-status>Ready</span></div>
         <div id="timer-display" data-timer-display role="timer" aria-label="Time remaining" aria-live="off"><span class="sr-only">25:00</span><div class="digits" aria-hidden="true"><span>2</span><span>5</span><b>:</b><span>0</span><span>0</span></div></div>
@@ -80,7 +88,7 @@ export function home() {
       ['pip', 'study', 'Pip', 'A botanist in the study'],
       ['pebble', 'river', 'Pebble', 'An otter by the river'],
     ].map(([id, room, name, role]) => `<article class="companion-card"><div class="companion-art ${id}" role="img" aria-label="${name}, ${role.toLowerCase()}"><img class="room" src="/art/${room}.webp" alt="" width="900" height="600" loading="lazy">${sprite(id)}</div><div class="companion-info"><h3>${name}</h3><p>${role}</p></div></article>`).join('')}</div>
-    <div class="pack-collection"><div class="section-heading"><h2>Companion packs</h2><p>Optional one-time purchases.</p></div>
+    <div class="pack-collection"><div class="section-heading"><h2>Companion packs</h2><p>Choose one pack or get all 12 companions with the Four-Pack Collection. Pay once.</p></div>
       ${companionPacks.map((pack) => `<section class="companion-pack" aria-labelledby="${pack.id}"><h3 id="${pack.id}">${pack.name}</h3><div class="companion-grid">${pack.companions.map((companion) => packCard(companion, pack)).join('')}</div></section>`).join('')}
     </div>
   </div></section>
@@ -103,7 +111,7 @@ export function privacy() {
 export function terms() {
   return `  ${section('provider', '1. Provider and scope', `<p>Tick & Kin and this website are provided by ${escape(site.publisher)}. Contact ${email} with questions about these terms.</p><p>These terms describe the website and our product-specific practices. The app’s license is governed by <a href="https://www.apple.com/legal/internet-services/itunes/dev/stdeula/">Apple’s Standard Licensed Application End User License Agreement (Standard EULA)</a>, unless a separate custom license is displayed for the app in the App Store. These terms do not replace that license or override rights you have under applicable consumer law.</p>`)}
   ${section('purpose', '2. Using Tick & Kin', '<p>Tick & Kin is a personal focus and break timer with illustrated companions. You choose your session lengths and when to start, pause, or reset. It is a general productivity tool, not medical advice, treatment, or a safety-critical alarm.</p><p>Use the app and website lawfully, respect others’ rights, and do not interfere with their operation or security. Your use of the app is also subject to the usage rights and restrictions in its applicable license.</p>')}
-  ${section('purchases', '3. Optional purchases', '<p>The timer, supported languages, and the Mochi, Pip, and Pebble companions are included free. Additional companion packs are optional one-time in-app purchases, not recurring subscriptions. Prices, currencies, taxes, and availability are shown by Apple before you confirm a purchase.</p><p>The three-pack collection includes Midnight Café, Moonlight Academy, and Orbital Night Shift. It does not promise access to future packs. Purchases can be restored with the same Apple Account through the app’s Restore Purchases option, subject to Apple’s purchase records and policies.</p><p>Apple processes payments and handles eligible refund requests. You can request assistance through <a href="https://reportaproblem.apple.com/">Apple’s purchase support</a>. Any statutory refund or consumer rights remain unaffected.</p>')}
+  ${section('purchases', '3. Optional purchases', '<p>The timer, supported languages, and the Mochi, Pip, and Pebble companions are included free. Additional companion packs are optional one-time in-app purchases, not recurring subscriptions. Prices, currencies, taxes, and availability are shown by Apple before you confirm a purchase.</p><p>The Four-Pack Collection includes Midnight Café, Moonlight Academy, Orbital Night Shift, and Dawn Patrol. Existing collection owners get Dawn Patrol when they update the app. It does not promise access to future packs. Purchases can be restored with the same Apple Account through the app’s Restore Purchases option, subject to Apple’s purchase records and policies.</p><p>Apple processes payments and handles eligible refund requests. You can request assistance through <a href="https://reportaproblem.apple.com/">Apple’s purchase support</a>. Any statutory refund or consumer rights remain unaffected.</p>')}
   ${section('availability', '4. Availability and reminders', `<p>We aim to keep the app useful and the website accurate, but features may change with updates, device capabilities, or operating-system changes. Notifications may be delayed or silenced by device settings, Focus modes, or the operating system. Do not rely on Tick & Kin for critical reminders.</p><p>${site.appStoreUrl ? `App Store availability depends on device and region; see the <a href="${escape(site.appStoreUrl)}">App Store listing</a> for current compatibility.` : 'App Store availability depends on device, region, and release status. The website will link to the App Store when a listing is available.'} The free browser timer runs independently of the app; it does not sync sessions or purchases. App layouts may vary by device.</p>`)}
   ${section('ownership', '5. Artwork and intellectual property', '<p>The app, website, branding, and illustrations are protected by applicable intellectual-property laws. Using them does not transfer ownership or grant a right to redistribute or sell the artwork. Separately licensed components remain subject to their respective licenses.</p>')}
   ${section('privacy', '6. Privacy', '<p>Our <a href="/privacy/">Privacy Policy</a> explains local app storage, Apple purchases, website analytics and delivery, and information you provide when contacting support.</p>')}

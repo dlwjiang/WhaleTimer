@@ -2,9 +2,11 @@
 
 Released on the [App Store](https://apps.apple.com/us/app/tick-kin/id6833866597).
 
-**v1.0.1 (build 2):** [release preparation and remaining steps](Release/1.0.1/next-steps.txt), [build verification](Release/1.0.1/verification.json), and [release notes](Release/1.0.1/whats-new.json). This update includes the timer, audio, input and appearance fixes; Apple verification and the TestFlight purchase check remain release gates.
+**1.2.0 (build 1)** · [Marketing kit](Release/1.2.0/README.md) · [Verification](Release/1.2.0/verification.json) · [English release notes](Release/1.2.0/whats-new-en.txt)
 
-**v1.0 release handoff:** [asset gallery](Release/1.0/index.html), [submission checklist](Release/1.0/SUBMISSION.md), and [current audit](Release/1.0/AUDIT.md). Local release checks are complete; Apple account/product setup, signing and the owner’s TestFlight/hardware checks remain. Older verification notes describe earlier builds.
+The [1.1.0 candidate handoff](Release/1.1.0/README.md) contains the refresh purchase setup, localization drafts and device checklist. Use the archive and IPA named in the 1.2.0 verification record for this release.
+
+Earlier releases · [1.0.1](Release/1.0.1/next-steps.txt) · [1.0](Release/1.0/index.html)
 
 A native, offline SwiftUI companion Pomodoro app inspired by the web timer. The free starter set is **Mochi**, a cream desk cat, **Pip**, a botanical apprentice, and **Pebble**, a gentle river otter. This is an independent iOS target; the web app is unchanged.
 
@@ -28,7 +30,7 @@ English was selected by the user; the other names adapt the warm time-and-compan
 
 ## Visual direction
 
-The native screen keeps the web app’s pixel companions, original hourglass brand mark, translucent controls, circular carousel arrows, and mechanical split-flap clock. Phone and iPad use 24 custom room backgrounds composed for their portrait and landscape screens; live characters stand on the illustrated floor. The paper texture remains available for secondary screens, and the mark is reused from `public/brand/`. The blue and warm scholarly material colors follow `src/character-theme.css`, and the buttons follow `src/timer-action.css`. Native translucent materials approximate the web glass treatment; the web refraction shader is not ported.
+The native screen keeps the web app’s pixel companions, original hourglass brand mark, translucent controls, circular carousel arrows, and mechanical split-flap clock. Seven rooms share a seated layout across phone, iPad and Duo. Each companion has four poses with a consistent seat position and a calibrated size. The paper texture remains available for secondary screens, and the mark is reused from `public/brand/`. The blue and warm scholarly material colors follow `src/character-theme.css`, and the buttons follow `src/timer-action.css`. Native translucent materials approximate the web glass treatment; the web refraction shader is not ported.
 
 Mochi, Pip and Pebble are the three free pixel-art companions. Swipe horizontally or use the arrows to switch companion and palette. The main scene stays focused on the companion and clock; there is no task or intention input. Screenshots are in `Verification/`.
 
@@ -69,7 +71,7 @@ On iOS 27.1, actual active `.division` reserved regions select the folded layout
 
 The outer screen keeps the primary timer action visible at normal text size. Unfolding reveals a wider study corner; folding preserves the selected companion, phase, and deadline. In a tabletop pose the intended interaction is a companion above and stable controls below; in a book pose they sit on opposite pages.
 
-Tabletop mode uses dedicated illustrations for all twelve companions. The header shares the top row with the native status controls when space allows, leaving their right-hand lane clear; narrow and accessibility layouts retain a separate safe-area row. The artwork extends behind the header and status area, with the measured bottom edges of the ledges aligned to the horizontal division; paws and boots extend below it, and the live timer begins beneath the artwork. These scenes are static illustrations with live floating speech, carousel browsing among available companions, and timer controls. The images contain no baked-in UI. The upper-left name/dot panel is removed in tabletop mode; arrows and swipes still switch companions. The timer uses the lower pane’s width with larger cards instead of the previous 132-point cap. Book mode and the outer screen retain the original layout.
+Tabletop mode uses dedicated illustrations for all fifteen companions. The header shares the top row with the native status controls when space allows, leaving their right-hand lane clear; narrow and accessibility layouts retain a separate safe-area row. The artwork extends behind the header and status area, with the measured bottom edges of the ledges aligned to the horizontal division; paws and boots extend below it, and the live timer begins beneath the artwork. These scenes are static illustrations with live floating speech, carousel browsing among available companions, and timer controls. The images contain no baked-in UI. The upper-left name/dot panel is removed in tabletop mode; arrows and swipes still switch companions. The timer uses the lower pane’s width with larger cards instead of the previous 132-point cap. Book mode and the outer screen retain the original layout.
 
 For a quick simulator check, edit the **BankeStoreKit** scheme → **Run → Arguments**, add `-preview-tabletop` under **Arguments Passed On Launch**, then run on iPhone Duo (or an iPad simulator). This Debug-only argument forces the tabletop composition without requiring a fold gesture. Use the companion arrows to switch between Mochi, Pip and Pebble, tap them to check floating speech, and start/pause the real timer. Remove the argument to test automatic fold-driven layout changes.
 
@@ -84,9 +86,9 @@ Apple references consulted:
 
 ## Assets
 
-`Design/` contains the exact generation prompts, original sheets, extracted poses, extraction manifests, and contact sheets. The original companions, app icon, nine paid companion sheets, and three paid background paintings were made with the built-in image generator. Paid characters use the free originals as style references, without the prior branded characters. The transparent sprites in `Banke/Assets.xcassets` are the runtime copies. The clicks and two-strike bell are rendered from `src/audio.js` recipes by `Scripts/make_effects.py`; no external recording is used.
+`Design/` contains the exact generation prompts, original sheets, extracted poses, extraction manifests, and contact sheets. The [refresh review](Verification/PerchedRooms/README.md) covers all 60 poses, seven rooms and widget crops. Paid characters use the free originals as style references, without the prior branded characters. The transparent sprites in `Banke/Assets.xcassets` are the runtime copies. The clicks and two-strike bell are rendered from `src/audio.js` recipes by `Scripts/make_effects.py`; no external recording is used.
 
-The live companion scene uses the twelve registered `duo-sprite-*` idle/poked sheets on every display through one `CompanionArtwork` renderer. Phone, iPad and Duo vary only sprite geometry and room composition. The original twelve `*-pixel/` extractions remain as source history; their source sheets and exact prompts are saved alongside the first illustrated versions. The built-in image generator redrew the original characters, and the extraction utility produced matching transparent canvases. Mochi has clean extraction flags. Pip’s happy cell has an edge-alpha flag; visual inspection of the source and extracted sprite shows the hat, sprout and boots intact. The main scene switches to the dedicated poked cell for two seconds after a tap, independently of timer completion or speaking. All layouts share that timing, the carousel transition and mouth-anchored speech. Storefront and Settings previews reuse the same seated idle/poked sprites and painted shelves. Art and names remain production prototypes, not trademark/name clearance.
+All fifteen companions use the [refreshed artwork](Design/DuoLayers/Refresh/) and [seven shared rooms](Verification/PerchedRooms/README.md). Each 2×2 sheet contains idle, focus, rest and happy in reading order. Focus sessions use the working pose while running. Pauses and breaks use rest. Completed sessions, greetings and active speech use happy. The shop previews all four poses. Widgets and Live Activities share the same timer rules and use dedicated portraits and circular avatars. The original pixel sheets and earlier two-expression art remain in Design for reference.
 
 ## Verification
 
@@ -98,12 +100,13 @@ Mochi, Pip and Pebble, all timer features, and language support remain free. All
 
 | Pack | Companions | Scenes | Suggested US price |
 | --- | --- | --- | --- |
-| Midnight Café | Jun, the barista; Bean, the café cat; Maple, the red-panda baker | Café room + three Duo café scenes | $3.99 once |
-| Moonlight Academy | Luna, the scholar; Atlas, the owl; Wisp, the moth librarian | Library room + three Duo library scenes | $3.99 once |
-| Orbital Night Shift | Nova, the astronaut; Orbit, the robot; Comet, the rabbit courier | Orbital study room + three Duo console scenes | $3.99 once |
-| Three-Pack Collection | All nine above | All included scenes above | $8.99 once |
+| Midnight Café | Jun, the barista; Bean, the café cat; Maple, the red-panda baker | Café | $3.99 once |
+| Moonlight Academy | Luna, the scholar; Atlas, the owl; Wisp, the moth librarian | Library | $3.99 once |
+| Orbital Night Shift | Nova, the astronaut; Orbit, the robot; Comet, the rabbit courier | Orbital study | $3.99 once |
+| Dawn Patrol | Maris the lighthouse keeper, Wick the puffin navigator and Cove the harbor seal | Sunrise harbor | $3.99 once |
+| Four-Pack Collection | All 12 paid companions | All four pack scenes | $8.99 once |
 
-Each character previews its seated idle and happy expressions. Existing pack and collection purchases include their new companion without a second purchase; the product identifiers are unchanged. Each pack includes matching clock/control colors. Settings → **Companion packs** opens the storefront. Preview both seated expressions and the companion voice before purchasing; previews do not change the active timer or unlock selection. The main carousel and its dots show only free or owned companions. All twelve companions remain in Settings, where unowned companions use muted artwork and lock labels and open the matching pack. The collection is hidden after any individual purchase to avoid overlapping charges. It includes these three packs, not future packs.
+The shop previews idle, focus, rest and happy poses and the companion voice. Existing collection owners receive Dawn Patrol when they update or restore. Owning any individual pack hides the four-pack offer to prevent overlapping purchases. Maris, Wick and Cove currently use the existing Wisp, Atlas and Pebble recordings and matching greetings respectively. The full pack uses the same verified offline audio in all supported languages.
 
 StoreKit 2 supplies localized prices and verified non-consumable entitlements. The app listens for external approval/refund updates, restores purchases explicitly, and refreshes access on foreground. Revoking the selected character returns to Mochi without resetting the timer. Existing verified StoreKit entitlements work offline; buying and restoring need the App Store. No local saved Boolean unlocks content.
 
@@ -119,7 +122,7 @@ xcodebuild -project ios/Banke.xcodeproj -scheme BankeStoreKit \
 
 `PurchaseTests/` runs against Apple’s local StoreKit service. `Tests/` remains a standalone Swift package for the timer/catalog core. See [pricing and release setup](Commerce/README.md) for product IDs, rationale, and the remaining App Store Connect work.
 
-Distribution signing, live App Store product configuration, App Store submission, native-speaker release review, cloud sync, widgets, and Live Activities remain outside this implementation.
+The app and widget extension share timer state through the app group. Check widgets, Live Activities, reminders and purchases on a physical device before release. Cloud sync is outside this implementation.
 
 ## Voices and localization workflow
 
@@ -139,7 +142,7 @@ Run `verify_release_resources.py --audio-root ios/Verification/SelectedEngineVoi
 
 A fresh focus starts after its spoken 3–2–1/go cues; breaks and ordinary pause/resume start directly. An interrupted opening replays its countdown on resume. Pause/reset/backgrounding cancel unfinished starts. The last five seconds have one cue per displayed second; delayed ticks skip stale numbers. The header mute and Settings sound switch control all voices, effects, previews and reminder bells together. Legacy per-channel preferences are removed while the master mute is preserved. Foreground sound uses the playback category with mixing, so it works in silent mode without interrupting other audio; media volume and the selected output route still apply. Audio activation is renewed for playback after suspension, and interruption recovery never replays old cues; captions remain visible while muted. Foreground completion uses the bell and phase-specific speech. Background reminders use the same bell through iOS notifications.
 
-`Scripts/verify_voices.py` uses local Whisper to flag transcript mismatches. It is a diagnostic, not proof of native accent, acting quality or naturalness. Full countdown performances are recognized, split at word boundaries, then checked again as the actual encoded five-to-one sequence. `selected_voice_pipeline.py --only 1,2,3,4,5 --retake 1 --countdown-recognizer medium` retries selected countdown sets with the same approved voice method and natural timing. The resource check validates all encoded countdowns and decodes every bundled clip. Native-speaker review remains a release check. The current four-pose artwork uses a happy speaking reaction, **not the web character-specific mouth overlays/lip sync**. See `Verification/MIGRATION.md` for the explicit parity audit and remaining checks.
+`Scripts/verify_voices.py` uses local Whisper to flag transcript mismatches. It is a diagnostic, not proof of native accent, acting quality or naturalness. Full countdown performances are recognized, split at word boundaries, then checked again as the actual encoded five-to-one sequence. `selected_voice_pipeline.py --only 1,2,3,4,5 --retake 1 --countdown-recognizer medium` retries selected countdown sets with the same approved voice method and natural timing. The resource check validates all encoded countdowns and decodes every bundled clip. Native-speaker review remains a release check. Session state and taps drive the four poses. Speech alone leaves the pose unchanged throughout a countdown. See `Verification/MIGRATION.md` for the explicit parity audit and remaining checks.
 
 
 Open [the offline voice audition page](Verification/voices.html) directly in a browser to listen to all 1,248 recordings. It reads neighboring bundled files and needs no server or network. Choose a companion and spoken language, then play any cue. Transcript differences are shown for listening review, including ordinary Japanese spelling and Chinese homophone differences.
@@ -155,7 +158,7 @@ The synthesis tools require local Qwen3-TTS VoiceDesign/Base and VoxCPM2 models,
 
 ### Automatic shelf composition
 
-`ShelfComposition` calculates one sprite frame from the actual window/stage dimensions and the painted shelf coordinate. `ShelfCharacterMetrics` stores each character's sitting landmark, optical weight, and comfortable display height once. Idle and poked frames use the same geometry. Phone, Max, iPad, mini, and Duo all use this solver; no hardware-name lookup, tuning preferences, or per-device character transforms remain.
+`ShelfComposition` calculates one sprite frame from the actual window/stage dimensions and the painted shelf coordinate. `ShelfCharacterMetrics` stores each character's sitting landmark, optical weight, and comfortable display height once. All four poses share the same geometry. Phone, Max, iPad, mini, and Duo all use this solver; no hardware-name lookup, tuning preferences, or per-device character transforms remain.
 
 The shared portrait/landscape rules preserve the confirmed shelf positions. In Duo hinge mode the room's lower edge tracks the hinge while its painted upper seat surface provides the character's sitting coordinate. For every layout: `sprite.minY + sprite.height * seatY == paintedShelfY`. Width, headroom, and hanging feet constrain the fit without stretching the sprite. Aspect-based blending is continuous rather than keyed to device families.
 

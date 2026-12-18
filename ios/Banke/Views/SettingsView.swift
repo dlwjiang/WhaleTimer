@@ -917,6 +917,14 @@ private struct CalibratedDurationSlider: View {
                             onLiveChange(nil)
                             onCommit(finalMin)
                         },
+                        onDragCancelled: {
+                            isDragging = false
+                            lastHapticMinute = nil
+                            withAnimation(snapAnimation) {
+                                thumbPosition = scale.position(for: Double(value))
+                            }
+                            onLiveChange(nil)
+                        },
                         onTap: { fraction in
                             let target = scale.minutes(for: fraction)
                             jumpTo(minutes: target)
@@ -1021,6 +1029,7 @@ private struct HorizontalTrackTouchOverlay: UIViewRepresentable {
     let onDragBegan: (Double) -> Void
     let onDragChanged: (Double) -> Void
     let onDragEnded: (Double) -> Void
+    let onDragCancelled: () -> Void
     let onTap: (Double) -> Void
 
     func makeCoordinator() -> Coordinator { Coordinator(self) }
@@ -1072,8 +1081,10 @@ private struct HorizontalTrackTouchOverlay: UIViewRepresentable {
                 parent.onDragBegan(frac)
             case .changed:
                 parent.onDragChanged(frac)
-            case .ended, .cancelled, .failed:
+            case .ended:
                 parent.onDragEnded(frac)
+            case .cancelled, .failed:
+                parent.onDragCancelled()
             default:
                 break
             }

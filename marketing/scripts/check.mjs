@@ -65,7 +65,7 @@ assert(!sitemap.includes('404.html'));
 assert((await readFile(resolve(root, 'robots.txt'), 'utf8')).includes(`Sitemap: ${site.origin}/sitemap.xml`));
 const social = await readFile(resolve(root, 'social.png'));
 assert.equal(social.readUInt32BE(16), 1200); assert.equal(social.readUInt32BE(20), 630);
-for (const asset of ['social.png', 'art/window.webp', 'art/mochi.webp']) assert((await stat(resolve(root, asset))).size < 600_000, `${asset} exceeds image budget`);
+for (const asset of ['social.png', 'art/studio-header.webp', 'art/window.webp', 'art/mochi.webp']) assert((await stat(resolve(root, asset))).size < 600_000, `${asset} exceeds image budget`);
 const cssFiles = [...home.matchAll(/href="([^"]+\.css)"/g)].map((m) => m[1]);
 for (const cssFile of cssFiles) {
   const css = await readFile(resolve(root, `.${cssFile}`), 'utf8');

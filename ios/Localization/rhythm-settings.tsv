@@ -1,0 +1,14 @@
+Quick	クイック	빠르게	快速	快速	Rápido	Rápido	Rapide	Kurz
+Off	オフ	꺼짐	已关闭	已關閉	Desactivado	Desativado	Désactivé	Aus
+Between focus sessions	集中セッションの合間に	집중 세션 사이에	专注时段之间	專注時段之間	Entre sesiones de enfoque	Entre sessões de foco	Entre les sessions de concentration	Zwischen Fokusphasen
+After 4 focus sessions	集中セッション4回ごとに	집중 세션 4회 후	每4次专注后	每4次專注後	Tras 4 sesiones de enfoque	Após 4 sessões de foco	Après 4 sessions de concentration	Nach 4 Fokusphasen
+Off · after 4 focus sessions	オフ・集中4回ごと	꺼짐 · 집중 4회 후	已关闭 · 每4次专注后	已關閉 · 每4次專注後	Desactivado · tras 4 sesiones	Desativado · após 4 sessões	Désactivé · après 4 sessions	Aus · nach 4 Fokusphasen
+Running and paused sessions keep their remaining time.	進行中や一時停止中のセッションは残り時間をそのまま保ちます。	진행 중이거나 일시 정지된 세션은 남은 시간을 그대로 유지합니다.	进行中或已暂停的时段会保留剩余时间。	進行中或已暫停的時段會保留剩餘時間。	Las sesiones activas o en pausa conservan su tiempo restante.	Sessões em andamento ou pausadas mantêm o tempo restante.	Les sessions en cours ou en pause conservent leur temps restant.	Laufende und pausierte Sitzungen behalten ihre verbleibende Zeit.
+4-session cycle	4セッションのサイクル	4세션 사이클	4段专注周期	4段專注週期	Ciclo de 4 sesiones	Ciclo de 4 sessões	Cycle de 4 sessions	4-Phasen-Zyklus
+%lldh %lldm	%lld時間%lld分	%lld시간 %lld분	%lld小时%lld分钟	%lld小時%lld分鐘	%lld h %lld min	%lldh %lldmin	%lld h %lld min	%lld Std. %lld Min.
+%lldh	%lld時間	%lld시간	%lld小时	%lld小時	%lld h	%lldh	%lld h	%lld Std.
+4× Focus	集中 ×4	집중 ×4	专注 ×4	專注 ×4	4× Enfoque	4× Foco	4× Concentration	4× Fokus
+Short	短	짧은 휴식	短休	短休	Corto	Curta	Courte	Kurz
+Long	長	긴 휴식	长休	長休	Largo	Longa	Longue	Lang
+Decrease %@	%@を減らす	%@ 줄이기	减少%@	減少%@	Reducir %@	Diminuir %@	Diminuer %@	%@ verringern
+Increase %@	%@を増やす	%@ 늘리기	增加%@	增加%@	Aumentar %@	Aumentar %@	Augmenter %@	%@ erhöhen

@@ -38,6 +38,8 @@ final class PurchaseStore: ObservableObject {
     private let defaults: UserDefaults
     private let pendingKey = "banke.pendingProducts.v1"
     private var updatesTask: Task<Void, Never>?
+    private var latestRefreshTask: Task<Void, Never>?
+    private var latestRefreshTaskID: Int?
     private var refreshVersion = 0
     private var started = false
     private var isProductLoadMessage = false
@@ -65,7 +67,7 @@ final class PurchaseStore: ObservableObject {
                 await self?.handle(result)
             }
         }
-        await refreshEntitlements()
+        await ensureEntitlementsLoaded()
         await loadProducts()
     }
 
@@ -91,38 +93,60 @@ final class PurchaseStore: ObservableObject {
         }
     }
 
+    func ensureEntitlementsLoaded() async {
+        while !hasLoadedEntitlements && !Task.isCancelled {
+            if let task = latestRefreshTask {
+                await task.value
+            } else {
+                await refreshEntitlements()
+            }
+        }
+    }
+
     func refreshEntitlements() async {
         refreshVersion += 1
         let version = refreshVersion
-        var owned = Set<String>()
-        for await result in Transaction.currentEntitlements {
-            guard case .verified(let transaction) = result,
-                  transaction.productType == .nonConsumable,
-                  CompanionPack.productIDs.contains(transaction.productID),
-                  transaction.revocationDate == nil else { continue }
-            owned.insert(transaction.productID)
+        let task = Task { @MainActor [weak self] in
+            guard let self else { return }
+            defer {
+                if self.latestRefreshTaskID == version {
+                    self.latestRefreshTask = nil
+                    self.latestRefreshTaskID = nil
+                }
+            }
+            var owned = Set<String>()
+            for await result in Transaction.currentEntitlements {
+                guard case .verified(let transaction) = result,
+                      transaction.productType == .nonConsumable,
+                      CompanionPack.productIDs.contains(transaction.productID),
+                      transaction.revocationDate == nil else { continue }
+                owned.insert(transaction.productID)
+            }
+            guard version == self.refreshVersion else { return }
+            var nextPending = self.pendingProductIDs.subtracting(owned)
+            if owned.contains(CompanionPack.collectionProductID) {
+                nextPending.subtract(CompanionPack.collectionMembers)
+            } else if !CompanionPack.shouldOfferCollection(owned: owned) {
+                nextPending.remove(CompanionPack.collectionProductID)
+            }
+            if self.ownedProductIDs != owned { self.ownedProductIDs = owned }
+            if !self.hasLoadedEntitlements { self.hasLoadedEntitlements = true }
+            if self.pendingProductIDs != nextPending {
+                self.pendingProductIDs = nextPending
+                self.persistPending()
+            }
+            self.access.update(ownedProductIDs: owned, hasLoadedEntitlements: true)
+            self.syncOwnedMirror(owned)
         }
-        guard version == refreshVersion else { return }
-        var nextPending = pendingProductIDs.subtracting(owned)
-        if owned.contains(CompanionPack.collectionProductID) {
-            nextPending.removeAll()
-        } else if !CompanionPack.shouldOfferCollection(owned: owned) {
-            nextPending.remove(CompanionPack.collectionProductID)
-        }
-        if ownedProductIDs != owned { ownedProductIDs = owned }
-        if !hasLoadedEntitlements { hasLoadedEntitlements = true }
-        if pendingProductIDs != nextPending {
-            pendingProductIDs = nextPending
-            persistPending()
-        }
-        access.update(ownedProductIDs: owned, hasLoadedEntitlements: true)
-        syncOwnedMirror(owned)
+        latestRefreshTask = task
+        latestRefreshTaskID = version
+        await task.value
     }
 
     func isPendingConflict(_ productID: String) -> Bool {
         pendingProductIDs.contains(productID) ||
-        (productID == CompanionPack.collectionProductID && !pendingProductIDs.isEmpty) ||
-        pendingProductIDs.contains(CompanionPack.collectionProductID)
+        (productID == CompanionPack.collectionProductID && !pendingProductIDs.isDisjoint(with: CompanionPack.collectionMembers)) ||
+        (CompanionPack.collectionMembers.contains(productID) && pendingProductIDs.contains(CompanionPack.collectionProductID))
     }
 
     func purchase(_ productID: String) async {
@@ -132,6 +156,10 @@ final class PurchaseStore: ObservableObject {
             isProductLoadMessage = false
             return
         }
+        purchasingID = productID
+        message = nil
+        isProductLoadMessage = false
+        defer { purchasingID = nil }
         // Pending Ask to Buy is informational because StoreKit sends no event on decline.
         // Refresh entitlements first so an already-approved request unlocks without re-buying.
         if isPendingConflict(productID) {
@@ -142,10 +170,6 @@ final class PurchaseStore: ObservableObject {
         } else if let pack = CompanionPack.allCases.first(where: { $0.productID == productID }), pack.isOwned(in: ownedProductIDs) {
             return
         }
-        purchasingID = productID
-        message = nil
-        isProductLoadMessage = false
-        defer { purchasingID = nil }
         do {
             switch try await product.purchase() {
             case .success(let result): await handle(result)

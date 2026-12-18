@@ -26,6 +26,9 @@ let companions: [CompanionSpec] = [
     CompanionSpec(name: "wisp",   seatY: 0.7133),
     CompanionSpec(name: "nova",   seatY: 0.7192),
     CompanionSpec(name: "orbit",  seatY: 0.7369),
+    CompanionSpec(name: "maris",  seatY: 0.7000),
+    CompanionSpec(name: "wick",   seatY: 0.7800),
+    CompanionSpec(name: "cove",   seatY: 0.7800),
     CompanionSpec(name: "comet",  seatY: 0.7342),
 ]
 
@@ -121,20 +124,21 @@ for spec in companions {
     }
 
     let frameWidth = fullImage.width / 2
-    let frameHeight = fullImage.height
-    guard let frame0 = fullImage.cropping(to: CGRect(x: 0, y: 0, width: frameWidth, height: frameHeight)),
-          let frame1 = fullImage.cropping(to: CGRect(x: frameWidth, y: 0, width: frameWidth, height: frameHeight)),
-          let scan0 = scanAlpha(frame0),
-          let scan1 = scanAlpha(frame1) else {
-        fputs("Failed scanning sprite frames for \(name)\n", stderr)
-        exit(1)
+    let frameHeight = fullImage.height / 2
+    let suffixes = ["", "-focus", "-rest", "-happy"]
+    let poses = suffixes.enumerated().map { index, suffix in
+        let cell = CGRect(x: index % 2 * frameWidth, y: index / 2 * frameHeight,
+                          width: frameWidth, height: frameHeight)
+        guard let image = fullImage.cropping(to: cell), let scan = scanAlpha(image) else {
+            fatalError("Empty sprite: \(name)\(suffix)")
+        }
+        return (suffix: suffix, image: image, scan: scan)
     }
-
-    // Union alpha bounding box across idle + happy keeps seat & scale locked between poses.
-    let minX = min(scan0.minX, scan1.minX)
-    let maxX = max(scan0.maxX, scan1.maxX)
-    let minY = min(scan0.minY, scan1.minY)
-    let maxY = max(scan0.maxY, scan1.maxY)
+    // One shared crop keeps the seat and scale fixed through every transition.
+    let minX = poses.map { $0.scan.minX }.min()!
+    let maxX = poses.map { $0.scan.maxX }.max()!
+    let minY = poses.map { $0.scan.minY }.min()!
+    let maxY = poses.map { $0.scan.maxY }.max()!
     let rawW = maxX - minX + 1
     let rawH = maxY - minY + 1
 
@@ -159,8 +163,6 @@ for spec in companions {
     let seatFraction = max(0.02, min(0.5, seatYFromOutBottom / CGFloat(portraitTargetSize)))
     print(String(format: "case .%@: %.4f", name, seatFraction))
 
-    // Render full-body seated portraits for both idle (frame 0) and happy (frame 1).
-    let poses: [(suffix: String, image: CGImage)] = [("", frame0), ("-happy", frame1)]
     for pose in poses {
         guard let cropped = pose.image.cropping(to: CGRect(x: cropX, y: cropY, width: cropW, height: cropH)),
               let outCtx = CGContext(
@@ -178,55 +180,43 @@ for spec in companions {
         try writeImageset(name: "widget-\(name)\(pose.suffix)", filename: "portrait.png", image: outImage)
     }
 
-    // Compute upper-body (head/face) horizontal bounds from frame 0's top 48% so tails/limbs
-    // never pull the circular avatar crop off-center.
-    let headScanBottom = min(frameHeight - 1, scan0.minY + Int(Double(scan0.maxY - scan0.minY) * 0.48))
+    // Fit the upper silhouette of every pose inside the circular widget mask.
+    // Center on the head rather than the full silhouette (which includes tails).
+    let headBottom = minY + Int(Double(rawH) * 0.44)
     var headMinX = frameWidth, headMaxX = 0
-    for y in scan0.minY...headScanBottom {
-        let row = y * scan0.width * 4
-        for x in scan0.minX...scan0.maxX {
-            if scan0.pixels[row + x * 4 + 3] > 24 {
-                if x < headMinX { headMinX = x }
-                if x > headMaxX { headMaxX = x }
+    for pose in poses {
+        for y in minY...headBottom {
+            for x in minX...maxX where pose.scan.pixels[(y * frameWidth + x) * 4 + 3] > 24 {
+                headMinX = min(headMinX, x)
+                headMaxX = max(headMaxX, x)
             }
         }
     }
-    if headMaxX <= headMinX { headMinX = minX; headMaxX = maxX }
-    let headWidth = headMaxX - headMinX + 1
-    let headCenterX = CGFloat(headMinX + headMaxX) / 2.0
-    // Square bust crop wide enough to include ears/hat/scarf cleanly with slight headroom.
-    let bustSide = max(CGFloat(headWidth) * 1.18, CGFloat(rawH) * 0.54)
-    let bustTopMargin = bustSide * 0.06
-    let bustOriginY = max(0, CGFloat(minY) - bustTopMargin)
-    let bustOriginX = max(0, min(CGFloat(frameWidth) - bustSide, headCenterX - bustSide / 2.0))
-    let bustRect = CGRect(
-        x: bustOriginX.rounded(.down),
-        y: bustOriginY.rounded(.down),
-        width: min(bustSide, CGFloat(frameWidth) - bustOriginX).rounded(.down),
-        height: min(bustSide, CGFloat(frameHeight) - bustOriginY).rounded(.down)
-    )
-
+    let centerX = CGFloat(headMinX + headMaxX + 1) / 2
+    let centerY = CGFloat(minY) + CGFloat(rawH) * 0.32
+    var radius: CGFloat = 1
     for pose in poses {
-        guard let cropped = pose.image.cropping(to: bustRect),
-              let outCtx = CGContext(
-                data: nil,
-                width: avatarTargetSize,
-                height: avatarTargetSize,
-                bitsPerComponent: 8,
-                bytesPerRow: avatarTargetSize * 4,
-                space: colorSpace,
-                bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue
-              ) else { exit(1) }
+        for y in minY...headBottom {
+            for x in headMinX...headMaxX where pose.scan.pixels[(y * frameWidth + x) * 4 + 3] > 24 {
+                radius = max(radius, hypot(CGFloat(x) + 0.5 - centerX, CGFloat(y) + 0.5 - centerY))
+            }
+        }
+    }
+    let half = CGFloat(avatarTargetSize) / 2
+    let avatarScale = (half - 4) / radius
+    let avatarFrame = CGRect(x: half - centerX * avatarScale,
+                             y: half - (CGFloat(frameHeight) - centerY) * avatarScale,
+                             width: CGFloat(frameWidth) * avatarScale,
+                             height: CGFloat(frameHeight) * avatarScale)
+    for pose in poses {
+        guard let outCtx = CGContext(data: nil, width: avatarTargetSize, height: avatarTargetSize,
+            bitsPerComponent: 8, bytesPerRow: avatarTargetSize * 4, space: colorSpace,
+            bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue) else { exit(1) }
         outCtx.interpolationQuality = .high
-        let avScale = min(CGFloat(avatarTargetSize) / CGFloat(cropped.width), CGFloat(avatarTargetSize) / CGFloat(cropped.height))
-        let avW = CGFloat(cropped.width) * avScale
-        let avH = CGFloat(cropped.height) * avScale
-        let avX = (CGFloat(avatarTargetSize) - avW) / 2.0
-        let avY = (CGFloat(avatarTargetSize) - avH) / 2.0
-        outCtx.draw(cropped, in: CGRect(x: avX, y: avY, width: avW, height: avH))
+        outCtx.draw(pose.image, in: avatarFrame)
         guard let outImage = outCtx.makeImage() else { exit(1) }
         try writeImageset(name: "widget-avatar-\(name)\(pose.suffix)", filename: "avatar.png", image: outImage)
     }
 }
 
-print("Generated \(companions.count * 4) widget companion assets in \(targetCatalog.path)")
+print("Generated \(companions.count * 8) widget companion assets in \(targetCatalog.path)")

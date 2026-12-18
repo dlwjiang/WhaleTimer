@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dawn Patrol · Tick &amp; Kin</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f9f4ea;color:#183e42;font:16px system-ui}
+main{display:grid;grid-template-columns:minmax(0,560px) minmax(290px,335px);align-items:center;gap:6vw;max-width:1100px;margin:auto;padding:5vw;min-height:100svh}
+small{font:bold 11px system-ui;text-transform:uppercase;letter-spacing:2px}
+h1{font:normal clamp(40px,6vw,75px)/1 Georgia;margin:16px 0 8px;letter-spacing:-.05em}
+p{margin:0 0 24px}
+.banner{width:100%;border-radius:18px;display:block}
+nav{display:flex;gap:5px;margin:16px 0}
+button{cursor:pointer;border:0;border-radius:14px;background:transparent;font:600 15px system-ui;color:inherit;flex:1;padding:10px 0}
+button:hover{background:#eae3d5}
+[aria-pressed=true]{background:#205655!important;color:white}
+article{position:relative;container-type:inline-size;aspect-ratio:390/844;background:#ffe6cf;border-radius:10cqw;overflow:hidden;box-shadow:0 22px 55px #542d1926;border-radius:36px}
+header,footer{position:absolute;left:5%;width:90%;background:#fff9e9cc;border:1px solid #fff9;border-radius:5cqw;padding:4cqw;backdrop-filter:blur(10px)}
+header{top:7%;font:bold 4cqw system-ui}
+header span{float:right;font-weight:400}
+section{position:absolute;inset:0 0 auto;height:71%;background:url(harbor.png) center/100% 100%}
+section img{position:absolute;bottom:21%;left:50%;transform:translateX(-50%);max-width:62%;height:51%;object-fit:contain;object-position:bottom;filter:drop-shadow(0 5px 3px #56251344)}
+section img.pet{height:36%;max-width:54%}
+section img.sleep{height:27%}
+footer{bottom:10%;font-size:3.5cqw}
+time{display:flex;align-items:center;justify-content:space-between;margin:4cqw 0;font:600 15cqw system-ui}
+b{position:relative;text-align:center;width:21%;background:linear-gradient(#fffbef,#eadbc8 49%,#f8e8da 51%,#fffaf1);box-shadow:0 4px 6px #572e2225;border-radius:2cqw}
+aside{text-align:center;padding:3cqw;background:#205655;color:white;border-radius:3cqw;font-weight:600}
+output{display:block;line-height:1.6;min-height:4em}
+@media(max-width:740px){main{display:block;padding:32px 5vw}article{width:min(100%,335px);margin:24px auto}}
+</style>
+<main><div>
+<small>Tick &amp; Kin / Companion concept</small>
+<h1>Dawn Patrol</h1>
+<p>A quiet start before the harbor wakes.</p>
+<img class="banner" src="pier.png" alt="Maris, Wick and Cove on the pier at sunrise">
+<nav aria-label="Companion"><button>Maris</button><button>Wick</button><button>Cove</button></nav>
+<output></output>
+<small>Preview a pose</small>
+<nav aria-label="Pose"><button>Focus</button><button>Rest</button><button>Happy</button></nav>
+</div>
+<article aria-label="Timer mockup">
+<section><img id="sprite" alt=""></section>
+<header>Tick &amp; Kin <span></span></header>
+<footer><small id="phase"></small><time></time><aside></aside></footer>
+</article></main>
+<script>
+const groups = [...document.querySelectorAll('nav')].map(n=>[...n.children])
+const state=[0,0]
+const lines=[
+ ['Your lighthouse keeper','The lamp’s lit. What’s first?','Tea’s warm. Take a minute.','I saw you finish from up here!'],
+ ['Your puffin navigator','I marked our first stop on the chart.','Wake me when the tide turns.','Right on course!'],
+ ['Your harbor seal','Let’s look at one little thing.','Saving you a warm spot.','I found this one for you!']
+]
+function draw(){
+ const [i,j]=state
+ const [name,pose]=groups.map((buttons,k)=>{
+   buttons.forEach((b,n)=>b.setAttribute('aria-pressed',n===state[k]))
+   return buttons[state[k]].textContent
+ })
+ const img=document.querySelector('#sprite')
+ img.src='sprites/'+name.toLowerCase()+'-'+pose.toLowerCase()+'.png'
+ img.alt=name+' · '+pose
+ img.className=i===2&&j===1?'pet sleep':i?'pet':''
+ document.querySelector('output').innerHTML='<strong>'+lines[i][0]+'</strong><br>“'+lines[i][j+1]+'”'
+ document.querySelector('header span').textContent=name
+ document.querySelector('#phase').textContent=['Focus','Short break','Session complete'][j]
+ document.querySelector('time').innerHTML=[...['25:00','05:00','00:00'][j]].map(c=>c===':'?c:'<b>'+c+'</b>').join('')
+ document.querySelector('aside').textContent=['Start focusing','Start break','Next session'][j]
+}
+groups.forEach((buttons,k)=>buttons.forEach((b,n)=>b.onclick=()=>{state[k]=n;draw()}))
+draw()
+</script>
+</html>

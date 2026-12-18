@@ -28,23 +28,21 @@ struct BankeTimerProvider: TimelineProvider {
 
     func getSnapshot(in context: Context, completion: @escaping (BankeTimerEntry) -> Void) {
         let now = Date()
-        completion(BankeTimerEntry(date: now, snapshot: SharedStorage.readSnapshot().normalized(at: now)))
+        completion(BankeTimerEntry(date: now, snapshot: SharedStorage.readNormalizedSnapshot(at: now)))
     }
 
     func getTimeline(in context: Context, completion: @escaping (Timeline<BankeTimerEntry>) -> Void) {
         let now = Date()
-        let snapshot = SharedStorage.readSnapshot().normalized(at: now)
+        let snapshot = SharedStorage.readNormalizedSnapshot(at: now)
         var entries = [BankeTimerEntry(date: now, snapshot: snapshot)]
 
-        if snapshot.isRunning, let deadline = snapshot.deadline, deadline > now {
+        if snapshot.isRunning, let deadline = snapshot.effectiveDeadline(at: now), deadline > now {
             let remaining = deadline.timeIntervalSince(now)
-            // Schedule exact boundary entries so 5-tile H:MM:SS -> 4-tile MM:SS and
-            // 10:00 -> 09:59 (leading zero tile) transition seamlessly without glyph shift.
+            // Schedule a clean transition from 5-tile H:MM:SS to 4-tile MM:SS once
+            // the displayed countdown drops below 1:00:00. Leading-zero minutes
+            // (10:00 -> 09:59) are handled continuously inside WidgetFlipClock.
             if remaining > 3599 {
                 entries.append(BankeTimerEntry(date: deadline.addingTimeInterval(-3599), snapshot: snapshot))
-            }
-            if remaining > 599 {
-                entries.append(BankeTimerEntry(date: deadline.addingTimeInterval(-599), snapshot: snapshot))
             }
             let completedSnapshot = TimerWidgetSnapshot(
                 phase: snapshot.phase,
@@ -99,10 +97,10 @@ struct BankeTimerWidgetView: View {
 
     private var statusBadge: String {
         switch snapshot.status {
-        case .running: return phaseLabel
+        case .running, .preparing: return phaseLabel
         case .paused, .preparationPaused: return L10n.text("Paused")
         case .complete: return L10n.text("Complete")
-        case .ready, .preparing: return L10n.text("Ready")
+        case .ready: return L10n.text("Ready")
         }
     }
 
@@ -112,14 +110,14 @@ struct BankeTimerWidgetView: View {
     }
 
     private var activeProgressRange: ClosedRange<Date>? {
-        guard snapshot.isRunning, let deadline = snapshot.deadline,
+        guard snapshot.isRunning, let deadline = snapshot.effectiveDeadline(at: entry.date),
               deadline > entry.date, snapshot.duration > 0 else { return nil }
         let start = min(entry.date, deadline.addingTimeInterval(-snapshot.duration))
         return start...deadline
     }
 
     private var actionTitle: String {
-        if snapshot.isRunning { return L10n.text("Pause") }
+        if snapshot.isActive { return L10n.text("Pause") }
         if snapshot.status == .paused || snapshot.status == .preparationPaused { return L10n.text("Resume") }
         return L10n.text("Start")
     }
@@ -127,7 +125,7 @@ struct BankeTimerWidgetView: View {
     @ViewBuilder
     private func countdownText(size: CGFloat, alignment: TextAlignment = .center) -> some View {
         let font = Font.custom("Manrope-Bold", size: size)
-        if snapshot.isRunning, let deadline = snapshot.deadline, deadline > entry.date {
+        if snapshot.isRunning, let deadline = snapshot.effectiveDeadline(at: entry.date), deadline > entry.date {
             Text(timerInterval: entry.date...deadline, countsDown: true)
                 .font(font)
                 .monospacedDigit()
@@ -142,7 +140,7 @@ struct BankeTimerWidgetView: View {
     }
 
     private var activeDeadline: Date? {
-        guard snapshot.isRunning, let deadline = snapshot.deadline, deadline > entry.date else { return nil }
+        guard snapshot.isRunning, let deadline = snapshot.effectiveDeadline(at: entry.date), deadline > entry.date else { return nil }
         return deadline
     }
 
@@ -150,8 +148,8 @@ struct BankeTimerWidgetView: View {
         max(0, Int(ceil(snapshot.effectiveRemaining(at: entry.date))))
     }
 
-    private var usesHappyPose: Bool {
-        snapshot.status == .complete || snapshot.phase != .focus
+    private var companionPose: CompanionPose {
+        .resolve(phase: snapshot.phase, status: snapshot.status)
     }
 
     private var smallWidget: some View {
@@ -173,7 +171,7 @@ struct BankeTimerWidgetView: View {
                 VStack(alignment: .leading, spacing: 0) {
                     VStack(alignment: .leading, spacing: 6) {
                         HStack(alignment: .center, spacing: 8) {
-                            companionAvatar(size: 38, happy: usesHappyPose)
+                            companionAvatar(size: 38, pose: companionPose)
                             VStack(alignment: .leading, spacing: 1) {
                                 Text(snapshot.companion.name)
                                     .font(.custom("Manrope-Bold", size: 13))
@@ -208,7 +206,7 @@ struct BankeTimerWidgetView: View {
                         cyclePips(filled: filledDots, pipWidth: 11, height: 3.5)
                         Spacer(minLength: 0)
                         Button(intent: ToggleTimerIntent()) {
-                            Image(systemName: snapshot.isRunning ? "pause.fill" : "play.fill")
+                            Image(systemName: snapshot.isActive ? "pause.fill" : "play.fill")
                                 .font(.system(size: 11, weight: .bold))
                                 .foregroundStyle(.white)
                                 .frame(width: 26, height: 26)
@@ -244,12 +242,13 @@ struct BankeTimerWidgetView: View {
             let seatFraction = accent.widgetSeatFromBottom
             // Seat rests back onto the horizontal top deck (flush companions sit near deck center;
             // dangling-leg companions sit near the front edge so legs hang naturally over the lip).
-            let seatBackInset: CGFloat = seatFraction < 0.12 ? 4.5 : 2.0
+            let seatBackInset: CGFloat = snapshot.companion == .bean || snapshot.companion == .atlas ? 4.5 : 2.0
             let seatYFromBottom = shelfTopFromBottom + seatBackInset
             let maxAbove = max(60, geo.size.height - seatYFromBottom - 8)
             let maxBelow = max(12, seatYFromBottom - 5)
+            // Portraits are tightly cropped, so restore the same relative scale as the room.
             let portraitSize = min(
-                118,
+                118 * (snapshot.companion.shelfScaleLimit?.fraction ?? 1),
                 maxAbove / max(0.5, 1.0 - seatFraction),
                 maxBelow / max(0.01, seatFraction)
             )
@@ -283,7 +282,7 @@ struct BankeTimerWidgetView: View {
                 }
 
                 // Companion seated directly on the desk top with legs dangling over the front lip.
-                Image(accent.portrait(happy: usesHappyPose))
+                Image(accent.portrait(pose: companionPose))
                     .resizable()
                     .interpolation(.high)
                     .scaledToFit()
@@ -336,7 +335,7 @@ struct BankeTimerWidgetView: View {
                         Button(intent: ToggleTimerIntent()) {
                             Label(
                                 actionTitle,
-                                systemImage: snapshot.isRunning ? "pause.fill" : "play.fill"
+                                systemImage: snapshot.isActive ? "pause.fill" : "play.fill"
                             )
                             .font(.system(size: 12, weight: .semibold))
                             .foregroundStyle(.white)
@@ -434,13 +433,13 @@ struct BankeTimerWidgetView: View {
         .frame(maxWidth: .infinity)
     }
 
-    private func companionAvatar(size: CGFloat, happy: Bool) -> some View {
+    private func companionAvatar(size: CGFloat, pose: CompanionPose) -> some View {
         ZStack {
             if isFullColor {
                 Circle()
                     .fill(isDark ? accent.deskLedgeDark.opacity(0.82) : Color.white.opacity(0.68))
             }
-            Image(accent.avatar(happy: happy))
+            Image(accent.avatar(pose: pose))
                 .resizable()
                 .interpolation(.high)
                 .scaledToFill()
@@ -538,7 +537,7 @@ struct WidgetFlipClock: View {
 
     private enum TileSource {
         case fixed(String)
-        case liveSlice(offsetFromRight: CGFloat)
+        case liveSlice(prefix: String = "", offsetFromRight: CGFloat)
     }
 
     private static func timerMetrics(fontSize: CGFloat) -> (digitWidth: CGFloat, colonWidth: CGFloat) {
@@ -560,18 +559,15 @@ struct WidgetFlipClock: View {
         return (fontSize * 0.6200, fontSize * 0.3425)
     }
 
-    private var remainingAtEntry: TimeInterval {
+    private var displayedSecondsAtEntry: Int {
         if let deadline, deadline > entryDate {
-            return deadline.timeIntervalSince(entryDate)
+            return max(0, Int(ceil(deadline.timeIntervalSince(entryDate))))
         }
-        return TimeInterval(max(0, staticSeconds))
+        return max(0, staticSeconds)
     }
 
     private var showsHours: Bool {
-        if deadline != nil {
-            return remainingAtEntry >= 3600
-        }
-        return staticSeconds >= 3600
+        displayedSecondsAtEntry >= 3600
     }
 
     var body: some View {
@@ -587,7 +583,7 @@ struct WidgetFlipClock: View {
         let metrics = Self.timerMetrics(fontSize: fontSize)
         let d = metrics.digitWidth
         let c = metrics.colonWidth
-        let stripWidth = 6 * d + 2 * c + 24
+        let stripWidth = 8 * d + 3 * c + 24
 
         let tiles = buildTiles(digitWidth: d, colonWidth: c)
 
@@ -614,24 +610,17 @@ struct WidgetFlipClock: View {
 
     private func buildTiles(digitWidth d: CGFloat, colonWidth c: CGFloat) -> TilePlan {
         if let deadline, deadline > entryDate {
-            let rem = deadline.timeIntervalSince(entryDate)
-            if rem >= 3600 {
-                return TilePlan(
-                    hour: .liveSlice(offsetFromRight: 4 * d + 2 * c),
-                    m1: .liveSlice(offsetFromRight: 3 * d + c),
-                    m0: .liveSlice(offsetFromRight: 2 * d + c),
-                    s1: .liveSlice(offsetFromRight: d),
-                    s0: .liveSlice(offsetFromRight: 0)
-                )
-            }
-            // Below 10:00 Apple's timerInterval formats as "M:SS"; render a matching static "0"
-            // on the left minute tile so the 4-tile clock always reads [0][0] : [2][1].
-            let m1Source: TileSource = rem < 600
-                ? .fixed("0")
-                : .liveSlice(offsetFromRight: 3 * d + c)
+            // Leading zero prefixes keep every tile populated across Apple's
+            // H:MM:SS -> MM:SS -> M:SS format transitions without re-layout
+            // (crucial on Live Activities and across fractional-second boundaries):
+            //   "00:" + timer at 4d+2c -> "2" (2:59:59), "1" (1:00:00), "0" (59:59 / 9:59 / 0:00)
+            //   "0"   + timer at 3d+c  -> "2" (25:00),   "1" (10:00),   "0" (9:59 / 0:00)
+            let hourTile: TileSource? = showsHours
+                ? .liveSlice(prefix: "00:", offsetFromRight: 4 * d + 2 * c)
+                : nil
             return TilePlan(
-                hour: nil,
-                m1: m1Source,
+                hour: hourTile,
+                m1: .liveSlice(prefix: "0", offsetFromRight: 3 * d + c),
                 m0: .liveSlice(offsetFromRight: 2 * d + c),
                 s1: .liveSlice(offsetFromRight: d),
                 s0: .liveSlice(offsetFromRight: 0)
@@ -755,12 +744,12 @@ struct WidgetFlipClock: View {
                 .monospacedDigit()
                 .lineLimit(1)
                 .frame(width: digitWidth, height: height, alignment: .center)
-        case .liveSlice(let offsetFromRight):
+        case .liveSlice(let prefix, let offsetFromRight):
             if let deadline, deadline > entryDate {
                 Color.clear
                     .frame(width: digitWidth, height: height)
                     .overlay(alignment: .trailing) {
-                        Text(timerInterval: entryDate...deadline, countsDown: true)
+                        liveSliceText(prefix: prefix, deadline: deadline)
                             .font(.custom("Manrope-Bold", fixedSize: fontSize))
                             .monospacedDigit()
                             .lineLimit(1)
@@ -774,6 +763,14 @@ struct WidgetFlipClock: View {
                     .clipped()
             }
         }
+    }
+
+    private func liveSliceText(prefix: String, deadline: Date) -> Text {
+        let timerText = Text(timerInterval: entryDate...deadline, countsDown: true)
+        if prefix.isEmpty {
+            return timerText
+        }
+        return Text("\(Text(verbatim: prefix))\(timerText)")
     }
 
     private func hingePin(width: CGFloat, height: CGFloat) -> some View {

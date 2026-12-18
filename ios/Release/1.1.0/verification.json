@@ -1,0 +1,48 @@
+{
+  "date": "2026-12-16",
+  "version": "1.1.0",
+  "build": "1",
+  "scheme": "Banke",
+  "configuration": "Release",
+  "bundleIdentifier": "app.banke.timer",
+  "widgetIdentifier": "app.banke.timer.widgets",
+  "archive": "ios/ReleaseArtifacts/TickKin-1.1.0-1-rc2.xcarchive",
+  "appStoreIPA": "ios/ReleaseArtifacts/TickKin-1.1.0-1-rc2-AppStore/Banke.ipa",
+  "ipaSHA256": "b5872083e03dd3ba942fe05e06ded53441064306729a2996978417b952603d8b",
+  "ipaBytes": 65769630,
+  "checks": {
+    "signedArchive": "passed",
+    "appStoreExport": "passed",
+    "strictCodeSignatureVerification": "passed for exported app and widget",
+    "sharedAppGroup": "group.app.banke.timer",
+    "getTaskAllow": false,
+    "storeKitTestResourcesBundled": false,
+    "swiftCoreTestsPassed": 69,
+    "simulator": "Tick Kin Phone Rooms QA, iOS 27.0",
+    "schemeForHostedTests": "BankeStoreKit",
+    "hostedTestsPassed": {
+      "PurchaseStoreTests": 11,
+      "ReleaseExperienceTests": 85
+    },
+    "hostedTestFailures": 0,
+    "devicesVerifiedInPerson": [],
+    "releaseResources": "225 translation keys × 9 languages; 5 products × 9 languages; 1248/1248 voice clips.",
+    "audio": "All 1248 clips decoded and matched the export byte for byte. Dawn Patrol shares three voice profiles.",
+    "localizations": "The generated app catalogs and StoreKit product data match the source translations.",
+    "englishScreenshots": {
+      "width": 1206,
+      "height": 2622,
+      "app": 7,
+      "iapReview": 5
+    },
+    "marketing": {
+      "testsPassed": 10,
+      "staticPagesChecked": 5
+    }
+  },
+  "auditNotes": [
+    "Two pre-fix test runs stalled in iOS reminder cancellation. Removed the redundant per-identifier call before clearing pending reminders. Both affected cases passed with real simulator notification reconciliation.",
+    "The first revised run had one rotation failure. The visual test now waits up to ten seconds for the requested window shape before checking its bounds."
+  ],
+  "appStoreConnect": "No live changes, upload or submission during this audit. See README.md for remaining signoff."
+}

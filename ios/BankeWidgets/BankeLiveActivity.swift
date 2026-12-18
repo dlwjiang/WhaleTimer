@@ -15,14 +15,14 @@ struct BankeLiveActivity: Widget {
             let state = context.state
             let isStale = context.isStale
             let accent = CompanionAccent.forCompanion(state.companion)
-            let running = state.effectiveIsRunning(at: now, isStale: isStale)
+            let active = state.effectiveIsActive(at: now, isStale: isStale)
             let phaseText = state.effectivePhaseLabel(at: now, isStale: isStale)
-            let isHappy = state.status == .complete || state.isExpired(at: now, isStale: isStale) || state.phase != .focus
+            let pose: CompanionPose = state.isExpired(at: now, isStale: isStale) ? .happy : .resolve(phase: state.phase, status: state.status)
 
             return DynamicIsland {
                 DynamicIslandExpandedRegion(.leading) {
                     HStack(spacing: 8) {
-                        LiveActivityAvatar(accent: accent, happy: isHappy, size: 32, dimmed: false)
+                        LiveActivityAvatar(accent: accent, pose: pose, size: 32, dimmed: false)
                         VStack(alignment: .leading, spacing: 1) {
                             Text(state.companion.name)
                                 .font(.custom("Manrope-Bold", size: 13))
@@ -55,7 +55,7 @@ struct BankeLiveActivity: Widget {
                             .frame(maxWidth: .infinity)
 
                         Button(intent: ToggleTimerIntent()) {
-                            Image(systemName: running ? "pause.fill" : "play.fill")
+                            Image(systemName: active ? "pause.fill" : "play.fill")
                                 .font(.caption.weight(.bold))
                                 .foregroundStyle(.white)
                                 .frame(width: 28, height: 28)
@@ -67,7 +67,7 @@ struct BankeLiveActivity: Widget {
                     .padding(.top, 4)
                 }
             } compactLeading: {
-                LiveActivityAvatar(accent: accent, happy: isHappy, size: 20, dimmed: false)
+                LiveActivityAvatar(accent: accent, pose: pose, size: 20, dimmed: false)
             } compactTrailing: {
                 LiveActivityCountdownText(
                     state: state,
@@ -79,7 +79,7 @@ struct BankeLiveActivity: Widget {
                 .foregroundStyle(.white)
                 .frame(minWidth: 38, alignment: .trailing)
             } minimal: {
-                LiveActivityAvatar(accent: accent, happy: isHappy, size: 20, dimmed: false)
+                LiveActivityAvatar(accent: accent, pose: pose, size: 20, dimmed: false)
             }
         }
     }
@@ -96,7 +96,7 @@ private struct LiveActivityCountdownText: View {
     var alignment: TextAlignment = .center
 
     var body: some View {
-        if !isStale, state.isRunning, let deadline = state.deadline, deadline > now {
+        if !isStale, state.isRunning, let deadline = state.effectiveDeadline(at: now), deadline > now {
             Text(timerInterval: now...deadline, countsDown: true)
                 .font(font)
                 .monospacedDigit()
@@ -118,7 +118,7 @@ private struct LiveActivityProgressBar: View {
     let tint: Color
 
     var body: some View {
-        if !isStale, state.isRunning, let deadline = state.deadline, deadline > now, state.duration > 0 {
+        if !isStale, state.isRunning, let deadline = state.effectiveDeadline(at: now), deadline > now, state.duration > 0 {
             let start = min(now, deadline.addingTimeInterval(-state.duration))
             ProgressView(timerInterval: start...deadline, countsDown: false) {
                 EmptyView()
@@ -135,7 +135,7 @@ private struct LiveActivityProgressBar: View {
 
 private struct LiveActivityAvatar: View {
     let accent: CompanionAccent
-    let happy: Bool
+    let pose: CompanionPose
     let size: CGFloat
     let dimmed: Bool
 
@@ -143,7 +143,7 @@ private struct LiveActivityAvatar: View {
         ZStack {
             Circle()
                 .fill(accent.deskLedgeDark.opacity(dimmed ? 0.35 : 0.85))
-            Image(accent.avatar(happy: happy))
+            Image(accent.avatar(pose: pose))
                 .resizable()
                 .interpolation(.high)
                 .scaledToFill()
@@ -208,16 +208,17 @@ private struct LockScreenLiveActivityContent: View {
         let now = Date()
         let accent = CompanionAccent.forCompanion(state.companion)
         let running = state.effectiveIsRunning(at: now, isStale: isStale)
+        let active = state.effectiveIsActive(at: now, isStale: isStale)
         let phaseText = state.effectivePhaseLabel(at: now, isStale: isStale)
-        let isHappy = state.status == .complete || state.isExpired(at: now, isStale: isStale) || state.phase != .focus
-        let liveDeadline: Date? = running ? state.deadline : nil
+        let pose: CompanionPose = state.isExpired(at: now, isStale: isStale) ? .happy : .resolve(phase: state.phase, status: state.status)
+        let liveDeadline: Date? = running ? state.effectiveDeadline(at: now) : nil
         let staticSecs = (state.status == .complete || state.isExpired(at: now, isStale: isStale))
             ? 0
             : max(0, state.remainingSeconds)
 
         if isCompactFamily {
             HStack(spacing: 8) {
-                LiveActivityAvatar(accent: accent, happy: isHappy, size: 28, dimmed: isLuminanceReduced)
+                LiveActivityAvatar(accent: accent, pose: pose, size: 28, dimmed: isLuminanceReduced)
                 VStack(alignment: .leading, spacing: 1) {
                     Text(state.companion.name)
                         .font(.custom("Manrope-Bold", size: 13))
@@ -242,7 +243,7 @@ private struct LockScreenLiveActivityContent: View {
             .padding(.vertical, 8)
         } else {
             HStack(spacing: 12) {
-                LiveActivityAvatar(accent: accent, happy: isHappy, size: 44, dimmed: isLuminanceReduced)
+                LiveActivityAvatar(accent: accent, pose: pose, size: 44, dimmed: isLuminanceReduced)
 
                 VStack(alignment: .leading, spacing: 3) {
                     Text(state.companion.name)
@@ -268,7 +269,7 @@ private struct LockScreenLiveActivityContent: View {
                 )
 
                 Button(intent: ToggleTimerIntent()) {
-                    Image(systemName: running ? "pause.fill" : "play.fill")
+                    Image(systemName: active ? "pause.fill" : "play.fill")
                         .font(.subheadline.weight(.bold))
                         .foregroundStyle(.white.opacity(isLuminanceReduced ? 0.80 : 1))
                         .frame(width: 36, height: 36)

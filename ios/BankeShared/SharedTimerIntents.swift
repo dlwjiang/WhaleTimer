@@ -2,7 +2,7 @@ import AppIntents
 import Foundation
 
 enum CompanionAppEnum: String, AppEnum {
-    case mochi, pip, pebble, jun, bean, maple, luna, atlas, wisp, nova, orbit, comet
+    case mochi, pip, pebble, jun, bean, maple, luna, atlas, wisp, nova, orbit, comet, maris, wick, cove
 
     static var typeDisplayRepresentation: TypeDisplayRepresentation {
         TypeDisplayRepresentation(name: "Companion")
@@ -22,6 +22,9 @@ enum CompanionAppEnum: String, AppEnum {
             .nova: DisplayRepresentation(title: "Nova"),
             .orbit: DisplayRepresentation(title: "Orbit"),
             .comet: DisplayRepresentation(title: "Comet"),
+            .maris: DisplayRepresentation(title: "Maris"),
+            .wick: DisplayRepresentation(title: "Wick"),
+            .cove: DisplayRepresentation(title: "Cove"),
         ]
     }
 

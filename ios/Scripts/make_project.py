@@ -146,7 +146,7 @@ common = {
     "ASSETCATALOG_COMPILER_APPICON_NAME": "AppIcon",
     "CODE_SIGN_ENTITLEMENTS": "Banke/Banke.entitlements",
     "CURRENT_PROJECT_VERSION": "1",
-    "MARKETING_VERSION": "1.1.0",
+    "MARKETING_VERSION": "1.2.0",
     "DEVELOPMENT_TEAM": "C32ACPK9X6",
     "CODE_SIGN_STYLE": "Automatic",
     "COPY_PHASE_STRIP": "NO",
