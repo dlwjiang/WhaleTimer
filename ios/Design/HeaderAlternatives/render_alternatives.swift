@@ -546,11 +546,11 @@ private func renderOption1() throws {
 
         // Left editorial typography
         let leftX = w * 0.055
-        drawBrandPill(ctx, x: leftX, y: h * 0.815, tag: "1.2 FOR iOS")
+        drawBrandPill(ctx, x: leftX, y: h * 0.815, tag: "iPHONE & iPAD")
 
         let titleFont = serifFont(206, weight: .bold)
         _ = drawText(
-            "Meet",
+            "Make focus",
             at: CGPoint(x: leftX - 4, y: h * 0.585),
             font: titleFont,
             color: color(0x14383f),
@@ -560,7 +560,7 @@ private func renderOption1() throws {
             shadowOffset: CGSize(width: 0, height: 2)
         )
         _ = drawText(
-            "Dawn Patrol",
+            "feel gentle.",
             at: CGPoint(x: leftX - 4, y: h * 0.455),
             font: titleFont,
             color: color(0x14383f),
@@ -579,19 +579,19 @@ private func renderOption1() throws {
         )
 
         // Bottom-left tactile glass dock: authentic mini 25:00 Dawn Patrol flip clock + iOS feature note
-        let dockRect = CGRect(x: leftX, y: h * 0.135, width: 1068, height: 182)
+        let dockRect = CGRect(x: leftX, y: h * 0.135, width: 1120, height: 182)
         drawGlassPill(ctx, rect: dockRect, radius: 42, tintHex: 0xfff8ec, tintAlpha: 0.72)
 
         let clockW = drawMiniFlipClock(ctx, origin: CGPoint(x: dockRect.minX + 34, y: dockRect.minY + 34), tileW: 82, tileH: 114)
         let infoX = dockRect.minX + 34 + clockW + 44
         _ = drawText(
-            "Focus timer for iPhone & iPad",
+            "Flip clock · Soft offline voices",
             at: CGPoint(x: infoX, y: dockRect.midY + 6),
             font: sansFont(38, weight: .bold),
             color: color(0x163b42)
         )
         _ = drawText(
-            "Widgets  ·  Live Activities  ·  One-time pack",
+            "Free to start  ·  Widgets  ·  Never a subscription",
             at: CGPoint(x: infoX, y: dockRect.midY - 46),
             font: sansFont(29, weight: .semibold),
             color: color(0x4c686b)
@@ -612,11 +612,11 @@ private func renderOption2() throws {
 
         // Left copy
         let leftX = w * 0.055
-        drawBrandPill(ctx, x: leftX, y: h * 0.815, tag: "iOS 1.2")
+        drawBrandPill(ctx, x: leftX, y: h * 0.815, tag: "iPHONE & iPAD")
 
         let titleFont = serifFont(196, weight: .bold)
         _ = drawText(
-            "Focus by",
+            "Focus without",
             at: CGPoint(x: leftX - 4, y: h * 0.585),
             font: titleFont,
             color: color(0x14383f),
@@ -625,7 +625,7 @@ private func renderOption2() throws {
             shadowBlur: 18
         )
         _ = drawText(
-            "the harbor.",
+            "the guilt.",
             at: CGPoint(x: leftX - 4, y: h * 0.455),
             font: titleFont,
             color: color(0x14383f),
@@ -635,22 +635,22 @@ private func renderOption2() throws {
         )
 
         _ = drawText(
-            "Meet Dawn Patrol — three new companions,",
+            "A tactile flip-clock timer with painted rooms,",
             at: CGPoint(x: leftX, y: h * 0.358),
             font: sansFont(50, weight: .bold),
             color: color(0x8e3e22)
         )
         _ = drawText(
-            "refreshed rooms, and Live Activities.",
+            "gentle voices, and Lock Screen Live Activities.",
             at: CGPoint(x: leftX, y: h * 0.301),
             font: sansFont(50, weight: .bold),
             color: color(0x8e3e22)
         )
 
         // Quiet frosted feature pill on bottom-left
-        let pillRect = CGRect(x: leftX, y: h * 0.145, width: 810, height: 90)
+        let pillRect = CGRect(x: leftX, y: h * 0.145, width: 860, height: 90)
         drawGlassPill(ctx, rect: pillRect, tintHex: 0xfff8ec, tintAlpha: 0.68)
-        let metaText = "Free to start  ·  Optional packs  ·  No subscription"
+        let metaText = "Free to start  ·  100% offline  ·  Never a subscription"
         let metaFont = sansFont(31, weight: .bold)
         let metaSz = (metaText as NSString).size(withAttributes: [.font: metaFont])
         _ = drawText(
@@ -809,7 +809,7 @@ private func renderOption3() throws {
             kern: 4.5
         )
         _ = drawText(
-            "VERSION 1.2  ·  NOW WITH DAWN PATROL",
+            "COZY FLIP-CLOCK FOCUS TIMER",
             at: CGPoint(x: iconRect.maxX + 34, y: iconRect.midY - 38),
             font: sansFont(27, weight: .bold),
             color: color(0x9a4629),
@@ -833,20 +833,20 @@ private func renderOption3() throws {
         )
 
         _ = drawText(
-            "A cozy flip-clock timer with fifteen companions,",
+            "Fifteen illustrated companions across seven rooms,",
             at: CGPoint(x: leftX, y: h * 0.335),
             font: sansFont(48, weight: .bold),
             color: color(0x3a5459)
         )
         _ = drawText(
-            "refreshed rooms, widgets & Live Activities.",
+            "with gentle voices, Widgets & Live Activities.",
             at: CGPoint(x: leftX, y: h * 0.280),
             font: sansFont(48, weight: .bold),
             color: color(0x3a5459)
         )
 
         // Subtle glass feature chips along bottom-left
-        let chips = ["Free Timer + 3 Companions", "New: Dawn Patrol Pack", "iPhone & iPad"]
+        let chips = ["Free to Start", "100% Offline", "No Subscription"]
         var chipX = leftX
         let chipY = h * 0.145
         let chipFont = sansFont(28, weight: .bold)

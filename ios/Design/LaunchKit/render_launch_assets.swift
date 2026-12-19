@@ -424,7 +424,7 @@ private func renderStaticImages() throws {
         let topGrad = CGGradient(colorsSpace: cs, colors: [color(0xfff5e3, alpha: 0.92).cgColor, color(0xfff3de, alpha: 0.72).cgColor, color(0xfff3de, alpha: 0).cgColor] as CFArray, locations: [0, 0.45, 1])!
         ctx.drawLinearGradient(topGrad, start: CGPoint(x: 0, y: h), end: CGPoint(x: 0, y: h * 0.52), options: [])
 
-        drawBrandBadge(ctx, centerX: w / 2, y: h - 82, text: "TICK & KIN  ·  COZY FOCUS TIMER")
+        drawBrandBadge(ctx, centerX: w / 2, y: h - 82, text: "TICK & KIN")
         drawCenteredText("Tired of focus apps\nthat charge $8/mo\nor kill your tree?", centerX: w / 2, y: h - 290, font: serifFont(74, weight: .bold), color: color(0x14383f), kern: -1.5, maxWidth: w - 110)
 
         drawSprite(ctx, .maris, pose: .happy, centerX: w * 0.50, seatY: h * 0.34, stageH: h * 0.46, lanternGlow: 1.0)
@@ -432,15 +432,15 @@ private func renderStaticImages() throws {
         let panel = CGRect(x: 78, y: 66, width: w - 156, height: 264)
         drawSoftPill(ctx, rect: panel, radius: 42, fillHex: 0xfffaf0, fillAlpha: 0.94, shadowAlpha: 0.16)
         drawFlipClock(ctx, timeString: "25:00", centerX: w / 2, centerY: panel.midY + 26, tileW: 112, tileH: 142, palette: .dawn)
-        drawCenteredText("Swipe to meet your study companions  →", centerX: w / 2, y: panel.minY + 38, font: sansFont(28, weight: .bold), color: color(0x9a4629))
+        drawCenteredText("Swipe for a calmer timer  →", centerX: w / 2, y: panel.minY + 38, font: sansFont(28, weight: .bold), color: color(0x9a4629))
     }
 
     // 2. Carousel Slide 2 (1080x1350): Free Starter Trio
     try savePNG("carousel-02-free.png", width: 1080, height: 1350) { ctx, w, h in
         NSGradient(starting: color(0xfff5e2), ending: color(0xfae8d2))!.draw(in: CGRect(x: 0, y: 0, width: w, height: h), angle: -90)
-        drawBrandBadge(ctx, centerX: w / 2, y: h - 78, text: "ALWAYS FREE  ·  NO ACCOUNT")
-        drawCenteredText("Start free with\nthree companions.", centerX: w / 2, y: h - 228, font: serifFont(78, weight: .bold), color: color(0x14383f), kern: -1.5, maxWidth: w - 100)
-        drawCenteredText("Tactile flip clock, gentle voices, offline-ready.", centerX: w / 2, y: h - 355, font: sansFont(34, weight: .bold), color: color(0x8e3e22))
+        drawBrandBadge(ctx, centerX: w / 2, y: h - 78, text: "FREE FOREVER  ·  NO ACCOUNT")
+        drawCenteredText("Three friends.\nFree forever.", centerX: w / 2, y: h - 228, font: serifFont(78, weight: .bold), color: color(0x14383f), kern: -1.5, maxWidth: w - 100)
+        drawCenteredText("Flip clock, soft voices, 100% offline.", centerX: w / 2, y: h - 355, font: sansFont(34, weight: .bold), color: color(0x8e3e22))
 
         let starters: [(Companion, CompanionPose, String)] = [
             (.mochi, .happy, "Mochi · Quiet desk cat"),
@@ -466,20 +466,20 @@ private func renderStaticImages() throws {
             _ = drawLeftText(desc, x: box.minX + 360, y: box.midY - 40, font: sansFont(30, weight: .bold), color: color(0x4b6568))
         }
 
-        drawCenteredText("No ads  ·  No subscription  ·  Works 100% offline", centerX: w / 2, y: 62, font: sansFont(30, weight: .bold), color: color(0x163b42))
+        drawCenteredText("Zero ads  ·  Zero streaks  ·  Zero subscriptions", centerX: w / 2, y: 62, font: sansFont(30, weight: .bold), color: color(0x163b42))
     }
 
     // 3. Carousel Slide 3 (1080x1350): 4 Worlds Showcase
     try savePNG("carousel-03-worlds.png", width: 1080, height: 1350) { ctx, w, h in
         NSGradient(starting: color(0xfff4e0), ending: color(0xefe6f5))!.draw(in: CGRect(x: 0, y: 0, width: w, height: h), angle: -90)
-        drawBrandBadge(ctx, centerX: w / 2, y: h - 72, text: "OPTIONAL ONE-TIME PACKS")
-        drawCenteredText("Pick a world\nto focus in.", centerX: w / 2, y: h - 204, font: serifFont(76, weight: .bold), color: color(0x14383f), kern: -1.5, maxWidth: w - 100)
+        drawBrandBadge(ctx, centerX: w / 2, y: h - 72, text: "SEVEN PAINTED WORLDS")
+        drawCenteredText("Or step into\nanother room.", centerX: w / 2, y: h - 204, font: serifFont(76, weight: .bold), color: color(0x14383f), kern: -1.5, maxWidth: w - 100)
 
         let packs: [(CompanionPack, String)] = [
             (.midnightCafe, "Midnight Café"),
             (.moonlightAcademy, "Moonlight Academy"),
             (.orbitalNightShift, "Orbital Night Shift"),
-            (.dawnPatrol, "Dawn Patrol (New!)")
+            (.dawnPatrol, "Dawn Patrol")
         ]
         for (i, item) in packs.enumerated() {
             let col = i % 2, row = i / 2
@@ -495,10 +495,10 @@ private func renderStaticImages() throws {
             }
             drawCenteredText(item.1, centerX: box.midX, y: y - 38, font: sansFont(32, weight: .bold), color: color(0x14383f))
         }
-        drawCenteredText("$3.99 per pack  ·  or $8.99 for all 12 companions", centerX: w / 2, y: 74, font: sansFont(31, weight: .bold), color: color(0x9a4629))
+        drawCenteredText("Own any extra world once  ·  Never a subscription", centerX: w / 2, y: 74, font: sansFont(30, weight: .bold), color: color(0x9a4629))
     }
 
-    // 4. Carousel Slide 4 (1080x1350): Dawn Patrol 1.2 + CTA
+    // 4. Carousel Slide 4 (1080x1350): Dawn Patrol + CTA
     try savePNG("carousel-04-dawn.png", width: 1080, height: 1350) { ctx, w, h in
         drawRoomCrop(ctx, room: .harbor, box: CGRect(x: 0, y: 0, width: w, height: h), seatRatio: 0.30)
         let cs = CGColorSpace(name: CGColorSpace.sRGB)!
@@ -506,8 +506,8 @@ private func renderStaticImages() throws {
         ctx.drawLinearGradient(topGrad, start: CGPoint(x: 0, y: h), end: CGPoint(x: 0, y: h * 0.50), options: [])
 
         drawAppIcon(ctx, rect: CGRect(x: w / 2 - 58, y: h - 166, width: 116, height: 116))
-        drawCenteredText("Meet Dawn Patrol", centerX: w / 2, y: h - 252, font: serifFont(82, weight: .bold), color: color(0x14383f), kern: -1.5)
-        drawCenteredText("New in Tick & Kin 1.2 · Widgets & Live Activities", centerX: w / 2, y: h - 332, font: sansFont(34, weight: .bold), color: color(0x8e3e22))
+        drawCenteredText("Keep your focus gentle.", centerX: w / 2, y: h - 252, font: serifFont(76, weight: .bold), color: color(0x14383f), kern: -1.5)
+        drawCenteredText("Flip clock · Widgets · Live Activities · iPhone & iPad", centerX: w / 2, y: h - 332, font: sansFont(31, weight: .bold), color: color(0x8e3e22))
 
         drawSprite(ctx, .maris, pose: .happy, centerX: w * 0.22, seatY: h * 0.30, stageH: h * 0.42, lanternGlow: 0.9)
         drawSprite(ctx, .wick,  pose: .focus, centerX: w * 0.50, seatY: h * 0.30, stageH: h * 0.42)
@@ -515,7 +515,7 @@ private func renderStaticImages() throws {
 
         let cta = CGRect(x: 110, y: 68, width: w - 220, height: 112)
         drawSoftPill(ctx, rect: cta, radius: 56, fillHex: 0x16433f, fillAlpha: 0.96, strokeHex: 0xffbf87, strokeAlpha: 0.55, shadowAlpha: 0.28)
-        drawCenteredText("Search \"Tick & Kin\" on the App Store", centerX: w / 2, y: cta.midY, font: sansFont(36, weight: .bold), color: color(0xfff4dc))
+        drawCenteredText("Get Tick & Kin free on iOS", centerX: w / 2, y: cta.midY, font: sansFont(36, weight: .bold), color: color(0xfff4dc))
     }
 
     // 5. Reddit / Product Hunt / X Hero Card (1600x900)
@@ -528,28 +528,27 @@ private func renderStaticImages() throws {
 
         let lx: CGFloat = 74
         drawAppIcon(ctx, rect: CGRect(x: lx, y: h - 144, width: 78, height: 78))
-        _ = drawLeftText("TICK & KIN  1.2", x: lx + 98, y: h - 102, font: sansFont(24, weight: .bold), color: color(0x163b42), kern: 2.5)
-        _ = drawLeftText("FOR iPHONE & iPAD", x: lx + 98, y: h - 132, font: sansFont(18, weight: .bold), color: color(0x9a4629), kern: 1.5)
+        _ = drawLeftText("TICK & KIN", x: lx + 98, y: h - 102, font: sansFont(24, weight: .bold), color: color(0x163b42), kern: 2.5)
+        _ = drawLeftText("iPHONE & iPAD", x: lx + 98, y: h - 132, font: sansFont(18, weight: .bold), color: color(0x9a4629), kern: 1.5)
 
-        _ = drawLeftText("A cozy flip-clock", x: lx, y: h - 286, font: serifFont(72, weight: .bold), color: color(0x14383f), kern: -1.6)
-        _ = drawLeftText("focus companion.", x: lx, y: h - 366, font: serifFont(72, weight: .bold), color: color(0x14383f), kern: -1.6)
+        _ = drawLeftText("Focus without", x: lx, y: h - 294, font: serifFont(76, weight: .bold), color: color(0x14383f), kern: -1.6)
+        _ = drawLeftText("the $8/mo guilt.", x: lx, y: h - 378, font: serifFont(76, weight: .bold), color: color(0x14383f), kern: -1.6)
 
         let bullets = [
-            "Free timer + 3 starter companions (Mochi, Pip & Pebble)",
-            "15 illustrated companions · 7 painted rooms · 4 poses each",
-            "Gentle spoken voices · Widgets & Live Activities",
-            "No ads · No account · Works offline · No subscription"
+            "Tactile flip clock with 15 illustrated companions",
+            "Gentle offline voices, Widgets & Live Activities",
+            "Free to start · Zero ads · No account · No subscription"
         ]
         for (i, b) in bullets.enumerated() {
-            let by = h - 460 - CGFloat(i) * 52
+            let by = h - 486 - CGFloat(i) * 58
             color(0x186659).setFill()
-            NSBezierPath(ovalIn: CGRect(x: lx + 4, y: by + 9, width: 12, height: 12)).fill()
-            _ = drawLeftText(b, x: lx + 30, y: by, font: sansFont(25, weight: .bold), color: color(0x214449))
+            NSBezierPath(ovalIn: CGRect(x: lx + 4, y: by + 10, width: 12, height: 12)).fill()
+            _ = drawLeftText(b, x: lx + 30, y: by, font: sansFont(27, weight: .bold), color: color(0x214449))
         }
 
-        let badge = CGRect(x: lx, y: 64, width: 520, height: 68)
+        let badge = CGRect(x: lx, y: 68, width: 570, height: 70)
         drawSoftPill(ctx, rect: badge, fillHex: 0x16433f, fillAlpha: 0.94, strokeHex: 0xffbf87, strokeAlpha: 0.5)
-        drawCenteredText("tick-and-kin.theory-a.com", centerX: badge.midX, y: badge.midY, font: sansFont(26, weight: .bold), color: color(0xfff4dc))
+        drawCenteredText("Try free → tick-and-kin.theory-a.com", centerX: badge.midX, y: badge.midY, font: sansFont(26, weight: .bold), color: color(0xfff4dc))
 
         let shot = loadImage(shotsDir.appendingPathComponent("07-dawn-patrol.png"))
         drawIPhoneFrame(ctx, screenshot: shot, center: CGPoint(x: w * 0.725, y: h * 0.50), height: h * 0.86)
@@ -563,18 +562,18 @@ private func renderStaticImages() throws {
         let topGrad = CGGradient(colorsSpace: cs, colors: [color(0xfff5e3, alpha: 0.94).cgColor, color(0xfff3de, alpha: 0.78).cgColor, color(0xfff3de, alpha: 0).cgColor] as CFArray, locations: [0, 0.45, 1])!
         ctx.drawLinearGradient(topGrad, start: CGPoint(x: 0, y: h), end: CGPoint(x: 0, y: h * 0.56), options: [])
 
-        drawBrandBadge(ctx, centerX: w / 2, y: h - 84, text: "COZY iOS STUDY TIMER")
-        drawCenteredText("A cozy corner for\nyour next focus\nsession.", centerX: w / 2, y: h - 305, font: serifFont(76, weight: .bold), color: color(0x14383f), kern: -1.5, maxWidth: w - 100)
-        drawCenteredText("Flip clock · Gentle voices · Zero subscriptions", centerX: w / 2, y: h - 486, font: sansFont(30, weight: .bold), color: color(0x9a4629))
+        drawBrandBadge(ctx, centerX: w / 2, y: h - 84, text: "SUNRISE FLIP-CLOCK TIMER")
+        drawCenteredText("Stop studying\nwith an ugly\nphone timer.", centerX: w / 2, y: h - 305, font: serifFont(76, weight: .bold), color: color(0x14383f), kern: -1.5, maxWidth: w - 100)
+        drawCenteredText("Flip clock · Soft voices · Never a subscription", centerX: w / 2, y: h - 486, font: sansFont(30, weight: .bold), color: color(0x9a4629))
 
         let shot = loadImage(shotsDir.appendingPathComponent("07-dawn-patrol.png"))
         drawIPhoneFrame(ctx, screenshot: shot, center: CGPoint(x: w * 0.50, y: h * 0.35), height: h * 0.54)
         drawSprite(ctx, .wick, pose: .focus, centerX: w * 0.17, seatY: h * 0.24, stageH: h * 0.30)
         drawSprite(ctx, .cove, pose: .happy, centerX: w * 0.84, seatY: h * 0.24, stageH: h * 0.30)
 
-        let foot = CGRect(x: 150, y: 44, width: w - 300, height: 72)
+        let foot = CGRect(x: 130, y: 44, width: w - 260, height: 72)
         drawSoftPill(ctx, rect: foot, fillHex: 0xfffaf0, fillAlpha: 0.94)
-        drawCenteredText("Tick & Kin · Free on the App Store", centerX: w / 2, y: foot.midY, font: sansFont(28, weight: .bold), color: color(0x163b42))
+        drawCenteredText("Try free in browser or on iOS", centerX: w / 2, y: foot.midY, font: sansFont(28, weight: .bold), color: color(0x163b42))
     }
 }
 
@@ -639,7 +638,7 @@ private func renderVideo(
     }
 
     // Mix real bundled audio cues with silent floor bed so AAC track matches exact duration
-    var args = ["-y", "-loglevel", "error", "-i", rawVideoURL.path]
+    var args = ["-nostdin", "-y", "-loglevel", "error", "-i", rawVideoURL.path]
     var filterParts: [String] = []
     var mixLabels: [String] = []
 
@@ -667,6 +666,7 @@ private func renderVideo(
 
     let mux = Process()
     mux.executableURL = URL(fileURLWithPath: "/opt/homebrew/bin/ffmpeg")
+    mux.standardInput = FileHandle.nullDevice
     mux.arguments = args
     try mux.run()
     mux.waitUntilExit()
@@ -675,6 +675,7 @@ private func renderVideo(
         fatalError("ffmpeg audio mux failed for \(filename)")
     }
     print("Wrote video \(finalURL.lastPathComponent) (\(width)x\(height), \(durationSec)s)")
+    fflush(stdout)
 }
 
 // MARK: - Render the 3 Launch Videos
@@ -706,7 +707,7 @@ private func renderVideos() throws {
 
         if t < 8.6 {
             // Top hook headline
-            drawBrandBadge(ctx, centerX: w / 2, y: h - 78, text: "TICK & KIN  ·  iOS")
+            drawBrandBadge(ctx, centerX: w / 2, y: h - 78, text: "TICK & KIN")
             if t < 6.4 {
                 drawCenteredText("POV: studying at 6 AM\nwith a tiny lighthouse keeper", centerX: w / 2, y: h - 205, font: serifFont(48, weight: .bold), color: color(0x14383f), kern: -0.8, maxWidth: w - 80)
             } else {
@@ -768,11 +769,11 @@ private func renderVideos() throws {
             ctx.saveGState(); ctx.setAlpha(a)
             drawAppIcon(ctx, rect: CGRect(x: w / 2 - 78, y: h * 0.64, width: 156, height: 156))
             drawCenteredText("Tick & Kin", centerX: w / 2, y: h * 0.56, font: serifFont(76, weight: .bold), color: color(0x14383f), kern: -1.5)
-            drawCenteredText("Cozy flip-clock focus companion", centerX: w / 2, y: h * 0.495, font: sansFont(30, weight: .bold), color: color(0x8e3e22))
-            drawCenteredText("Free timer + 3 companions\nWidgets & Live Activities · No subscription", centerX: w / 2, y: h * 0.405, font: sansFont(25, weight: .bold), color: color(0x3a5459), maxWidth: w - 100)
-            let cta = CGRect(x: 110, y: h * 0.24, width: w - 220, height: 84)
+            drawCenteredText("A calmer way to start focusing", centerX: w / 2, y: h * 0.495, font: sansFont(30, weight: .bold), color: color(0x8e3e22))
+            drawCenteredText("Free to start · 100% offline\nNo ads · No account · No subscription", centerX: w / 2, y: h * 0.405, font: sansFont(25, weight: .bold), color: color(0x3a5459), maxWidth: w - 100)
+            let cta = CGRect(x: 100, y: h * 0.24, width: w - 200, height: 84)
             drawSoftPill(ctx, rect: cta, fillHex: 0x16433f, fillAlpha: 0.96, strokeHex: 0xffbf87, strokeAlpha: 0.55)
-            drawCenteredText("Download on the App Store", centerX: w / 2, y: cta.midY, font: sansFont(28, weight: .bold), color: color(0xfff4dc))
+            drawCenteredText("Search \"Tick & Kin\" on iOS", centerX: w / 2, y: cta.midY, font: sansFont(28, weight: .bold), color: color(0xfff4dc))
             ctx.restoreGState()
         }
     }
@@ -789,17 +790,17 @@ private func renderVideos() throws {
     ) { ctx, w, h, t in
         if t < 2.1 {
             NSGradient(starting: color(0xfff4e0), ending: color(0xf6dfd2))!.draw(in: CGRect(x: 0, y: 0, width: w, height: h), angle: -90)
-            drawBrandBadge(ctx, centerX: w / 2, y: h * 0.84, text: "TICK & KIN  1.2")
-            drawCenteredText("Which focus world\nmatches your vibe?", centerX: w / 2, y: h * 0.68, font: serifFont(64, weight: .bold), color: color(0x14383f), kern: -1.4, maxWidth: w - 90)
+            drawBrandBadge(ctx, centerX: w / 2, y: h * 0.84, text: "TICK & KIN")
+            drawCenteredText("Which room are you\nstudying in tonight?", centerX: w / 2, y: h * 0.68, font: serifFont(62, weight: .bold), color: color(0x14383f), kern: -1.4, maxWidth: w - 90)
             let bob = CGFloat(sin(t * 4)) * 5
             drawSprite(ctx, .mochi, pose: .happy, centerX: w * 0.5, seatY: h * 0.30, stageH: h * 0.36, bobY: bob)
             drawSpeechBubble(ctx, text: "“A little company. A little progress.”", centerX: w / 2, bottomY: h * 0.14, alpha: easeOutCubic(CGFloat(t / 0.35)), fontSize: 24)
         } else if t < 8.8 {
             let worlds: [(DuoRoom, String, String, [(Companion, CompanionPose)], ClockColors)] = [
-                (.window, "Sunny Window", "Mochi · Always Free", [(.mochi, .happy)], .window),
+                (.window, "Sunny Window", "Mochi", [(.mochi, .happy)], .window),
                 (.cafe, "Midnight Café", "Jun, Bean & Maple", [(.jun, .idle), (.bean, .happy), (.maple, .focus)], .cafe),
                 (.academy, "Moonlight Academy", "Luna, Atlas & Wisp", [(.luna, .focus), (.atlas, .idle), (.wisp, .happy)], .luna),
-                (.harbor, "Dawn Patrol", "Maris, Wick & Cove · New!", [(.maris, .happy), (.wick, .focus), (.cove, .happy)], .dawn)
+                (.harbor, "Dawn Patrol", "Maris, Wick & Cove", [(.maris, .happy), (.wick, .focus), (.cove, .happy)], .dawn)
             ]
             let idx = min(3, Int((t - 2.1) / 1.675))
             let localT = (t - 2.1) - Double(idx) * 1.675
@@ -813,7 +814,7 @@ private func renderVideos() throws {
 
             let enter = easeOutCubic(CGFloat(localT / 0.25))
             ctx.saveGState(); ctx.setAlpha(enter)
-            drawBrandBadge(ctx, centerX: w / 2, y: h - 76, text: "WORLD \(idx + 1) OF 4")
+            drawBrandBadge(ctx, centerX: w / 2, y: h - 76, text: "TICK & KIN")
             drawCenteredText(world.1, centerX: w / 2, y: h - 175, font: serifFont(62, weight: .bold), color: color(0x14383f), kern: -1.2)
             drawCenteredText(world.2, centerX: w / 2, y: h - 242, font: sansFont(28, weight: .bold), color: color(0x8e3e22))
             ctx.restoreGState()
@@ -834,11 +835,11 @@ private func renderVideos() throws {
             ctx.saveGState(); ctx.setAlpha(a)
             drawAppIcon(ctx, rect: CGRect(x: w / 2 - 78, y: h * 0.64, width: 156, height: 156))
             drawCenteredText("Tick & Kin", centerX: w / 2, y: h * 0.555, font: serifFont(76, weight: .bold), color: color(0x14383f), kern: -1.5)
-            drawCenteredText("15 companions · 7 rooms · Live Activities", centerX: w / 2, y: h * 0.485, font: sansFont(28, weight: .bold), color: color(0x8e3e22))
-            drawCenteredText("Free to start · No subscription · Works offline", centerX: w / 2, y: h * 0.43, font: sansFont(24, weight: .bold), color: color(0x3a5459))
-            let cta = CGRect(x: 110, y: h * 0.25, width: w - 220, height: 84)
+            drawCenteredText("Comment your study world ↓", centerX: w / 2, y: h * 0.485, font: sansFont(30, weight: .bold), color: color(0x8e3e22))
+            drawCenteredText("Free to start · 100% offline · Never a subscription", centerX: w / 2, y: h * 0.43, font: sansFont(24, weight: .bold), color: color(0x3a5459))
+            let cta = CGRect(x: 100, y: h * 0.25, width: w - 200, height: 84)
             drawSoftPill(ctx, rect: cta, fillHex: 0x16433f, fillAlpha: 0.96, strokeHex: 0xffbf87, strokeAlpha: 0.55)
-            drawCenteredText("Free on the iOS App Store", centerX: w / 2, y: cta.midY, font: sansFont(28, weight: .bold), color: color(0xfff4dc))
+            drawCenteredText("Search \"Tick & Kin\" on iOS", centerX: w / 2, y: cta.midY, font: sansFont(28, weight: .bold), color: color(0xfff4dc))
             ctx.restoreGState()
         }
     }
@@ -868,7 +869,7 @@ private func renderVideos() throws {
         // Left copy & live animated flip clock
         let lx: CGFloat = 58
         drawAppIcon(ctx, rect: CGRect(x: lx, y: h - 118, width: 62, height: 62))
-        _ = drawLeftText("TICK & KIN  1.2  ·  iOS", x: lx + 78, y: h - 98, font: sansFont(20, weight: .bold), color: color(0x163b42), kern: 2.2)
+        _ = drawLeftText("TICK & KIN  ·  iPHONE & iPAD", x: lx + 78, y: h - 98, font: sansFont(20, weight: .bold), color: color(0x163b42), kern: 2.2)
 
         _ = drawLeftText(finished ? "Well done." : "Make room", x: lx, y: h - 234, font: serifFont(74, weight: .bold), color: color(0x14383f), kern: -1.6)
         _ = drawLeftText(finished ? "Break time." : "for focus.", x: lx, y: h - 310, font: serifFont(74, weight: .bold), color: color(0x14383f), kern: -1.6)
@@ -889,7 +890,7 @@ private func renderVideos() throws {
         }
         drawFlipClock(ctx, timeString: timeStr, centerX: card.midX, centerY: card.midY + 20, tileW: 86, tileH: 112, palette: .dawn, flipProgress: min(1, max(0, flipP)))
         drawCenteredText(
-            finished ? "SESSION COMPLETE · DAWN PATROL" : "FOCUS SESSION · NO SUBSCRIPTION",
+            finished ? "BREAK TIME · DAWN PATROL" : "FOCUSING · DAWN PATROL",
             centerX: card.midX, y: card.minY + 34, font: sansFont(18, weight: .bold), color: color(finished ? 0x9a4629 : 0x186659), kern: 1.8
         )
 
@@ -919,9 +920,9 @@ private func renderVideos() throws {
         if t >= 7.6 {
             let a = easeOutCubic(CGFloat((t - 7.6) / 0.35))
             ctx.saveGState(); ctx.setAlpha(a)
-            let pill = CGRect(x: w * 0.54, y: h * 0.80, width: 520, height: 74)
+            let pill = CGRect(x: w * 0.49, y: h * 0.80, width: 610, height: 74)
             drawSoftPill(ctx, rect: pill, fillHex: 0x16433f, fillAlpha: 0.95, strokeHex: 0xffbf87, strokeAlpha: 0.55)
-            drawCenteredText("Free on iOS  ·  tick-and-kin.theory-a.com", centerX: pill.midX, y: pill.midY, font: sansFont(23, weight: .bold), color: color(0xfff4dc))
+            drawCenteredText("Free · No Subscription · tick-and-kin.theory-a.com", centerX: pill.midX, y: pill.midY, font: sansFont(22, weight: .bold), color: color(0xfff4dc))
             ctx.restoreGState()
         }
     }
