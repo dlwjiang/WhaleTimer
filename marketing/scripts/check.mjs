@@ -23,7 +23,7 @@ for (const page of pages) {
   const publisher = schemas[0]['@graph'].find((n) => n['@id'] === `${site.origin}/#publisher`);
   assert.equal(publisher.name, site.publisher);
   for (const image of html.matchAll(/<img\b[^>]*>/g)) {
-    assert(/\balt="/.test(image[0]), `Image missing alt in ${page.path}`);
+    assert(/\balt="[^"]+"/.test(image[0]), `Image missing non-empty alt in ${page.path}: ${image[0]}`);
     assert(/\bwidth="/.test(image[0]) && /\bheight="/.test(image[0]), `Image needs dimensions in ${page.path}`);
   }
   for (const [, target] of html.matchAll(/(?:href|src)="([^"]+)"/g)) {
@@ -37,6 +37,10 @@ for (const page of pages) {
     }
   }
   if (page.noindex) assert(html.includes('noindex, follow'));
+  if (page.faqs?.length) {
+    const pageFaq = schemas[0]['@graph'].find((n) => n['@type'] === 'FAQPage');
+    assert.equal(pageFaq?.mainEntity?.length, page.faqs.length, `${page.path}: FAQPage schema count mismatch`);
+  }
   assert.equal((html.match(/<script\b[^>]*\btype="module"/g) || []).length, 1,
     `${page.path}: every page should load its analytics entry point`);
 }
@@ -65,7 +69,7 @@ assert(!sitemap.includes('404.html'));
 assert((await readFile(resolve(root, 'robots.txt'), 'utf8')).includes(`Sitemap: ${site.origin}/sitemap.xml`));
 const social = await readFile(resolve(root, 'social.png'));
 assert.equal(social.readUInt32BE(16), 1200); assert.equal(social.readUInt32BE(20), 630);
-for (const asset of ['social.png', 'art/studio-header.webp', 'art/window.webp', 'art/mochi.webp']) assert((await stat(resolve(root, asset))).size < 600_000, `${asset} exceeds image budget`);
+for (const asset of ['social.png', 'art/studio-header.webp', 'art/duo-tabletop.webp', 'art/duo-desk-morning.webp', 'art/duo-tabletop-cutout.webp', 'art/duo-book-luna.webp', 'art/duo-cover-pip.webp', 'art/window.webp', 'art/mochi.webp']) assert((await stat(resolve(root, asset))).size < 600_000, `${asset} exceeds image budget`);
 const cssFiles = [...home.matchAll(/href="([^"]+\.css)"/g)].map((m) => m[1]);
 for (const cssFile of cssFiles) {
   const css = await readFile(resolve(root, `.${cssFile}`), 'utf8');

@@ -7,6 +7,6 @@ export const site = {
   publisher: 'Wei Jiang',
   publisherConfirmed: true,
   appStoreUrl: 'https://apps.apple.com/us/app/tick-kin/id6833866597',
-  updated: '2026-11-22',
-  description: 'A cute Pomodoro timer for iPhone and iPad with cat and other study companions. Free timer, adjustable breaks, and offline use. No account or subscription.',
+  updated: '2026-12-22',
+  description: 'Offline flip-clock Pomodoro timer for iPhone, iPad, and iPhone Duo with illustrated companions. Free timer, gentle voice cues, no ads or subscription.',
 };

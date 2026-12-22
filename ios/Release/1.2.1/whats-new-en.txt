@@ -1,0 +1,3 @@
+A small polish update for Tick & Kin:
+• Gentle App Store review prompt after you have settled in with a few completed focus sessions (never interrupts an active timer).
+• Updated App Store metadata and search clarity across all supported languages.

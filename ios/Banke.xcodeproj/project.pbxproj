@@ -9,6 +9,7 @@
 /* Begin PBXBuildFile section */
 		0B8FBADBE032C5664EAF6828 /* Banke/Intents/BankeShortcuts.swift in Sources */ = {isa = PBXBuildFile; fileRef = 38631AB7CBA99ED31B6056C5 /* Banke/Intents/BankeShortcuts.swift */; };
 		15504E6B5C7061AFA326C4EA /* Banke/Services/PurchaseStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = F218DE6334D89103EA61D5D1 /* Banke/Services/PurchaseStore.swift */; };
+		15CEDFC744790EC55F00F6A1 /* Banke/Core/ReviewPromptPolicy.swift in Sources */ = {isa = PBXBuildFile; fileRef = 03EA3F5769BB6F2C6C010CE8 /* Banke/Core/ReviewPromptPolicy.swift */; };
 		1F1D80FBBCE0568FFCF4F395 /* Banke/Core/CompanionCatalog.swift in Sources */ = {isa = PBXBuildFile; fileRef = B4E6844E659841CDC610F5C2 /* Banke/Core/CompanionCatalog.swift */; };
 		24824957689AB972B2E0B694 /* BankeWidgets/BankeWidgetsBundle.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7AEE4AB377E35D7E1B1FB975 /* BankeWidgets/BankeWidgetsBundle.swift */; };
 		3014A24F057E7206F78ADDDA /* BankeWidgets/BankeLiveActivity.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6F406D8288526E795E2CE67B /* BankeWidgets/BankeLiveActivity.swift */; };
@@ -36,6 +37,7 @@
 		85A599C734F129D8CF6EEC81 /* Banke/Views/FlipClock.swift in Sources */ = {isa = PBXBuildFile; fileRef = A0C06FEFC04F64A9E701E63D /* Banke/Views/FlipClock.swift */; };
 		8D49127B5421F51C83347E7A /* BankeShared/TimerCommandBridge.swift in Sources */ = {isa = PBXBuildFile; fileRef = 73E5D3A67FE1DBCF04B8AD53 /* BankeShared/TimerCommandBridge.swift */; };
 		8F3F58E6DB34090A248E821F /* Banke/Core/FocusSession.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1F298C208465B1C26FBF45FA /* Banke/Core/FocusSession.swift */; };
+		94E3EEA987FD4C61BDED4487 /* Banke/Core/ReviewPromptPolicy.swift in Sources */ = {isa = PBXBuildFile; fileRef = 03EA3F5769BB6F2C6C010CE8 /* Banke/Core/ReviewPromptPolicy.swift */; };
 		9D19151B90382B172FD8E509 /* Commerce/Companions.storekit in Resources */ = {isa = PBXBuildFile; fileRef = B8DE9667710FCA2C49585BF7 /* Commerce/Companions.storekit */; };
 		9D4C272AD656A47B1353BADF /* BankeShared/SharedTimerIntents.swift in Sources */ = {isa = PBXBuildFile; fileRef = EF8C4BCE9D431C24BB349EB6 /* BankeShared/SharedTimerIntents.swift */; };
 		A0609C9236143A5DB91BAE2B /* Banke/Fonts in Resources */ = {isa = PBXBuildFile; fileRef = 85515B8D303EA37D70363631 /* Banke/Fonts */; };
@@ -92,6 +94,7 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
+		03EA3F5769BB6F2C6C010CE8 /* Banke/Core/ReviewPromptPolicy.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Banke/Core/ReviewPromptPolicy.swift; sourceTree = SOURCE_ROOT; };
 		0589B9AE5D3261983CDDEE25 /* Banke/Services/CompanionAudio.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Banke/Services/CompanionAudio.swift; sourceTree = SOURCE_ROOT; };
 		11D4622006182CBB1E26D6F0 /* BankeWidgets/BankeControlWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BankeWidgets/BankeControlWidget.swift; sourceTree = SOURCE_ROOT; };
 		1ACAF881BC9EB322E119F21E /* Banke/Banke.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = Banke/Banke.entitlements; sourceTree = SOURCE_ROOT; };
@@ -171,6 +174,7 @@
 				B4E6844E659841CDC610F5C2 /* Banke/Core/CompanionCatalog.swift */,
 				1F298C208465B1C26FBF45FA /* Banke/Core/FocusSession.swift */,
 				736F775C36D5E5AD61F25994 /* Banke/Core/InteractionGeometry.swift */,
+				03EA3F5769BB6F2C6C010CE8 /* Banke/Core/ReviewPromptPolicy.swift */,
 				EB7B5D85F7AD063BFE4CDCFB /* Banke/Core/SharedStorage.swift */,
 				38631AB7CBA99ED31B6056C5 /* Banke/Intents/BankeShortcuts.swift */,
 				0589B9AE5D3261983CDDEE25 /* Banke/Services/CompanionAudio.swift */,
@@ -369,6 +373,7 @@
 				A1FCC4D8D0F0B96C1CF1522A /* Banke/Core/CompanionCatalog.swift in Sources */,
 				49DF780DF847C6ACC34CB527 /* Banke/Core/FocusSession.swift in Sources */,
 				7FF8F8B2B3EC7AB5D9F1CC27 /* Banke/Core/InteractionGeometry.swift in Sources */,
+				15CEDFC744790EC55F00F6A1 /* Banke/Core/ReviewPromptPolicy.swift in Sources */,
 				80FB025AF5A10421ED7EEB7B /* Banke/Core/SharedStorage.swift in Sources */,
 				0B8FBADBE032C5664EAF6828 /* Banke/Intents/BankeShortcuts.swift in Sources */,
 				79ECACE8E7713208ACE01786 /* Banke/Services/CompanionAudio.swift in Sources */,
@@ -403,6 +408,7 @@
 				1F1D80FBBCE0568FFCF4F395 /* Banke/Core/CompanionCatalog.swift in Sources */,
 				8F3F58E6DB34090A248E821F /* Banke/Core/FocusSession.swift in Sources */,
 				83F780CE7B3803C8073E2BE9 /* Banke/Core/InteractionGeometry.swift in Sources */,
+				94E3EEA987FD4C61BDED4487 /* Banke/Core/ReviewPromptPolicy.swift in Sources */,
 				316C299FA42A830A75056C18 /* Banke/Core/SharedStorage.swift in Sources */,
 				9D4C272AD656A47B1353BADF /* BankeShared/SharedTimerIntents.swift in Sources */,
 				D1323F0D72BF59F1A7AF562C /* BankeShared/TimerActivityAttributes.swift in Sources */,
@@ -444,7 +450,7 @@
 					"@executable_path/Frameworks",
 					"@loader_path/Frameworks",
 				);
-				MARKETING_VERSION = 1.2.0;
+				MARKETING_VERSION = 1.2.1;
 				PRODUCT_BUNDLE_IDENTIFIER = "app.banke.timer.purchase-tests";
 				PRODUCT_NAME = BankePurchaseTests;
 				SDKROOT = iphoneos;
@@ -480,7 +486,7 @@
 					"@executable_path/Frameworks",
 					"@executable_path/../../Frameworks",
 				);
-				MARKETING_VERSION = 1.2.0;
+				MARKETING_VERSION = 1.2.1;
 				PRODUCT_BUNDLE_IDENTIFIER = app.banke.timer.widgets;
 				PRODUCT_NAME = BankeWidgets;
 				SDKROOT = iphoneos;
@@ -502,7 +508,7 @@
 				CODE_SIGN_ENTITLEMENTS = Banke/Banke.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 2;
+				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_TEAM = C32ACPK9X6;
 				ENABLE_USER_SCRIPT_SANDBOXING = YES;
 				GENERATE_INFOPLIST_FILE = YES;
@@ -520,7 +526,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 1.2.0;
+				MARKETING_VERSION = 1.2.1;
 				PRODUCT_BUNDLE_IDENTIFIER = app.banke.timer;
 				PRODUCT_NAME = Banke;
 				SDKROOT = iphoneos;
@@ -549,7 +555,7 @@
 					"@executable_path/Frameworks",
 					"@loader_path/Frameworks",
 				);
-				MARKETING_VERSION = 1.2.0;
+				MARKETING_VERSION = 1.2.1;
 				PRODUCT_BUNDLE_IDENTIFIER = "app.banke.timer.purchase-tests";
 				PRODUCT_NAME = BankePurchaseTests;
 				SDKROOT = iphoneos;
@@ -570,7 +576,7 @@
 				CODE_SIGN_ENTITLEMENTS = Banke/Banke.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 2;
+				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_TEAM = C32ACPK9X6;
 				ENABLE_TESTABILITY = YES;
 				ENABLE_USER_SCRIPT_SANDBOXING = YES;
@@ -589,7 +595,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 1.2.0;
+				MARKETING_VERSION = 1.2.1;
 				PRODUCT_BUNDLE_IDENTIFIER = app.banke.timer;
 				PRODUCT_NAME = Banke;
 				SDKROOT = iphoneos;
@@ -629,7 +635,7 @@
 					"@executable_path/Frameworks",
 					"@executable_path/../../Frameworks",
 				);
-				MARKETING_VERSION = 1.2.0;
+				MARKETING_VERSION = 1.2.1;
 				PRODUCT_BUNDLE_IDENTIFIER = app.banke.timer.widgets;
 				PRODUCT_NAME = BankeWidgets;
 				SDKROOT = iphoneos;

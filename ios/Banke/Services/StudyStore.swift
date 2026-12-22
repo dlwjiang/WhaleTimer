@@ -75,6 +75,7 @@ final class StudyStore: ObservableObject {
     private(set) var state: StudyState
     @Published var notificationMessage: String?
     @Published var storageMessage: String?
+    @Published private(set) var reviewPromptNonce = 0
     let clock: TimerClockModel
     let audio = CompanionAudio()
     var companionAccess: CompanionAccessModel { purchases.access }
@@ -299,6 +300,14 @@ final class StudyStore: ObservableObject {
         updateIdleTimer()
     }
 
+    private static var currentAppVersion: String {
+        Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? ""
+    }
+
+    func markReviewPromptRequested() {
+        ReviewPromptPolicy.markPromptRequested(for: Self.currentAppVersion, in: defaults)
+    }
+
     private func announceCompletion() {
         guard lastAnnouncedCompletedSessionID != session.id else { return }
         lastAnnouncedCompletedSessionID = session.id
@@ -316,6 +325,14 @@ final class StudyStore: ObservableObject {
             let cue = session.phase == .focus ? "focusComplete" : "breakComplete"
             audio.say(cue, companion: companion, audible: audibleVoice, delay: speechDelay)
             UIAccessibility.post(notification: .announcement, argument: L10n.voice(cue, companion: companion))
+        }
+        if !SharedStorage.isExtensionProcess,
+           ReviewPromptPolicy.recordCompletedSession(
+               session,
+               appVersion: Self.currentAppVersion,
+               in: defaults
+           ) {
+            reviewPromptNonce &+= 1
         }
     }
 

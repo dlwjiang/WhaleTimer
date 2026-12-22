@@ -1,44 +1,31 @@
-# Tick & Kin — App Store ASO Copy (Humanized, No Marketing Fluff)
+# Tick & Kin App Store ASO Plan (`1.2` Live + `1.2.1` Release)
 
-## Does an ASO rewrite require a new App Store submission?
-- **No submission needed (live today):** **Promotional Text (170 chars)** updates live in App Store Connect right away (doesn't affect search ranking, just conversion).
-- **Requires a new version (`1.2.1`):** **App Name (30 chars)**, **Subtitle (30 chars)**, **Keywords (100 chars)**, **Description**, and **Screenshots** are locked once live. Bundle them into your next small update (review is usually <24h).
-- **Metadata-only review (no new binary):** **Custom Product Pages (CPPs)** let you make a separate Parents/Homework App Store link (`?ppid=...`) for Pinterest/TikTok without shipping a new build.
-
----
-
-## 1. Edit LIVE Today (No New Submission Needed)
-
-### Promotional Text (`153 / 170 chars`)
-> Simple offline flip-clock timer for homework, reading, and study blocks. Cute animal buddies, soft voice break cues, no ads, no login, and no subscription.
+## Status
+- **Live now on `1.2` (no review required):** Promotional Text updated live in App Store Connect (`160 / 170 chars`).
+- **Drafts saved in App Store Connect (metadata-only review, no new build):**
+  - In-App Event: **Dawn Patrol Flip Clock Focus** (`Dec 22, 2026` to `Jan 21, 2027`, Event Card `1920x1080` + Details `1080x1920` uploaded).
+  - Custom Product Page: **Kids & Homework Visual Timer** (mapped to `study`, `timer`, `cute`, `offline`, `break` with tailored promotional copy).
+- **Ready for `1.2.1` build upload:** Full 10-locale metadata pack in `Release/1.2.1/metadata/app-store.json` (including `es-MX` US App Store cross-localization) + gentle post-session App Store review prompt.
 
 ---
 
-## 2. Bundle Into Next Release (`1.2.1`)
-
-### Option A — Balanced (Cozy Study + Kids/Homework)
-- **App Name (`29 / 30 chars`):** `Tick & Kin: Visual Flip Timer`
-- **Subtitle (`30 / 30 chars`):** `ADHD Homework & Study Buddies`
-- **Keywords (`99 / 100 chars`, no spaces after commas, no repeated words):**
-  `pomodoro,kids,focus,clock,desk,offline,cute,cozy,reading,routine,parenting,calm,ipad,gentle,session`
-
-### Option B — Pure Kids / Homework / Visual Timer
-- **App Name (`29 / 30 chars`):** `Tick & Kin: Kids Visual Timer`
-- **Subtitle (`30 / 30 chars`):** `Offline Homework & ADHD Clock`
-- **Keywords (`99 / 100 chars`):**
-  `pomodoro,flip,study,buddy,focus,desk,cute,cozy,reading,routine,toddlers,gentle,calm,ipad,school,pet`
+## 1. Live Now on `1.2` (`en-US` Promotional Text, `160 / 170 chars`)
+> Offline flip-clock timer for homework, reading, and study blocks. Cozy animal buddies, widgets, and iPhone Duo tabletop mode. No ads, no login, no subscription.
 
 ---
 
-## 3. Clean App Store Description (Above the "More" Fold)
+## 2. `1.2.1` Primary US Search Pack (`en-US` + `es-MX` Cross-Index)
 
-> Turn your iPhone or iPad into a calm flip-clock timer for homework, reading, and study sessions. Works completely offline with no ads, no sign-in, and no subscription.
->
-> Tick & Kin puts a big visual countdown next to cozy drawn animal buddies in warm rooms. When time is up, a soft voice says "Well done! Time for a little break." instead of a jarring phone alarm.
->
-> What makes it useful for kids, parents, and ADHD brains:
-> - Actually safe on a kid's iPad: works in Airplane Mode with no ads, no accounts, and no links out to anything else.
-> - Short blocks down to 1 minute: handy for 3-minute tidy-ups, 5-minute writing chunks, 10-minute reading, or 25-minute study sessions.
-> - Quiet spoken cues in 9 languages, stored right on your device (or mute it for silent classroom/library use).
-> - Home Screen Widgets, Lock Screen Widgets, and Live Activities included free.
-> - Free core app, never a subscription: the full timer and 3 buddies (Mochi, Pip, and Pebble) are free forever. Extra themed rooms are optional one-time packs ($3.99 each, or $8.99 once for all 12 extra buddies).
+### `en-US`
+- **App Name (`28 / 30 chars`):** `Tick & Kin: Flip Clock Timer`
+- **Subtitle (`29 / 30 chars`):** `ADHD Homework & Study Buddies`
+- **Keywords (`99 / 100 chars`, zero duplicates, zero spaces):**
+  `pomodoro,visual,kids,focus,offline,cute,cozy,desk,duo,tabletop,widget,reading,routine,calm,cat,ipad`
+
+### `es-MX` (Also Indexed on the US App Store)
+- **App Name (`27 / 30 chars`):** `Tiempo y Compañía: Pomodoro`
+- **Subtitle (`30 / 30 chars`):** `Temporizador visual de estudio`
+- **Keywords (`99 / 100 chars`, English overflow terms for US Search):**
+  `standby,fold,hinge,aesthetic,retro,kawaii,gentle,school,classroom,toddler,pet,break,alarm,countdown`
+
+All 10 locales (`en-US`, `es-MX`, `es-ES`, `ja`, `ko`, `zh-Hans`, `zh-Hant`, `pt-BR`, `fr-FR`, `de-DE`) are validated in `Release/1.2.1/metadata/app-store.json`.

@@ -1,4 +1,5 @@
 import SwiftUI
+import StoreKit
 
 struct StudyView: View {
     #if DEBUG
@@ -10,6 +11,7 @@ struct StudyView: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.dynamicTypeSize) private var headerTextSize
     @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.requestReview) private var requestReview
     // Non-subscribing reference ownership: only backdrop and hinge-aware leaves observe these.
     @State private var roomDrag = RoomDragTransition()
     @State private var hinge = HingeOpenness()
@@ -60,6 +62,17 @@ struct StudyView: View {
         }
         .preferredColorScheme(store.state.settings.appearanceMode.preferredColorScheme)
         .environment(\.openTimerSettings, { settingsPresented = true })
+        .task(id: store.reviewPromptNonce) {
+            guard store.reviewPromptNonce > 0 else { return }
+            try? await Task.sleep(for: .seconds(1.8))
+            guard !Task.isCancelled,
+                  store.session.status == .complete,
+                  store.session.phase == .focus,
+                  !settingsPresented,
+                  !companionsPresented else { return }
+            store.markReviewPromptRequested()
+            requestReview()
+        }
     }
 
     /// Phone and iPad rooms are composed for their actual window shape. Their
